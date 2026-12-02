@@ -1,6 +1,6 @@
 {
-  "name": "My Plants — Diario botanico",
-  "short_name": "My Plants",
+  "name": "Piante",
+  "short_name": "Piante",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
@@ -21,5 +21,21 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "description": "Il tuo diario botanico: piante, fotografie e cure.",
+  "share_target": {
+    "action": "./share-inbox",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "media",
+          "accept": [
+            "image/*"
+          ]
+        }
+      ]
+    }
+  }
 }
