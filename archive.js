@@ -73,6 +73,6 @@ function bindArchiveSettings(){
  $('export').onclick=manualPlantBackup;$('importBtn').onclick=()=>$('import').click();$('import').onchange=async e=>{try{await restorePlantBackup(e.target.files[0])}finally{e.target.value=''}};
  $('protectStorageButton').onclick=()=>protectStorage(true);$('autoBackupSelect').onclick=selectAutoBackup;$('autoBackupNow').onclick=()=>writeAutoBackup(true,true);$('autoBackupOff').onclick=stopAutoBackup;
  $('shareApp').onclick=sharePlants;$('copyInvite').onclick=()=>copyPlantsText(plantsInvite+'\n\n'+publicPlantsURL);$('copyLink').onclick=()=>copyPlantsText(publicPlantsURL);
- const folds=[...document.querySelectorAll('#settings details.settings-fold')];for(const d of folds)d.addEventListener('toggle',()=>{if(d.open)for(const other of folds)if(other!==d)other.open=false});
+ const folds=[...document.querySelectorAll('#settings details.settings-fold')];for(const d of folds)d.querySelector('summary').addEventListener('click',e=>{e.preventDefault();const open=!d.open;for(const other of folds)other.open=false;d.open=open});
  setInterval(()=>{if(activeAccount&&!document.hidden)void writeAutoBackup()},15000);document.addEventListener('visibilitychange',()=>{if(activeAccount&&!document.hidden)void writeAutoBackup()});window.addEventListener('focus',()=>{if(activeAccount)void writeAutoBackup()});
 }
