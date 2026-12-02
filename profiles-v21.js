@@ -25,7 +25,7 @@ async function enterAccount(a){
  try{localStorage.setItem(sessionKey,a.id)}catch(e){}
  orderDraft=null;clearOrderDrag();orderMode(false);detailId=null;$('search').value='';$('catSearch').value='';$('catGroup').value='all';
  $('authScreen').hidden=true;document.body.classList.remove('auth-locked');applyTheme(a.theme||'auto',false);renderProfile();refreshKeyStatus();changeTab('home');render();$('authPassword').value='';
- await loadAutoBackup(a.id);void protectStorage(true);if(!a.onboarded)openOnboarding();else void writeAutoBackup();
+ await loadAutoBackup(a.id);void protectStorage(true);if(!a.onboarded)openOnboarding();else{void writeAutoBackup();if(typeof handlePlantShare==='function')void handlePlantShare()}
 }
 async function leaveAccount(){await archiveQueue;if(autoBackupBusy)await autoBackupBusy;activeAccount=null;try{localStorage.removeItem(sessionKey)}catch(e){}location.reload()}
 function openOnboarding(){const d=$('onboardingDialog');d.innerHTML='<button class="ghost close" data-close="onboardingDialog" aria-label="Chiudi">✕</button><p class="onboard-step">PASSO 1 DI 3</p><h2>🌿 Il tuo giardino</h2><p>Personalizza il nome, la scritta di apertura e il tema.</p><form id="onboardForm"><label>Nome del giardino<input id="onboardName" maxlength="60" value="'+esc(activeAccount.title||gardenDefaults.title)+'"></label><label>Scritta di apertura<input id="onboardTagline" maxlength="180" value="'+esc(activeAccount.tagline||gardenDefaults.tagline)+'"></label><label>Tema<select id="onboardPalette">'+paletteOptions+'</select></label><button type="submit">Continua →</button></form>';$('onboardPalette').value=activeAccount.palette||'forest';$('onboardForm').onsubmit=async e=>{e.preventDefault();try{await changeProfile({title:$('onboardName').value.trim()||gardenDefaults.title,tagline:$('onboardTagline').value.trim()||gardenDefaults.tagline,palette:$('onboardPalette').value});renderProfile();openPlantNetSetup(true)}catch(err){toast(err.message)}};showAppModal(d)}
@@ -80,7 +80,7 @@ $('profileForm').onsubmit=async e=>{e.preventDefault();try{await changeProfile({
 $('paletteSelect').onchange=async()=>{try{await changeProfile({palette:$('paletteSelect').value});applyPalette(activeAccount.palette);toast('Tema salvato')}catch(e){toast(e.message)}};
 $('logout').onclick=async()=>{if(confirm('Uscire dal profilo? Le piante rimangono salvate.'))await leaveAccount()};
 $('changePassword').onclick=()=>openAccountAction(false);$('deleteAccount').onclick=()=>openAccountAction(true);
-$('onboardingDialog').addEventListener('close',async()=>{if(activeAccount&&!activeAccount.onboarded)try{await changeProfile({onboarded:true});void writeAutoBackup()}catch(e){toast(e.message)}});
+$('onboardingDialog').addEventListener('close',async()=>{if(!activeAccount)return;try{if(!activeAccount.onboarded){await changeProfile({onboarded:true});void writeAutoBackup()}if(typeof handlePlantShare==='function')void handlePlantShare()}catch(e){toast(e.message)}});
 }
 async function bootAccounts(){try{await initializeArchive();bindAccounts();bindArchiveSettings();$('authSubmit').disabled=false;const a=accounts().find(x=>x.id===localRead(sessionKey));if(a){await enterAccount(a);return}showAuth()}catch(err){document.body.classList.add('auth-locked');$('authScreen').hidden=false;$('authSubmit').disabled=true;$('authMessage').textContent='Impossibile aprire IndexedDB. Nessun dato è stato azzerato. '+err.message}}
 function selectedPlantPhoto(){return $('pCamera')?.files[0]||$('pPhoto')?.files[0]||null}
