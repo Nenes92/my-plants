@@ -1,6 +1,6 @@
 {
-  "name": "Piante",
-  "short_name": "Piante",
+  "name": "My Plants",
+  "short_name": "My Plants",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
