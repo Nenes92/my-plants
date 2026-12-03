@@ -264,6 +264,11 @@ button.timeline-point.is-picked{outline:2px solid var(--green);outline-offset:-2
 .diary-photo-count{font-variant-numeric:tabular-nums;font-weight:650}
 .diary-photo-caption{text-align:center;margin:8px 0 0}
 .diary-photo-hint{text-align:center;margin:6px 0 0}
+.diary-date-form{margin-top:12px}
+.diary-date-form .diary-date-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.diary-date-row input{flex:1;min-width:130px;margin:0}
+.diary-date-row button{flex-shrink:0}
+.diary-date-status{display:block;margin-top:4px}
 #ePhotoStatus{display:block;margin:4px 0 12px}
 
 /* Compact plant detail navigation: three columns, one open panel. */
@@ -624,26 +629,50 @@ function diaryPhotoEntries(p,ev=events(p)){
  return dated.map(e=>({eventId:e.id,photo:e.photo,date:e.date,title:'Foto del '+fmt(e.date)}))
   .concat(undatedPlantPhotos(p,ev).map((photo,index)=>({undatedIndex:index,photo,title:'Foto senza data'})));
 }
+function assignUndatedPhotoDate(g,plantId,photo,date,eventId){
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||dateStr(dateObj(date))!==date||date>today())throw Error('Scegli una data valida, non futura.');
+ const p=g.plants.find(x=>x.id===plantId),ev=g.events.filter(e=>e.plantId===plantId);
+ if(!p||!undatedPlantPhotos(p,ev).includes(photo))throw Error('La foto è già datata o non è più disponibile.');
+ g.events.push({id:eventId,plantId,type:'photo',date,amount:null,moisture:'',notes:'',photo});
+ if(Array.isArray(p.undatedPhotos))p.undatedPhotos=p.undatedPhotos.filter(img=>img!==photo);
+}
 function openDiaryPhoto(p,findEntry){
  if(!p)return;
  const photos=diaryPhotoEntries(p),initial=photos.findIndex(findEntry);
  if(initial<0)return;
  const d=$('photoDialog');++zoomRequest;
- d.innerHTML='<div class="diary-viewer"><button type="button" class="ghost close" data-close="photoDialog" aria-label="Chiudi">✕</button><h2>'+esc(p.name)+'</h2><div class="diary-photo-stage"><img class="zoom-image" draggable="false" alt=""></div><div class="diary-photo-controls"><button type="button" class="secondary diary-prev" aria-label="Foto precedente">‹</button><span class="diary-photo-count" role="status" aria-live="polite"></span><button type="button" class="secondary diary-next" aria-label="Foto successiva">›</button></div><p class="muted diary-photo-caption"></p><p class="muted diary-photo-hint">Scorri a sinistra o a destra per cambiare foto.</p></div>';
+ d.innerHTML='<div class="diary-viewer"><button type="button" class="ghost close" data-close="photoDialog" aria-label="Chiudi">✕</button><h2>'+esc(p.name)+'</h2><div class="diary-photo-stage"><img class="zoom-image" draggable="false" alt=""></div><div class="diary-photo-controls"><button type="button" class="secondary diary-prev" aria-label="Foto precedente">‹</button><span class="diary-photo-count" role="status" aria-live="polite"></span><button type="button" class="secondary diary-next" aria-label="Foto successiva">›</button></div><p class="muted diary-photo-caption"></p><form class="diary-date-form" hidden><label for="diaryPhotoDate">Assegna la data della foto</label><div class="diary-date-row"><input id="diaryPhotoDate" type="date" required max="'+today()+'"><button type="submit" class="secondary">Salva data</button></div><small class="muted diary-date-status" role="status"></small></form><p class="muted diary-photo-hint">Scorri a sinistra o a destra per cambiare foto.</p></div>';
  const viewer=d.querySelector('.diary-viewer'),stage=viewer.querySelector('.diary-photo-stage'),im=stage.querySelector('img'),prev=viewer.querySelector('.diary-prev'),next=viewer.querySelector('.diary-next'),controls=viewer.querySelector('.diary-photo-controls'),count=viewer.querySelector('.diary-photo-count'),caption=viewer.querySelector('.diary-photo-caption');
- let index=initial,start=null;
+ const dateForm=viewer.querySelector('.diary-date-form'),dateInput=dateForm.querySelector('input'),dateSave=dateForm.querySelector('button'),dateStatus=dateForm.querySelector('.diary-date-status'),owner=activeAccount?.id;
+ let index=initial,start=null,saving=false;
  function renderPhoto(){
   const entry=photos[index];im.alt=entry.title;im.src=entry.photo;caption.textContent=entry.title;
   count.textContent=(index+1)+' / '+photos.length;prev.disabled=index===0;next.disabled=index===photos.length-1;
+  dateForm.hidden=entry.undatedIndex===undefined;dateInput.value='';dateStatus.textContent='';
  }
  function step(delta){
-  if(!d.open)return;
+  if(!d.open||saving)return;
   const target=index+delta;if(target<0||target>=photos.length)return;
   index=target;renderPhoto();
  }
  prev.onclick=()=>step(-1);next.onclick=()=>step(1);
+ dateForm.onsubmit=async e=>{
+  e.preventDefault();if(saving||dateForm.hidden)return;
+  if(!owner||activeAccount?.id!==owner){dateStatus.textContent='Il profilo è cambiato. Riapri il diario.';return}
+  const entry=photos[index],date=dateInput.value,eventId=uid();
+  saving=true;dateSave.disabled=dateInput.disabled=prev.disabled=next.disabled=true;dateStatus.textContent='Salvataggio…';
+  try{
+   const ok=await update(g=>assignUndatedPhotoDate(g,p.id,entry.photo,date,eventId));
+   if(!ok){dateStatus.textContent='Data non salvata. Riprova.';return}
+   if(activeAccount?.id!==owner)return;
+   const updated=state.plants.find(x=>x.id===p.id);
+   if($('detail').open&&detailId===p.id)openDetail(p.id);
+   if(updated&&d.open&&d.contains(viewer))openDiaryPhoto(updated,x=>x.eventId===eventId);
+   toast('Data della foto salvata');
+  }finally{saving=false;dateSave.disabled=dateInput.disabled=false;prev.disabled=index===0;next.disabled=index===photos.length-1}
+ };
  controls.hidden=photos.length<2;viewer.querySelector('.diary-photo-hint').hidden=photos.length<2;
- viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
+ viewer.addEventListener('keydown',e=>{if(e.target===dateInput)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
  // Only a deliberate, predominantly horizontal, single-finger gesture changes the photo.
  stage.addEventListener('touchstart',e=>{start=e.touches.length===1?{id:e.touches[0].identifier,x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
  stage.addEventListener('touchmove',e=>{if(e.touches.length!==1)start=null},{passive:true});
@@ -658,7 +687,7 @@ function openDiaryPhoto(p,findEntry){
 }
 function plantGallery(p,ev){
  const photos=diaryPhotoEntries(p,ev);
- return '<p class="muted photo-history-hint">'+photos.length+' foto · dalla più vecchia alla più recente. Le foto senza data sono in fondo. Le foto di profilo vengono archiviate automaticamente quando le salvi.</p><div class="flex wrap photo-history-actions"><button type="button" class="secondary" data-action="newGrowthPhoto" data-id="'+esc(p.id)+'">📷 Aggiungi foto</button><button type="button" class="ghost" data-action="addPhoto" data-id="'+esc(p.id)+'">Aggiorna foto profilo</button></div><div class="gallery photo-history">'+photos.map(e=>e.eventId!==undefined?'<button type="button" data-action="zoomEvent" data-id="'+esc(e.eventId)+'"><img loading="lazy" src="'+esc(e.photo)+'" alt="'+esc(e.title)+'"><small>'+esc(fmt(e.date))+' · ⌕</small></button>':'<button type="button" data-action="zoomUndated" data-id="'+esc(p.id)+'" data-photo-index="'+e.undatedIndex+'"><img loading="lazy" src="'+esc(e.photo)+'" alt="Foto precedente senza data"><small>Data non registrata · ⌕</small></button>').join('')+(!photos.length?'<small>Nessuna foto nel diario.</small>':'')+'</div>';
+ return '<p class="muted photo-history-hint">'+photos.length+' foto · dalla più vecchia alla più recente. Tocca una foto senza data per assegnargliela. Le foto di profilo vengono archiviate automaticamente quando le salvi.</p><div class="flex wrap photo-history-actions"><button type="button" class="secondary" data-action="newGrowthPhoto" data-id="'+esc(p.id)+'">📷 Aggiungi foto</button><button type="button" class="ghost" data-action="addPhoto" data-id="'+esc(p.id)+'">Aggiorna foto profilo</button></div><div class="gallery photo-history">'+photos.map(e=>e.eventId!==undefined?'<button type="button" data-action="zoomEvent" data-id="'+esc(e.eventId)+'"><img loading="lazy" src="'+esc(e.photo)+'" alt="'+esc(e.title)+'"><small>'+esc(fmt(e.date))+' · ⌕</small></button>':'<button type="button" data-action="zoomUndated" data-id="'+esc(p.id)+'" data-photo-index="'+e.undatedIndex+'"><img loading="lazy" src="'+esc(e.photo)+'" alt="Foto precedente senza data"><small>Data non registrata · ⌕</small></button>').join('')+(!photos.length?'<small>Nessuna foto nel diario.</small>':'')+'</div>';
 }
 function openEditor(id=null,cat=null){let p=state.plants.find(p=>p.id===id)||{name:cat?.[1]||'',species:cat?catalogValue(cat):'',substrate:'',location:'',interval:cat?.[6]||7,notes:'',photo:''};let d=$('editor');d.innerHTML=`<button class="ghost close" data-close="editor">✕</button><h2>${id?'Modifica pianta':'Nuova pianta'}</h2><form id="plantForm"><label>Nome della pianta<input id="pName" required maxlength="100" value="${esc(p.name)}" placeholder="Es. Monstera del soggiorno"></label><label>Specie<input id="pSpecies" list="speciesList" value="${esc(p.species)}" placeholder="Nome botanico o comune"><datalist id="speciesList">${catalog.map(c=>`<option value="${esc(catalogValue(c))}">${esc(c[1])}</option>`).join('')}</datalist></label><label>Posizione<input id="pLoc" value="${esc(p.location)}" placeholder="Soggiorno, terrazzo..."></label><label>Terriccio utilizzato (personale)<input id="pSubstrateType" list="substrateList" maxlength="180" value="${esc(p.substrateType||'')}" placeholder="Es. Terra Base, mix per Araceae..."><datalist id="substrateList"><option>Universale / Terra Base</option><option>Mix terra base Evoplant</option><option>Mix per Araceae (Monstera, Pothos, Philodendron)</option><option>Terriccio per bonsai</option><option>Terriccio per succulente</option><option>Terriccio per orchidee</option><option>Terriccio per acidofile</option><option>Terriccio per agrumi</option><option>Miscela personalizzata</option></datalist></label><label>Descrizione del terriccio e composizione<textarea id="pSubstrate" rows="3" maxlength="2000" placeholder="Marca, componenti e proporzioni, es. 50% base, 30% corteccia, 20% perlite">${esc(p.substrate||'')}</textarea></label><p class="muted" id="substrateHint"></p><label id="manualIntervalLabel">Intervallo di controllo (giorni, solo specie fuori catalogo)<input id="pInterval" type="number" min="1" max="365" value="${p.interval||7}" required></label><p class="notice" id="autoIntervalHint" hidden></p><label>📷 La tua foto (sostituisce la foto di riferimento)</label><div class="photo-source-buttons"><button type="button" class="secondary" id="pCameraButton">Scatta foto</button><button type="button" class="secondary" id="pGalleryButton">Scegli foto</button></div><input hidden id="pCamera" type="file" accept="image/*" capture="environment"><input hidden id="pPhoto" type="file" accept="image/*"><small id="plantPhotoStatus" class="muted"></small><div class="flex wrap"><button type="button" class="secondary" id="identify">Identifica foto</button><small id="identifyStatus"></small></div><div id="matches"></div><label>Note<textarea id="pNotes" rows="3">${esc(p.notes)}</textarea></label><button type="submit">Salva pianta</button></form>`;showAppModal(d);bindPlantCamera();function substrateHint(){const c=catalogForPlant({species:$('pSpecies').value,name:$('pName').value});$('substrateHint').textContent=c?'Consigliato per la specie: '+specificValues(c)[3]:'';const candidate={...p,name:$('pName').value,species:$('pSpecies').value,cultivation:normalize(p.species)===normalize($('pSpecies').value)?p.cultivation:undefined};const rec=recommendedWater(candidate);$('manualIntervalLabel').hidden=!!rec;$('autoIntervalHint').hidden=!rec;if(rec){$('pInterval').value=rec.days;$('autoIntervalHint').textContent='💧 Promemoria automatico: '+reminderLabel(rec.days)+' secondo specie, posizione e stagione.'}return c}substrateHint();$('pSpecies').addEventListener('change',substrateHint);$('pName').addEventListener('change',substrateHint);$('identify').onclick=identify;$('plantForm').onsubmit=async e=>{e.preventDefault();let btn=e.submitter;btn.disabled=true;try{let name=$('pName').value.trim();if(!name)throw Error('Inserisci un nome.');const owner=activeAccount?.id,file=selectedPlantPhoto();let image=file?await compress(file):p.photo;if(activeAccount?.id!==owner||!owner)throw Error('Il profilo è cambiato.');let obj={...p,id:id||uid(),name,species:$('pSpecies').value.trim(),cultivation:normalize(p.species)===normalize($('pSpecies').value)?p.cultivation:undefined,location:$('pLoc').value.trim(),substrateType:$('pSubstrateType').value.trim(),substrate:$('pSubstrate').value.trim(),interval:+$('pInterval').value,notes:$('pNotes').value.trim(),photo:image};if(await update(s=>savePlantWithPhoto(s,obj,!!id,!!file))){d.close();toast('Pianta salvata');if($('detail').open&&id)openDetail(id);if($('onboardingDialog').open)renderOnboardingPlants();else if(plantPendingShare&&plantPendingShare.owner===activeAccount?.id)paintPlantShareBanner()}}catch(err){toast(err.message)}finally{btn.disabled=false}}}
 function plantNetError(e){if(e.status===401)return 'HTTP 401: chiave API rifiutata. Verifica di aver copiato la chiave corretta.';if(e.status===403)return 'HTTP 403: accesso negato. Controlla CORS e l’origine autorizzata.';if(e.status===429)return 'HTTP 429: quota esaurita o troppe richieste.';if(e.status===400)return 'HTTP 400: richiesta o immagine non valida.';if(e.status===404)return 'HTTP 404: nessuna corrispondenza o servizio non disponibile.';if(e.status)return 'Pl@ntNet ha risposto con HTTP '+e.status+'.';if(e.name==='AbortError')return 'Tempo di risposta superato.';if(e instanceof TypeError)return 'Connessione bloccata o non disponibile. Controlla CORS: autorizza '+location.origin+' e salva nel portale.';return 'Elaborazione non riuscita. Verifica che la foto sia leggibile.'}
