@@ -64,6 +64,32 @@ body{line-height:1.55}header{overflow:hidden}header::after{content:"";position:a
 @media(min-width:700px){#home #plants{gap:14px}#home #plants>.plant{padding:16px}#home .plant .photo-button{aspect-ratio:16/9}#home .plant h3{font-size:18px}#home .plant .actions button{font-size:14px}}
 
 /* Personal ordering on the two-column home grid. */
+.garden-voice,.plant-voice{position:relative;margin:12px 0 16px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:0 2px 8px #00000008}
+.garden-voice-head,.plant-voice-head{display:flex;align-items:center;gap:10px}
+.voice-avatar{flex-shrink:0;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--light);font-size:22px}
+.garden-voice-head b,.plant-voice-head b{display:block;font-size:15px;color:var(--green)}
+.garden-voice-head small,.plant-voice-head small{display:block;font-size:11px;color:var(--mut)}
+.voice-intro,.voice-answer p{margin:9px 0;font-size:14px;line-height:1.48;overflow-wrap:anywhere}
+.voice-priority-list{display:grid;gap:5px;margin-top:8px}
+.garden-voice .voice-priority{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:7px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);text-align:left;font-weight:600}
+.voice-priority>span:first-child{font-size:17px}
+.voice-priority b,.voice-priority small{display:block;overflow-wrap:anywhere}
+.voice-priority b{font-size:13px}
+.voice-priority small{font-size:11px;color:var(--mut);font-weight:500}
+.voice-priority em{font-size:11px;font-style:normal;color:var(--care-accent);white-space:normal;text-align:right;max-width:85px}
+.garden-voice details{margin:6px 0 0;font-size:12px;color:var(--green)}
+.garden-voice details summary{padding:4px 0}
+.plant-voice{padding:13px;margin:12px 0}
+.plant-voice-topics{display:flex;flex-wrap:wrap;gap:5px;margin:11px 0 8px}
+.plant-voice-topics button{font-size:12px;padding:7px 9px;border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink)}
+.plant-voice-topics button[aria-pressed="true"]{background:var(--green);color:var(--buttonink,#fff);border-color:var(--green)}
+.voice-answer{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.voice-answer p{margin:0 0 7px}
+.voice-answer p:last-child{margin-bottom:0}
+.voice-answer .voice-context{font-size:12px;color:var(--mut)}
+.voice-answer .voice-link{padding:5px 0 0;font-size:12px;text-align:left}
+.voice-water-details{margin:7px 0 12px;color:var(--mut);font-size:13px}
+.voice-water-details p{margin:6px 0}
 .care-legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin:4px 0 8px;font-size:11px;color:var(--mut)}
 .care-legend span{display:inline-flex;align-items:center;gap:5px}
 .care-legend i{width:9px;height:9px;border-radius:50%;background:var(--care-accent)}
@@ -342,7 +368,7 @@ button.timeline-point.is-picked{outline:2px solid var(--green);outline-offset:-2
 #plantShareSave{width:100%}
 #plantShareStatus{font-size:13px;overflow-wrap:anywhere}
 </style></head><body class="auth-locked"><section id="authScreen" class="auth-screen"><div class="auth-hero"><div>IL TUO DIARIO BOTANICO</div><h1>My Plants 🌱</h1><p>Il tuo piccolo giardino, un giorno alla volta.</p></div><div class="card auth-form"><div class="auth-tabs"><button type="button" id="loginTab">Accedi</button><button type="button" class="secondary" id="registerTab">Crea profilo</button></div><h2 id="authTitle">Accedi al tuo giardino</h2><form id="authForm"><label>Email<input id="authEmail" type="email" required maxlength="254" autocomplete="username" placeholder="nome@email.it"></label><label>Password<input id="authPassword" type="password" required autocomplete="current-password"></label><label id="authLegacyWrap" class="check-line" hidden><input type="checkbox" id="authLegacy" checked><span>Associa a questo profilo le piante e lo storico già presenti su questo dispositivo.</span></label><p class="auth-message" id="authMessage" role="status">Apertura dell’archivio locale…</p><button id="authSubmit" type="submit" disabled>Accedi</button></form></div><p class="muted">Profili locali: non è necessaria una verifica email. I dati restano in questo browser e non vengono sincronizzati. Il login non cifra le foto o protegge da chi ha accesso al browser. Usa una password dedicata, non quella della tua email.</p></section><header><div class="header-tools"><button type="button" id="themeToggle" class="theme-toggle" aria-label="Cambia tema" title="Cambia tema">☾</button><button type="button" id="accountGear" aria-label="Impostazioni" title="Impostazioni">⚙</button></div><div class="eyebrow">Il tuo diario botanico</div><h1 id="gardenTitle">My Plants 🌱</h1><p id="gardenTagline">Il tuo piccolo giardino, un giorno alla volta.</p></header><main>
-<section id="home" class="section active"><div id="plantShareBanner" class="notice plant-share-banner" hidden></div><div class="summary" id="summary"></div><div class="card health-shortcut"><div><h3>🩺 Salute delle piante</h3><small>Macchie, foglie rovinate o parassiti?</small></div><button type="button" data-action="disease">Analizza foto</button></div><div class="flex between"><h2>🪴 Le mie piante</h2><button id="add">＋ Pianta</button></div><div class="plant-grid-toolbar"><small class="muted">💧 Ordine: prossimo controllo, prima i più urgenti</small><button type="button" id="plantGridToggle" class="secondary" aria-label="Cambia numero di colonne">2 colonne</button></div><div class="care-legend" aria-label="Legenda scadenze"><span class="care-ok"><i></i> In regola</span><span class="care-soon"><i></i> In arrivo</span><span class="care-due"><i></i> Oggi / in ritardo</span><small style="flex-basis:100%">Tocca lo stato di una pianta per gestire le scadenze.</small></div><div class="flex between reorder-toolbar"><button type="button" id="reorderToggle" class="ghost">↕ Ordine a parità di data</button><button type="button" id="reorderCancel" class="ghost" hidden>Annulla</button></div><p id="reorderHint" class="notice" hidden>Personalizza l'ordine usato solo quando più piante hanno lo stesso giorno di controllo. Trascina dalla maniglia ⋮⋮ o usa le frecce, quindi salva.</p><input id="search" placeholder="Cerca per nome o posizione" aria-label="Cerca piante"><div id="plants" class="plant-list"></div></section>
+<section id="home" class="section active"><div id="plantShareBanner" class="notice plant-share-banner" hidden></div><div class="summary" id="summary"></div><section id="gardenVoice" class="garden-voice" aria-label="Il giardino ti parla"></section><div class="card health-shortcut"><div><h3>🩺 Salute delle piante</h3><small>Macchie, foglie rovinate o parassiti?</small></div><button type="button" data-action="disease">Analizza foto</button></div><div class="flex between"><h2>🪴 Le mie piante</h2><button id="add">＋ Pianta</button></div><div class="plant-grid-toolbar"><small class="muted">💧 Ordine: prossimo controllo, prima i più urgenti</small><button type="button" id="plantGridToggle" class="secondary" aria-label="Cambia numero di colonne">2 colonne</button></div><div class="care-legend" aria-label="Legenda scadenze"><span class="care-ok"><i></i> In regola</span><span class="care-soon"><i></i> In arrivo</span><span class="care-due"><i></i> Oggi / in ritardo</span><small style="flex-basis:100%">Tocca lo stato di una pianta per gestire le scadenze.</small></div><div class="flex between reorder-toolbar"><button type="button" id="reorderToggle" class="ghost">↕ Ordine a parità di data</button><button type="button" id="reorderCancel" class="ghost" hidden>Annulla</button></div><p id="reorderHint" class="notice" hidden>Personalizza l'ordine usato solo quando più piante hanno lo stesso giorno di controllo. Trascina dalla maniglia ⋮⋮ o usa le frecce, quindi salva.</p><input id="search" placeholder="Cerca per nome o posizione" aria-label="Cerca piante"><div id="plants" class="plant-list"></div></section>
 <section id="stats" class="section"><h2>📊 Statistiche</h2><p class="muted stats-intro">La storia delle cure, pianta per pianta.</p><div id="statsBody"></div></section>
 <section id="catalog" class="section"><h2>🌿 Catalogo botanico</h2><p class="muted">Schede orientative per specie comuni. Gli intervalli indicano quando controllare il terreno, non quando annaffiare obbligatoriamente.</p><input id="catSearch" placeholder="Cerca nome comune o botanico"><label>Categoria<select id="catGroup"><option value="all">Tutte le categorie</option><option>Interno</option><option>Succulente</option><option>Terrazzo</option><option>Aromatiche</option><option>Fiorite</option><option>Bonsai</option></select></label><p id="catCount" class="muted"></p><details class="notice"><summary>Fonti generali e sicurezza</summary><p>Indicazioni orientative, non verificate singolarmente. Approfondimenti: <a href="https://www.rhs.org.uk/plants/types/houseplants/growing-guide" target="_blank" rel="noopener">piante da interno</a>, <a href="https://www.rhs.org.uk/plants/types/cacti-succulents/houseplants/growing-guide" target="_blank" rel="noopener">succulente</a>, <a href="https://www.rhs.org.uk/container-gardening/growing-plants-in-containers" target="_blank" rel="noopener">piante in vaso</a>, <a href="https://www.rhs.org.uk/herbs/containers" target="_blank" rel="noopener">aromatiche</a>. Alcune specie sono tossiche per gli animali: verifica prima dell’acquisto.</p></details><div id="catalogList"></div></section>
 <section id="settings" class="section"><h2>⚙️ Impostazioni</h2><p class="muted settings-intro">Personalizza il tuo piccolo giardino.</p><div class="settings-folds">
@@ -497,7 +523,7 @@ let zoomRequest=0;
 function showPhoto(title,personal,c,plantId=null){const d=$('photoDialog'),token=++zoomRequest;d.innerHTML='<button class="ghost close" data-close="photoDialog" aria-label="Chiudi">✕</button><h2>'+esc(title)+'</h2><div id="zoomContent"></div><p id="zoomCaption" class="muted"></p>'+(plantId?'<button class="secondary" data-action="addPhoto" data-id="'+esc(plantId)+'">📷 '+(personal?'Sostituisci la tua foto':'Carica la tua foto')+'</button>':'');if(!d.open)showAppModal(d);const content=$('zoomContent'),caption=$('zoomCaption');function image(url,alt,fallback){content.innerHTML='';const im=document.createElement('img');im.className='zoom-image';im.alt=alt;im.referrerPolicy='no-referrer';im.onerror=()=>{if(fallback&&im.src!==fallback){im.src=fallback;fallback=null}else content.textContent='Immagine non disponibile.'};content.append(im);im.src=url}if(validPersonal(personal)){image(personal,title);caption.textContent='La tua foto personale · salvata sul dispositivo';return}content.innerHTML='<div class="photo-placeholder" style="height:210px;border-radius:16px">'+plantEmoji(c)+'</div>';caption.textContent=c?'Caricamento della foto di riferimento…':'Nessuna foto personale o specie identificata.';if(c)reference(c).then(r=>{if(token!==zoomRequest||!d.open)return;if(!r){caption.textContent='Foto di riferimento non disponibile. Aggiungi la tua foto per personalizzare la pianta.';return}image(r.large,c[0],r.original||r.thumb);caption.textContent='Foto di esempio della specie (non della tua pianta o necessariamente della sua forma bonsai). '+r.artist+' · '+r.license+' · ';let link=document.createElement('a');link.href=r.source;link.target='_blank';link.rel='noopener';link.textContent='Fonte '+(r.provider||'Wikimedia Commons');caption.append(link)})}
 function openCatalogDetail(c){if(!c)return;let d=$('catalogDialog');d.innerHTML='<button class="ghost close" data-close="catalogDialog" aria-label="Chiudi">✕</button><div class="catalog-top detail-photo">'+catalogPhoto(c)+'<div><h2>'+esc(c[1])+'</h2><small>'+esc(c[0])+'</small><p><span class="pill">'+esc(category(c))+'</span></p></div></div>'+sheet(c)+'<button data-action="fromCat" data-id="'+catalog.indexOf(c)+'">＋ Aggiungi alle mie piante</button>';if(!d.open)showAppModal(d);hydratePhotos(d)}
 
-function render(){let count=state.plants.filter(p=>info(p).due).length;$('summary').innerHTML=`<div class="stat"><small>🪴 Le mie piante</small><strong>${state.plants.length}</strong></div><div class="stat"><small>💧 Da controllare</small><strong style="color:var(--gold)">${count}</strong></div><div class="stat"><small>✨ Annaffiature oggi</small><strong>${state.events.filter(e=>e.type==='water'&&e.date===today()).length}</strong></div>`;renderPlants();renderStats();renderCatalog()}
+function render(){let count=state.plants.filter(p=>info(p).due).length;$('summary').innerHTML=`<div class="stat"><small>🪴 Le mie piante</small><strong>${state.plants.length}</strong></div><div class="stat"><small>💧 Da controllare</small><strong style="color:var(--gold)">${count}</strong></div><div class="stat"><small>✨ Annaffiature oggi</small><strong>${state.events.filter(e=>e.type==='water'&&e.date===today()).length}</strong></div>`;renderGardenVoice();renderPlants();renderStats();renderCatalog()}
 let orderDraft=null,orderDrag=null,plantGridCols=3;
 try{if(localStorage.getItem('myplants-grid-columns')==='2')plantGridCols=2}catch(_){};
 function moveOrder(ids,from,to){const next=ids.slice(),i=next.indexOf(from),j=next.indexOf(to);if(i<0||j<0||i===j)return next;next.splice(i,1);next.splice(j,0,from);return next}
@@ -594,6 +620,77 @@ function openCarePlan(id){
    toast('Promemoria salvati');
   }finally{btn.disabled=false}
  }
+}
+// Conversation is generated locally from the diary, care calendar and existing species guidance.
+const voiceTopics=[
+ {id:'today',label:'Oggi',icon:'💬'},
+ {id:'water',label:'Acqua',icon:'💧'},
+ {id:'light',label:'Luce',icon:'☀️'},
+ {id:'care',label:'Cure',icon:'🗓️'},
+ {id:'soil',label:'Terriccio',icon:'🪴'},
+ {id:'growth',label:'Crescita',icon:'📸'}
+];
+function voiceAgo(delta){return delta===0?'oggi':delta===1?'ieri':delta>1?delta+' giorni fa':'in data futura'}
+function voiceWhen(delta){return delta===0?'oggi':delta===1?'domani':delta>1?'tra '+delta+' giorni':delta===-1?'da ieri':'da '+(-delta)+' giorni'}
+function gardenVoiceModel(plants){
+ const rows=plants.map(p=>{
+  const i=info(p),d=careDeadlines(p,i),task=d.ranked[0]||d.tasks.filter(t=>t.date).sort((a,b)=>a.delta-b.delta)[0];
+  return {p,task,extra:Math.max(0,d.ranked.length-1),level:d.level};
+ }).filter(x=>x.task).sort((a,b)=>b.task.rank-a.task.rank||a.task.delta-b.task.delta);
+ const due=rows.filter(x=>x.level==='due').length,soon=rows.filter(x=>x.level==='soon').length;
+ return {due,soon,rows:due||soon?rows.filter(x=>x.level!=='ok'):rows.slice(0,1)};
+}
+function gardenVoiceMarkup(plants){
+ const head='<div class="garden-voice-head"><span class="voice-avatar" aria-hidden="true">🌱</span><div><b>Il giardino ti parla</b><small>Le priorità di oggi</small></div></div>';
+ if(!plants.length)return head+'<p class="voice-intro">Ciao! Aggiungi la tua prima pianta e potremo seguire insieme le sue cure.</p>';
+ const m=gardenVoiceModel(plants),n=m.due,up=m.soon;
+ let greeting=n?'Ciao! '+(n===1?'Una pianta ha':'Abbiamo '+n+' piante con')+' un promemoria da verificare oggi o in ritardo.':'Ciao! Nessun promemoria è in scadenza oggi.';
+ if(up)greeting+=' '+(up===1?(n?'Un’altra pianta':'Una pianta')+' ha una scadenza vicina.':up+' piante hanno scadenze vicine.');
+ if(!n&&!up)greeting+=' Ecco il prossimo controllo programmato.';
+ const row=x=>'<button type="button" class="voice-priority care-'+x.level+'" data-action="detail" data-id="'+esc(x.p.id)+'"><span aria-hidden="true">'+x.task.icon+'</span><span><b>'+esc(x.p.name)+'</b><small>'+esc(x.task.label)+(x.extra?' · +'+x.extra+' cure':'')+'</small></span><em>'+esc(careTimeLabel(x.task.delta))+' ›</em></button>';
+ return head+'<p class="voice-intro">'+esc(greeting)+'</p><div class="voice-priority-list">'+m.rows.slice(0,3).map(row).join('')+'</div>'+(m.rows.length>3?'<details><summary>'+(m.rows.length===4?'Un’altra pianta da controllare':'Altre '+(m.rows.length-3)+' piante da controllare')+'</summary><div class="voice-priority-list">'+m.rows.slice(3).map(row).join('')+'</div></details>':'');
+}
+function renderGardenVoice(){const el=$('gardenVoice');if(el)el.innerHTML=gardenVoiceMarkup(state.plants)}
+function plantVoiceModel(p,i=info(p),ev=events(p),topic='today'){
+ const d=careDeadlines(p,i,ev),water=d.tasks.find(t=>t.type==='water'),other=d.ranked.filter(t=>t.type!=='water'),plan=cultivationPlan(p);
+ const lastWater=i.last?'Mi hai annaffiata '+voiceAgo(i.gap)+'.':'Non ho ancora annaffiature registrate.';
+ const waterLine=water.delta===0?'Oggi è previsto un controllo del mio terriccio.':water.delta<0?'Il controllo del mio terriccio è in ritardo '+voiceWhen(water.delta)+'.':'Il prossimo controllo del mio terriccio è '+voiceWhen(water.delta)+'.';
+ const check='Prima di bagnarmi, verifica l’umidità del substrato e segui le indicazioni della mia specie.';
+ const carePhrase=t=>t.icon+' '+t.label+': '+(t.delta<0?'promemoria in ritardo '+voiceWhen(t.delta):voiceWhen(t.delta))+'.';
+ if(topic==='water')return {text:lastWater+' '+waterLine,detail:(i.rest?'La mia scheda indica un periodo di riposo: controllami senza annaffiarmi automaticamente. ':check+' ')+(plan?'Indicazione stagionale: '+plan.activeWater.replace(/[.\s]+$/,'')+'.':''),section:'cultivation',link:'Come gestire la mia acqua'};
+ if(topic==='light'){
+  if(!plan)return {text:'Non conosco ancora con certezza le mie esigenze di luce. Aggiungi o identifica la mia specie per consultare le indicazioni.',section:'botany',link:'La mia scheda botanica'};
+  return {text:'In questo periodo, ecco dove dovrei stare: '+plan.activePlace,detail:'Luce consigliata: '+plan.x.light+'. '+(!plan.chosen&&plan.options.length>1?'Non hai ancora confermato la modalità di coltivazione.':''),section:'cultivation',link:'Le mie condizioni di coltivazione'};
+ }
+ if(topic==='care'){
+  const scheduled=d.tasks.filter(t=>t.type!=='water'&&t.date).sort((a,b)=>a.delta-b.delta);
+  const last=ev.find(e=>['fertilizer','prune','repot'].includes(e.type));
+  return {text:scheduled.length?'Le mie prossime cure programmate: '+scheduled.map(carePhrase).join(' '):'Non hai ancora impostato scadenze per le mie potature, concimazioni o rinvasi.',detail:last?'L’ultima cura registrata è '+careKinds.find(k=>k.type===last.type).label.toLowerCase()+' del '+fmt(last.date)+'.':'Non ho ancora registrazioni di queste cure.',section:'care',link:'Le mie cure e scadenze'};
+ }
+ if(topic==='soil')return {text:p.substrateType?'Il mio terriccio registrato è: '+p.substrateType+'.':'Non hai ancora registrato il tipo di terriccio che uso.',detail:plan?'Nella mia scheda trovi anche la miscela consigliata per la specie.':'Puoi annotare nella mia scheda il mix che utilizzi.',section:'soil',link:'Il mio terriccio'};
+ if(topic==='growth'){
+  const photos=diaryPhotoEntries(p,ev),dated=photos.filter(x=>x.date),newest=dated.at(-1);
+  return {text:photos.length?'Il mio diario contiene '+photos.length+' foto.'+(newest?' L’ultima foto datata è del '+fmt(newest.date)+'.':' Le foto non hanno ancora una data.'):'Non ho ancora foto nel diario. Aggiungine una per iniziare a raccontare la mia crescita!',detail:'Puoi confrontare le mie foto nel tempo scorrendo il diario.',section:'photos',link:'Sfoglia il mio diario'};
+ }
+ let text=water.delta<=0?waterLine+' '+check:i.last&&i.gap===0?'Grazie, mi hai annaffiata oggi! '+waterLine:waterLine;
+ if(i.rest&&water.delta<=0)text=waterLine+' La mia scheda indica cautela nel periodo di riposo: non bagnarmi in automatico.';
+ if(other.length)text+=' '+(other.length===1?'Ricordati anche di questa cura: ':'Ho anche altre cure vicine: ')+other.slice(0,2).map(carePhrase).join(' ');
+ const detail=other.length>2?'Ci sono altre '+(other.length-2)+' cure nei promemoria.':water.delta>0&&!other.length?'Nessun altro promemoria imminente tra quelli che hai impostato.':!i.last?'Non ho ancora un’ultima annaffiatura registrata.':'';
+ return {text,detail,section:other.length?'care':'cultivation',link:other.length?'Le mie scadenze':'Come prenderti cura di me'};
+}
+function plantVoiceMarkup(p){
+ return '<section class="plant-voice" aria-label="La pianta ti parla"><div class="plant-voice-head"><span class="voice-avatar" aria-hidden="true">💬</span><div><b>Ciao, sono '+esc(p.name)+'!</b><small>Cosa vuoi sapere di me?</small></div></div><div class="plant-voice-topics" role="group" aria-label="Argomenti">'+voiceTopics.map(t=>'<button type="button" data-voice-topic="'+t.id+'" aria-pressed="false">'+t.icon+' '+t.label+'</button>').join('')+'</div><div class="voice-answer" aria-live="polite"></div></section>';
+}
+function bindPlantVoice(d,p,i,ev,showSection,initial='today'){
+ const voice=d.querySelector('.plant-voice'),answer=voice.querySelector('.voice-answer'),buttons=voice.querySelectorAll('[data-voice-topic]');
+ function choose(topic){
+  if(!voiceTopics.some(t=>t.id===topic))topic='today';
+  d.dataset.voiceTopic=topic;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.voiceTopic===topic)));
+  const m=plantVoiceModel(p,i,ev,topic);
+  answer.innerHTML='<p>'+esc(m.text)+'</p>'+(m.detail?'<p class="voice-context">'+esc(m.detail)+'</p>':'')+'<button type="button" class="ghost voice-link">'+esc(m.link)+' ›</button>';
+  answer.querySelector('.voice-link').onclick=()=>showSection(m.section,true);
+ }
+ buttons.forEach(b=>b.onclick=()=>choose(b.dataset.voiceTopic));choose(initial);
 }
 function wateringOrder(plants,query='',draft=null){
  const items=(draft?draft.map(id=>plants.find(p=>p.id===id)).filter(Boolean):plants.filter(p=>(p.name+' '+p.species+' '+p.location).toLowerCase().includes(query))).map((p,index)=>({p,index,i:info(p)}));
@@ -857,7 +954,7 @@ async function analyzeDisease(files){
 // Keep the shortcuts fixed in place and render only the selected detail section.
 function openDetail(id){
  const p=state.plants.find(p=>p.id===id);if(!p)return;
- const d=$('detail'),same=d.open&&detailId===id,previous=same?d.dataset.detailSection||'':'',scroll=same?d.scrollTop:0;
+ const d=$('detail'),same=d.open&&detailId===id,previous=same?d.dataset.detailSection||'':'',scroll=same?d.scrollTop:0,voicePrevious=same?d.dataset.voiceTopic||'today':'today';
  detailId=id;const i=info(p),c=catalogForPlant(p),ev=events(p);
  const sections=[
   {key:"cultivation",icon:"🌤️",title:"Coltivazione",sub:"Luce e stagioni",tint:"#a4c88b",render:()=>`${cultivationDetail(p)}`},
@@ -870,7 +967,7 @@ function openDetail(id){
   {key:"notes",icon:"📝",title:"Note",sub:"Appunti personali",tint:"#e0b0ce",render:()=>`${p.notes?`<p class="detail-personal-notes">${esc(p.notes)}</p>`:'<p class="muted">Nessun appunto personale.</p>'}<button type="button" class="secondary" data-action="edit" data-id="${esc(id)}">Modifica note</button>`},
   {key:"manage",icon:"⚙️",title:"Gestione",sub:"Modifica o elimina",tint:"#a6b8bf",render:()=>`<p class="muted">Modifica le informazioni della pianta o, se non la possiedi più, elimina la scheda e il suo storico.</p><div class="flex wrap"><button type="button" class="secondary" data-action="edit" data-id="${esc(id)}">Modifica pianta</button><button type="button" class="danger" data-action="deletePlant" data-id="${esc(id)}">Elimina pianta e storico</button></div>`}
  ];
- d.innerHTML=`<button class="ghost close" data-close="detail">✕</button><div class="flex detail-photo">${photo(p)}<div><h2 style="margin:0">${esc(p.name)}</h2><small>${esc(p.species)} · ${esc(p.location)}</small></div></div><p>Ultima annaffiatura: <b>${fmt(i.last)}</b></p><p>Prossimo controllo: <b>${fmt(i.next)}</b> · ${reminderLabel(i.expected)} (${i.automatic?'automatico · scheda stagionale':'intervallo manuale'})</p><p class="notice">Controlla sempre il terriccio prima di annaffiare: il calendario non misura l'umidità.</p><div class="flex wrap"><button data-action="water" data-id="${esc(id)}">💧 Annaffia oggi</button><button class="secondary" data-action="event" data-id="${esc(id)}">+ Attività</button><button class="secondary" data-action="edit" data-id="${esc(id)}">Modifica</button></div><div class="detail-menu-heading"><b>Esplora la tua pianta</b><small>Tocca una card per aprirla.</small></div><div class="detail-menu" role="group" aria-label="Sezioni della scheda"></div><section id="detailSectionPanel" class="detail-panel" hidden></section>`;
+ d.innerHTML=`<button class="ghost close" data-close="detail">✕</button><div class="flex detail-photo">${photo(p)}<div><h2 style="margin:0">${esc(p.name)}</h2><small>${esc(p.species)} · ${esc(p.location)}</small></div></div>${plantVoiceMarkup(p)}<details class="voice-water-details"><summary>Dettagli dell’annaffiatura</summary><p>Ultima annaffiatura: <b>${fmt(i.last)}</b></p><p>Prossimo controllo: <b>${fmt(i.next)}</b> · ${reminderLabel(i.expected)} (${i.automatic?'automatico · scheda stagionale':'intervallo manuale'})</p><p class="notice">Controlla sempre il terriccio prima di annaffiare: il calendario non misura l'umidità.</p></details><div class="flex wrap"><button data-action="water" data-id="${esc(id)}">💧 Annaffia oggi</button><button class="secondary" data-action="event" data-id="${esc(id)}">+ Attività</button><button class="secondary" data-action="edit" data-id="${esc(id)}">Modifica</button></div><div class="detail-menu-heading"><b>Esplora la tua pianta</b><small>Tocca una card per aprirla.</small></div><div class="detail-menu" role="group" aria-label="Sezioni della scheda"></div><section id="detailSectionPanel" class="detail-panel" hidden></section>`;
  const grid=d.querySelector('.detail-menu'),panel=d.querySelector('#detailSectionPanel');
  grid.innerHTML=sections.map(x=>'<button type="button" class="detail-tile" data-detail-section="'+x.key+'" style="--detail-tint:'+x.tint+'" aria-expanded="false" aria-controls="detailSectionPanel"><span class="detail-tile-icon" aria-hidden="true">'+x.icon+'</span><span class="detail-tile-title">'+x.title+'</span><small>'+x.sub+'</small><span class="detail-tile-arrow" aria-hidden="true">⌄</span></button>').join('');
  function selectSection(key,reveal=false){
@@ -883,7 +980,7 @@ function openDetail(id){
   if(reveal&&d.open){const r=panel.getBoundingClientRect(),v=d.getBoundingClientRect();if(r.top>v.bottom-80)d.scrollTop+=r.top-(v.bottom-100)}
  }
  grid.querySelectorAll('.detail-tile').forEach(button=>button.onclick=()=>selectSection(d.dataset.detailSection===button.dataset.detailSection?'':button.dataset.detailSection,true));
- selectSection(previous);if(!d.open)showAppModal(d);d.scrollTop=scroll;hydratePhotos(d);
+ bindPlantVoice(d,p,i,ev,selectSection,voicePrevious);selectSection(previous);if(!d.open)showAppModal(d);d.scrollTop=scroll;hydratePhotos(d);
 }
 
 async function quickWater(id){if(!state.plants.some(p=>p.id===id))return;if(state.events.some(e=>e.plantId===id&&e.type==='water'&&e.date===today())&&!confirm('Annaffiatura già registrata oggi. Aggiungerne un’altra?'))return;let e={id:uid(),plantId:id,type:'water',date:today(),amount:null,moisture:'',notes:'',photo:''};if(await update(s=>s.events.push(e))){toast('Annaffiatura registrata. Quantità modificabile nello storico.');if($('detail').open)openDetail(id);openLog(id,e.id,true)}}
