@@ -64,6 +64,33 @@ body{line-height:1.55}header{overflow:hidden}header::after{content:"";position:a
 @media(min-width:700px){#home #plants{gap:14px}#home #plants>.plant{padding:16px}#home .plant .photo-button{aspect-ratio:16/9}#home .plant h3{font-size:18px}#home .plant .actions button{font-size:14px}}
 
 /* Personal ordering on the two-column home grid. */
+#home #summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}
+#summary .summary-tile{position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:1px;text-align:left;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 2px 7px #00000008}
+#summary .summary-tile[data-summary-topic="garden"]{background:var(--light)}
+#summary .summary-tile[data-summary-topic="due"]{background:var(--softgold,var(--notice))}
+#summary .summary-tile[data-summary-topic="watered"]{background:var(--softblue,var(--light))}
+#summary .summary-tile[aria-expanded="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.summary-tile .summary-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.summary-tile .summary-art{display:block;width:40px;height:40px;flex:0 1 40px;min-width:24px}
+.summary-tile .summary-count{font-size:25px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
+.summary-tile .summary-label{font-size:11px;font-weight:750;line-height:1.2;min-height:22px;display:flex;align-items:center;justify-content:space-between;gap:2px;overflow-wrap:anywhere}
+.summary-tile .summary-chevron{font-size:13px;opacity:.7;flex-shrink:0}
+.summary-tile[aria-expanded="true"] .summary-chevron{transform:rotate(180deg)}
+#summaryBubble{grid-column:1/-1;position:relative;margin-top:5px;padding:12px 13px;border:1px solid var(--line);border-radius:15px;background:var(--paper);box-shadow:0 3px 12px #0000000d}
+#summaryBubble:before{content:'';position:absolute;top:-6px;left:var(--summary-arrow,16.6%);width:10px;height:10px;background:var(--paper);border-top:1px solid var(--line);border-left:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+#summaryBubble[data-summary-topic="due"]{--summary-arrow:50%}
+#summaryBubble[data-summary-topic="watered"]{--summary-arrow:83.3%}
+.summary-bubble-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.summary-bubble-head b{color:var(--green);font-size:14px}
+.summary-bubble-head .ghost{padding:4px 7px;min-width:30px}
+#summaryBubble>p{font-size:13px;margin:5px 0 9px;line-height:1.45}
+.summary-bubble-list{display:grid;gap:5px}
+#summaryBubble .summary-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;text-align:left}
+.summary-row b{overflow-wrap:anywhere;min-width:0}
+.summary-row small{color:var(--mut);font-weight:500;flex-shrink:0;text-align:right;max-width:46%;overflow-wrap:anywhere}
+#summaryBubble details{font-size:12px;color:var(--green);margin:7px 0 0}
+@media(min-width:700px){#home #summary{gap:12px}#summary .summary-tile{padding:12px 14px}.summary-tile .summary-count{font-size:30px}.summary-tile .summary-art{width:48px;height:48px;flex-basis:48px}.summary-tile .summary-label{font-size:13px;min-height:18px}}
+@media(prefers-reduced-motion:no-preference){.summary-tile .summary-art{transition:transform .18s ease}.summary-tile:active .summary-art{transform:scale(.88) rotate(-6deg)}}
 .garden-voice,.plant-voice{position:relative;margin:12px 0 16px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:0 2px 8px #00000008}
 .garden-voice-head,.plant-voice-head{display:flex;align-items:center;gap:10px}
 .voice-avatar{flex-shrink:0;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--light);font-size:22px}
@@ -573,7 +600,51 @@ let zoomRequest=0;
 function showPhoto(title,personal,c,plantId=null){const d=$('photoDialog'),token=++zoomRequest;d.innerHTML='<button class="ghost close" data-close="photoDialog" aria-label="Chiudi">✕</button><h2>'+esc(title)+'</h2><div id="zoomContent"></div><p id="zoomCaption" class="muted"></p>'+(plantId?'<button class="secondary" data-action="addPhoto" data-id="'+esc(plantId)+'">📷 '+(personal?'Sostituisci la tua foto':'Carica la tua foto')+'</button>':'');if(!d.open)showAppModal(d);const content=$('zoomContent'),caption=$('zoomCaption');function image(url,alt,fallback){content.innerHTML='';const im=document.createElement('img');im.className='zoom-image';im.alt=alt;im.referrerPolicy='no-referrer';im.onerror=()=>{if(fallback&&im.src!==fallback){im.src=fallback;fallback=null}else content.textContent='Immagine non disponibile.'};content.append(im);im.src=url}if(validPersonal(personal)){image(personal,title);caption.textContent='La tua foto personale · salvata sul dispositivo';return}content.innerHTML='<div class="photo-placeholder" style="height:210px;border-radius:16px">'+plantEmoji(c)+'</div>';caption.textContent=c?'Caricamento della foto di riferimento…':'Nessuna foto personale o specie identificata.';if(c)reference(c).then(r=>{if(token!==zoomRequest||!d.open)return;if(!r){caption.textContent='Foto di riferimento non disponibile. Aggiungi la tua foto per personalizzare la pianta.';return}image(r.large,c[0],r.original||r.thumb);caption.textContent='Foto di esempio della specie (non della tua pianta o necessariamente della sua forma bonsai). '+r.artist+' · '+r.license+' · ';let link=document.createElement('a');link.href=r.source;link.target='_blank';link.rel='noopener';link.textContent='Fonte '+(r.provider||'Wikimedia Commons');caption.append(link)})}
 function openCatalogDetail(c){if(!c)return;let d=$('catalogDialog');d.innerHTML='<button class="ghost close" data-close="catalogDialog" aria-label="Chiudi">✕</button><div class="catalog-top detail-photo">'+catalogPhoto(c)+'<div><h2>'+esc(c[1])+'</h2><small>'+esc(c[0])+'</small><p><span class="pill">'+esc(category(c))+'</span></p></div></div>'+sheet(c)+'<button data-action="fromCat" data-id="'+catalog.indexOf(c)+'">＋ Aggiungi alle mie piante</button>';if(!d.open)showAppModal(d);hydratePhotos(d)}
 
-function render(){let count=state.plants.filter(p=>info(p).due).length;$('summary').innerHTML=`<div class="stat"><small>🪴 Le mie piante</small><strong>${state.plants.length}</strong></div><div class="stat"><small>💧 Da controllare</small><strong style="color:var(--gold)">${count}</strong></div><div class="stat"><small>✨ Annaffiature oggi</small><strong>${state.events.filter(e=>e.type==='water'&&e.date===today()).length}</strong></div>`;renderGardenVoice();renderPlants();renderStats();renderCatalog()}
+let summaryTopic='';
+function summaryArt(topic){
+ const common='class="summary-art" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"';
+ if(topic==='garden')return '<svg '+common+'><ellipse cx="24" cy="43" rx="16" ry="3" fill="#285d39" opacity=".15"/><path d="M24 27C23 19 18 13 11 11c0 8 4 14 13 15" fill="#65b978" stroke="#35764d" stroke-width="1.5"/><path d="M24 26c0-10 5-16 14-18 1 9-5 16-14 18" fill="#8ed18a" stroke="#35764d" stroke-width="1.5"/><path d="M24 27v-7" stroke="#35764d" stroke-width="2" stroke-linecap="round"/><path d="M12 28h24l-3 12a4 4 0 0 1-4 3H19a4 4 0 0 1-4-3z" fill="#d88d69" stroke="#a75f47" stroke-width="1.4"/><rect x="10" y="26" width="28" height="6" rx="3" fill="#f1af83" stroke="#a75f47" stroke-width="1.4"/><circle cx="20" cy="35" r="1.25" fill="#593b31"/><circle cx="28" cy="35" r="1.25" fill="#593b31"/><path d="M22 38q2 2 4 0" fill="none" stroke="#593b31" stroke-width="1.2" stroke-linecap="round"/><path d="M8 6v6M5 9h6" stroke="#e3b95e" stroke-width="1.6" stroke-linecap="round"/></svg>';
+ if(topic==='due')return '<svg '+common+'><ellipse cx="25" cy="43" rx="17" ry="3" fill="#735733" opacity=".14"/><path d="M13 21q-10-7-11 4 0 7 10 7" fill="none" stroke="#4b826e" stroke-width="4" stroke-linecap="round"/><path d="M30 22 40 12l4 3-10 15" fill="#80bfa7" stroke="#4b826e" stroke-width="1.5" stroke-linejoin="round"/><path d="m39 11 7 5-2 3-8-5z" fill="#b5d9b9" stroke="#4b826e" stroke-width="1.2"/><rect x="10" y="19" width="26" height="22" rx="8" fill="#79bca0" stroke="#4b826e" stroke-width="1.5"/><path d="M17 19v-3h13v3" fill="none" stroke="#4b826e" stroke-width="2.3" stroke-linecap="round"/><circle cx="18" cy="29" r="1.4" fill="#244d3d"/><circle cx="28" cy="29" r="1.4" fill="#244d3d"/><path d="M21 33q2 2 4 0" fill="none" stroke="#244d3d" stroke-width="1.4" stroke-linecap="round"/><circle cx="10" cy="10" r="7" fill="#f8d47a" stroke="#b98026" stroke-width="1.4"/><path d="M10 6v4l3 2" fill="none" stroke="#81551a" stroke-width="1.5" stroke-linecap="round"/></svg>';
+ return '<svg '+common+'><ellipse cx="23" cy="44" rx="14" ry="2.5" fill="#245577" opacity=".15"/><path d="M23 5C20 13 9 23 9 31a14 14 0 0 0 28 0C37 23 26 13 23 5z" fill="#89c9e8" stroke="#4188b0" stroke-width="1.6"/><path d="M15 25q-4 7 1 11" fill="none" stroke="#d5f2fb" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="30" r="1.4" fill="#275c79"/><circle cx="28" cy="30" r="1.4" fill="#275c79"/><path d="M21 34q2.5 3 5 0" fill="none" stroke="#275c79" stroke-width="1.5" stroke-linecap="round"/><circle cx="38" cy="14" r="8" fill="#b6e4a7" stroke="#528e57" stroke-width="1.4"/><path d="m34 14 3 3 5-6" stroke="#386d42" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 9v6M5 12h6" stroke="#f1c465" stroke-width="1.6" stroke-linecap="round"/></svg>';
+}
+function summaryModel(plants,ev,now=today()){
+ const rows=plants.map((p,index)=>({p,index,i:info(p)})).sort((a,b)=>a.i.next.localeCompare(b.i.next)||a.index-b.index),byId=new Map(rows.map(x=>[x.p.id,x]));
+ const due=rows.filter(x=>x.i.due),waterEvents=ev.filter(e=>e.type==='water'&&e.date===now&&byId.has(e.plantId)),watered=new Map();
+ for(const e of waterEvents){if(!watered.has(e.plantId))watered.set(e.plantId,{...byId.get(e.plantId),count:0,ml:0,known:0});const x=watered.get(e.plantId);x.count++;if(Number.isFinite(e.amount)&&e.amount>0){x.ml+=e.amount;x.known++}}
+ return {rows,due,watered:[...watered.values()],waterCount:waterEvents.length,species:new Set(plants.map(p=>String(p.species||'').trim().toLowerCase()).filter(Boolean)).size,learned:rows.filter(x=>x.i.learned).length};
+}
+function summaryBubbleMarkup(topic,m){
+ let title,message,rows=[];
+ const row=(p,sub)=>'<button type="button" class="summary-row" data-action="detail" data-id="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><small>'+esc(sub)+' ›</small></button>';
+ if(topic==='garden'){
+  title='🌱 La nostra piccola giungla';
+  message=m.rows.length?'Mi prendo cura del tuo giardino con te! '+m.species+(m.species===1?' specie registrata':' specie registrate')+'. '+(m.learned?m.learned+(m.learned===1?' pianta ha':' piante hanno')+' un promemoria personalizzato.':'Sto imparando dalle tue abitudini.'): 'Il tuo giardino ti aspetta: aggiungi la prima pianta!';
+  rows=m.rows.map(x=>row(x.p,x.i.learned?'🧠 Personalizzata':x.p.species||'Specie da identificare'));
+ }else if(topic==='due'){
+  title='💧 Chi ha bisogno di un controllo?';
+  const overdue=m.due.filter(x=>x.i.next<today()).length,todayCount=m.due.length-overdue;
+  message=m.due.length?'Controllo previsto oggi: '+todayCount+' · In ritardo: '+overdue+'. Prima di annaffiare, verifica il terriccio.':'Nessun controllo del terriccio in scadenza oggi. '+(m.rows.length?'Ecco i prossimi in programma.':'Aggiungi una pianta per iniziare.');
+  rows=(m.due.length?m.due:m.rows.slice(0,3)).map(x=>row(x.p,careTimeLabel(days(x.i.next,today()))));
+ }else{
+  title='💧 Le coccole di oggi';
+  message=m.waterCount?'Hai registrato '+m.waterCount+(m.waterCount===1?' annaffiatura':' annaffiature')+' per '+m.watered.length+(m.watered.length===1?' pianta.':' piante.'):'Non hai ancora registrato annaffiature oggi. Il giardino ti ricorderà chi controllare.';
+  rows=m.watered.map(x=>row(x.p,(x.count===1?'1 annaffiatura':x.count+' annaffiature')+(x.known?' · '+x.ml+' ml registrati':'')));
+ }
+ return '<div class="summary-bubble-head"><b>'+esc(title)+'</b><button type="button" class="ghost summary-close" aria-label="Chiudi riepilogo">✕</button></div><p>'+esc(message)+'</p>'+(rows.length?'<div class="summary-bubble-list">'+rows.slice(0,4).join('')+'</div>':'')+(rows.length>4?'<details><summary>'+(rows.length===5?'Mostra un’altra pianta':'Mostra altre '+(rows.length-4)+' piante')+'</summary><div class="summary-bubble-list">'+rows.slice(4).join('')+'</div></details>':'');
+}
+function renderSummary(){
+ const el=$('summary'),m=summaryModel(state.plants,state.events),topics=[['garden','Le mie piante',m.rows.length],['due','Da controllare',m.due.length],['watered','Annaffiature oggi',m.waterCount]];
+ el.innerHTML=topics.map(([topic,label,n])=>'<button type="button" class="summary-tile" data-summary-topic="'+topic+'" aria-expanded="false" aria-controls="summaryBubble"><span class="summary-top">'+summaryArt(topic)+'<strong class="summary-count">'+n+'</strong></span><span class="summary-label"><span>'+label+'</span><span class="summary-chevron" aria-hidden="true">⌄</span></span></button>').join('')+'<div id="summaryBubble" hidden></div>';
+ const bubble=$('summaryBubble'),buttons=el.querySelectorAll('.summary-tile');
+ function choose(topic){
+  summaryTopic=topic;buttons.forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.summaryTopic===topic)));bubble.hidden=!topic;
+  if(!topic){bubble.innerHTML='';return}
+  bubble.dataset.summaryTopic=topic;bubble.innerHTML=summaryBubbleMarkup(topic,m);
+  bubble.querySelector('.summary-close').onclick=()=>{choose('');[...buttons].find(b=>b.dataset.summaryTopic===topic)?.focus()};
+ }
+ buttons.forEach(b=>b.onclick=()=>choose(summaryTopic===b.dataset.summaryTopic?'':b.dataset.summaryTopic));choose(summaryTopic);
+}
+function render(){renderSummary();renderGardenVoice();renderPlants();renderStats();renderCatalog()}
 let orderDraft=null,orderDrag=null,plantGridCols=3;
 try{if(localStorage.getItem('myplants-grid-columns')==='2')plantGridCols=2}catch(_){};
 function moveOrder(ids,from,to){const next=ids.slice(),i=next.indexOf(from),j=next.indexOf(to);if(i<0||j<0||i===j)return next;next.splice(i,1);next.splice(j,0,from);return next}
