@@ -1,0 +1,67 @@
+/* My Plants — little botanical friends. The existing palette and deadline
+   tokens remain authoritative; this layer changes presentation only. */
+:root{--cute-radius:21px;--cute-edge:color-mix(in srgb,var(--line) 70%,var(--green) 30%);--cute-shadow:0 3px 0 color-mix(in srgb,var(--line) 80%,transparent),0 7px 18px #2743310a;--cute-glow:color-mix(in srgb,var(--light) 65%,var(--paper))}
+:root[data-theme="dark"]{--cute-shadow:0 3px 0 #00000025,0 7px 18px #00000018;--cute-edge:color-mix(in srgb,var(--line) 82%,var(--green) 18%)}
+body{background-image:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--light) 65%,transparent),transparent 36%),radial-gradient(ellipse at 100% 35%,color-mix(in srgb,var(--softpink,var(--light)) 30%,transparent),transparent 30%);background-attachment:fixed}
+header,:root[data-palette] header,:root[data-palette="forest"][data-theme="dark"] header,.auth-hero{background-image:radial-gradient(circle at 98% 10%,#ffffff16 0 38px,transparent 39px),radial-gradient(circle at 90% 110%,#ffffff11 0 75px,transparent 76px),linear-gradient(130deg,#ffffff09,transparent 60%);border-radius:0 0 27px 27px;box-shadow:0 4px 0 color-mix(in srgb,var(--green) 24%,transparent)}
+.auth-hero{border-radius:26px}
+header .eyebrow{letter-spacing:.12em}header h1,.auth-hero h1{letter-spacing:-.045em}
+.header-tools button,.header-tools .theme-toggle{border-radius:16px;border-color:#ffffff65;box-shadow:0 2px 0 #00000015}
+h2,h3{letter-spacing:-.025em}
+.card,.stat,.garden-voice,.plant-voice,.notice,.summary-bubble,.settings-fold,.auto-backup-box,.pn-step,.pn-final{border-radius:var(--cute-radius);border-color:var(--cute-edge);box-shadow:var(--cute-shadow)}
+.card,.stat{border-width:1px}
+#home #plants>.plant.care-ok,#home #plants>.plant.care-soon,#home #plants>.plant.care-due{border-radius:19px;box-shadow:inset 0 3px 0 var(--care-accent),0 3px 0 color-mix(in srgb,var(--care-accent) 16%,transparent),0 6px 12px #2743310a}
+#home #plants>.plant{border-radius:19px}
+#home .plant .photo-box,#home .plant .photo-button,.photo-box,.photo-button,.photo-placeholder,.gallery img,.diary-photo-stage,.zoom-image{border-radius:15px}
+#home .plant .plant-name{text-decoration-color:color-mix(in srgb,var(--green) 28%,transparent)}
+button:not(.plant-name){border-radius:14px}
+button.secondary{border:1px solid var(--cute-edge);box-shadow:0 2px 0 color-mix(in srgb,var(--line) 75%,transparent)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+button:not(.plant-name):not(.ghost):not(.timeline-point):not(.photo-button):not(.summary-row):not(.care-row):not(.voice-priority){transition:transform .14s ease,box-shadow .14s ease}
+button:not(.plant-name):not(.ghost):not(.timeline-point):not(.photo-button):not(:disabled):active{transform:scale(.97)}
+button.danger{border:1px solid #ca81784f}
+.pill,.care-legend span{border-radius:999px}
+input:not([type=checkbox]),select,textarea{border-radius:15px;border-color:var(--cute-edge)}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--green) 50%,transparent);outline-offset:1px}
+nav{border-radius:24px 24px 0 0;border:1px solid var(--cute-edge);border-bottom:0;box-shadow:0 -4px 18px #2743310e}
+nav button{border-radius:17px;min-width:0}
+nav button.active{background:var(--light);box-shadow:inset 0 0 0 1px var(--cute-edge)}
+nav button>span{height:31px;display:grid;place-items:center}
+dialog{border-radius:26px;border-color:var(--cute-edge);box-shadow:0 18px 50px #00000038,0 0 0 3px var(--paper)}
+dialog .close{border-radius:50%;background:var(--light)}
+#summary .summary-tile{border-radius:19px;box-shadow:var(--cute-shadow);border-color:var(--cute-edge)}
+#summary .summary-tile[aria-expanded="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green),var(--cute-shadow)}
+.summary-tile .summary-art,.cute-icon svg{filter:drop-shadow(0 1px 0 #0000000e)}
+.garden-voice,.plant-voice{background-image:radial-gradient(circle at 96% 0%,color-mix(in srgb,var(--light) 75%,transparent),transparent 50%)}
+.voice-avatar{border-radius:14px;background:var(--cute-glow);border:1px solid var(--cute-edge);transform:rotate(-5deg)}
+.voice-answer,.garden-voice .voice-priority,.summary-row,.care-row,.cultivation-mini,.cultivation-season,.care-plan-row,.timeline-viewport{border-radius:16px}
+.voice-answer{position:relative;box-shadow:0 2px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+.plant-voice-topics button{border-radius:999px}
+.care-symbol,#detail .care-symbol,#catalogDialog .care-symbol,.pn-icon{border-radius:13px;border:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
+#detail button.detail-tile{border-radius:18px;box-shadow:0 2px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+#detail button.detail-tile.selected{box-shadow:inset 0 0 0 1px var(--detail-tint),0 2px 0 var(--line)}
+#detail .detail-tile-icon{width:37px;height:37px;border-radius:13px;border:1px solid #ffffff40}
+#detail .detail-panel{border-radius:19px}
+#settings .settings-fold{border-radius:21px;box-shadow:var(--cute-shadow)}
+#settings .settings-fold>summary{border-radius:20px}
+#settings .settings-fold[open]>summary{border-radius:20px 20px 0 0}
+#settings .settings-icon{border-radius:19px}
+button.timeline-kind{border-radius:17px;box-shadow:0 2px 0 var(--line)}
+button.timeline-kind.selected{box-shadow:inset 0 0 0 1px var(--kind),0 2px 0 var(--line)}
+.timeline-symbol{border-radius:7px}
+.cute-icon{display:inline-flex;align-items:center;justify-content:center;position:relative;vertical-align:-.28em;width:1.55em;height:1.55em;flex:none;line-height:1;pointer-events:none}
+.cute-icon svg{display:block;width:100%;height:100%;overflow:visible}
+.cute-icon-original{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;margin:-1px!important;padding:0!important;display:block!important}
+nav button>span>.cute-icon{display:inline-flex;width:31px;height:31px}
+.header-tools .cute-icon{width:30px;height:30px}
+#settings .settings-icon>.cute-icon{width:43px;height:43px}
+#settings .settings-spark>.cute-icon{width:19px;height:19px}
+#detail .detail-tile-icon>.cute-icon,.care-symbol>.cute-icon,.pn-icon>.cute-icon{width:30px;height:30px}
+.voice-avatar>.cute-icon{width:32px;height:32px}
+.voice-priority>span:first-child>.cute-icon{width:24px;height:24px}
+.timeline-kind-icon>.cute-icon{width:28px;height:28px}
+.timeline-symbol>.cute-icon{width:100%;height:100%}
+.timeline-entry-icon>.cute-icon{width:27px;height:27px}
+.photo-placeholder>.cute-icon{width:min(70%,72px);height:auto;aspect-ratio:1}
+@media(prefers-reduced-motion:reduce){button,.summary-art,.cute-icon{transition:none!important;animation:none!important}}
+#gardenTitle>.cute-icon,.auth-hero h1>.cute-icon{width:1.15em;height:1.15em;vertical-align:-.2em}
