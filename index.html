@@ -255,6 +255,15 @@ button.timeline-point.is-picked{outline:2px solid var(--green);outline-offset:-2
 .gallery.photo-history button{min-width:0}
 .gallery.photo-history img{width:100%;height:auto;aspect-ratio:1/1}
 .gallery.photo-history small{display:block;font-size:10px;overflow-wrap:anywhere;line-height:1.3;margin-top:3px}
+.diary-viewer h2{overflow-wrap:anywhere}
+.diary-photo-stage{display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;min-height:140px;height:min(58dvh,470px);background:var(--light);border-radius:16px;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.diary-photo-stage .zoom-image{height:100%;max-height:100%;min-height:0;pointer-events:none}
+.diary-photo-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.diary-photo-controls button{min-width:48px;min-height:44px;padding:8px 14px;font-size:21px}
+.diary-photo-controls button:disabled{opacity:.35}
+.diary-photo-count{font-variant-numeric:tabular-nums;font-weight:650}
+.diary-photo-caption{text-align:center;margin:8px 0 0}
+.diary-photo-hint{text-align:center;margin:6px 0 0}
 #ePhotoStatus{display:block;margin:4px 0 12px}
 
 /* Compact plant detail navigation: three columns, one open panel. */
@@ -609,6 +618,43 @@ function savePlantWithPhoto(g,obj,editing,hasNewPhoto,at=today()){
  const next={...obj,undatedPhotos:undated.filter(img=>validPersonal(img)&&!dated.has(img))};
  if(editing)g.plants=g.plants.map(x=>x.id===obj.id?next:x);else g.plants.push(next);
 }
+// The enlarged diary uses the same chronological order and undated photos as its thumbnails.
+function diaryPhotoEntries(p,ev=events(p)){
+ return ev.filter(e=>validPersonal(e.photo)).map(e=>({eventId:e.id,photo:e.photo,title:'Foto del '+fmt(e.date)}))
+  .concat(undatedPlantPhotos(p,ev).map((photo,index)=>({undatedIndex:index,photo,title:'Foto senza data'})));
+}
+function openDiaryPhoto(p,findEntry){
+ if(!p)return;
+ const photos=diaryPhotoEntries(p),initial=photos.findIndex(findEntry);
+ if(initial<0)return;
+ const d=$('photoDialog');++zoomRequest;
+ d.innerHTML='<div class="diary-viewer"><button type="button" class="ghost close" data-close="photoDialog" aria-label="Chiudi">✕</button><h2>'+esc(p.name)+'</h2><div class="diary-photo-stage"><img class="zoom-image" draggable="false" alt=""></div><div class="diary-photo-controls"><button type="button" class="secondary diary-prev" aria-label="Foto precedente">‹</button><span class="diary-photo-count" role="status" aria-live="polite"></span><button type="button" class="secondary diary-next" aria-label="Foto successiva">›</button></div><p class="muted diary-photo-caption"></p><p class="muted diary-photo-hint">Scorri a sinistra o a destra per cambiare foto.</p></div>';
+ const viewer=d.querySelector('.diary-viewer'),stage=viewer.querySelector('.diary-photo-stage'),im=stage.querySelector('img'),prev=viewer.querySelector('.diary-prev'),next=viewer.querySelector('.diary-next'),controls=viewer.querySelector('.diary-photo-controls'),count=viewer.querySelector('.diary-photo-count'),caption=viewer.querySelector('.diary-photo-caption');
+ let index=initial,start=null;
+ function renderPhoto(){
+  const entry=photos[index];im.alt=entry.title;im.src=entry.photo;caption.textContent=entry.title;
+  count.textContent=(index+1)+' / '+photos.length;prev.disabled=index===0;next.disabled=index===photos.length-1;
+ }
+ function step(delta){
+  if(!d.open)return;
+  const target=index+delta;if(target<0||target>=photos.length)return;
+  index=target;renderPhoto();
+ }
+ prev.onclick=()=>step(-1);next.onclick=()=>step(1);
+ controls.hidden=photos.length<2;viewer.querySelector('.diary-photo-hint').hidden=photos.length<2;
+ viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
+ // Only a deliberate, predominantly horizontal, single-finger gesture changes the photo.
+ stage.addEventListener('touchstart',e=>{start=e.touches.length===1?{id:e.touches[0].identifier,x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+ stage.addEventListener('touchmove',e=>{if(e.touches.length!==1)start=null},{passive:true});
+ stage.addEventListener('touchcancel',()=>{start=null},{passive:true});
+ stage.addEventListener('touchend',e=>{
+  const origin=start;start=null;if(!origin||e.touches.length)return;
+  const end=Array.from(e.changedTouches).find(t=>t.identifier===origin.id);if(!end)return;
+  const dx=end.clientX-origin.x,dy=end.clientY-origin.y;
+  if(Math.abs(dx)>=40&&Math.abs(dx)>Math.abs(dy)*1.3){if(e.cancelable)e.preventDefault();step(dx<0?1:-1)}
+ },{passive:false});
+ renderPhoto();if(!d.open)showAppModal(d);d.scrollTop=0;viewer.querySelector('.close').focus({preventScroll:true});
+}
 function plantGallery(p,ev){
  const dated=ev.filter(e=>validPersonal(e.photo)),undated=undatedPlantPhotos(p,ev);
  return '<p class="muted photo-history-hint">'+(dated.length+undated.length)+' foto · dalla più recente alla più vecchia. Le foto di profilo vengono archiviate automaticamente quando le salvi.</p><div class="flex wrap photo-history-actions"><button type="button" class="secondary" data-action="newGrowthPhoto" data-id="'+esc(p.id)+'">📷 Aggiungi foto</button><button type="button" class="ghost" data-action="addPhoto" data-id="'+esc(p.id)+'">Aggiorna foto profilo</button></div><div class="gallery photo-history">'+dated.map(e=>'<button type="button" data-action="zoomEvent" data-id="'+esc(e.id)+'"><img loading="lazy" src="'+esc(e.photo)+'" alt="Foto del '+esc(fmt(e.date))+'"><small>'+esc(fmt(e.date))+' · ⌕</small></button>').join('')+undated.map((img,i)=>'<button type="button" data-action="zoomUndated" data-id="'+esc(p.id)+'" data-photo-index="'+i+'"><img loading="lazy" src="'+esc(img)+'" alt="Foto precedente senza data"><small>Data non registrata · ⌕</small></button>').join('')+(!dated.length&&!undated.length?'<small>Nessuna foto nel diario.</small>':'')+'</div>';
@@ -763,7 +809,7 @@ $('plants').addEventListener('pointermove',e=>{if(!orderDrag||e.pointerId!==orde
 $('plants').addEventListener('pointerup',e=>{if(!orderDrag||e.pointerId!==orderDrag.pointer)return;const d=orderDrag,hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('#plants [data-order-id]'),to=hit?.dataset.orderId;clearOrderDrag();if(orderDraft&&d.moved&&to&&to!==d.id){orderDraft=moveOrder(orderDraft,d.id,to);renderPlants()}});
 $('plants').addEventListener('pointercancel',clearOrderDrag);
 $('plants').addEventListener('lostpointercapture',clearOrderDrag);
-document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab)changeTab(b.dataset.tab);if(b.dataset.close)$(b.dataset.close).close();let id=b.dataset.id;if(orderDraft&&b.closest('#plants')&&!['orderPrev','orderNext'].includes(b.dataset.action))return;switch(b.dataset.action){case 'cultivationOpen':openCultivation(id);break;case 'cultivationSet':await setCultivation(id,b.dataset.mode);break;case 'disease':openDisease(id);break;case 'orderPrev':stepOrder(id,-1);break;case 'orderNext':stepOrder(id,1);break;case 'zoomPlant':{let p=state.plants.find(x=>x.id===id);if(p)showPhoto(p.name,p.photo,catalogForPlant(p),p.id);break}case 'zoomCatalog':{let c=catalog[+id];if(c)showPhoto(c[1],null,c);break}case 'newGrowthPhoto':openLog(id,null,false,true);break;case 'zoomUndated':{const p=state.plants.find(x=>x.id===id);const img=p&&undatedPlantPhotos(p,events(p))[Number(b.dataset.photoIndex)];if(validPersonal(img))showPhoto(p.name+' · Foto senza data',img,null);break}case 'zoomEvent':{let v=state.events.find(x=>x.id===id);if(v&&validPersonal(v.photo))showPhoto('Foto del '+fmt(v.date),v.photo,null);break}case 'addPhoto':{if($('photoDialog').open)$('photoDialog').close();openEditor(id);$('pCameraButton').scrollIntoView({block:'center'});$('pCameraButton').focus();break}case 'catalogDetail':openCatalogDetail(catalog[+id]);break;case 'guide':openGuide(catalog[+id],+b.dataset.topic);break;case 'water':if(b.disabled)break;b.disabled=true;try{await quickWater(id)}finally{b.disabled=false}break;case 'detail':openDetail(id);break;case 'edit':openEditor(id);break;case 'event':openLog(id);break;case 'editEvent':{let v=state.events.find(x=>x.id===id);if(v)openLog(v.plantId,id);break}case 'fromCat':if($('catalogDialog').open)$('catalogDialog').close();openEditor(null,catalog[+id]);break;case 'deleteEvent':if(confirm('Eliminare questa attività?')&&await update(s=>s.events=s.events.filter(x=>x.id!==id)))openDetail(detailId);break;case 'deletePlant':if(confirm('Eliminare definitivamente pianta e tutte le attività?')&&await update(s=>{s.plants=s.plants.filter(x=>x.id!==id);s.events=s.events.filter(x=>x.plantId!==id)}))$('detail').close();break}});
+document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab)changeTab(b.dataset.tab);if(b.dataset.close)$(b.dataset.close).close();let id=b.dataset.id;if(orderDraft&&b.closest('#plants')&&!['orderPrev','orderNext'].includes(b.dataset.action))return;switch(b.dataset.action){case 'cultivationOpen':openCultivation(id);break;case 'cultivationSet':await setCultivation(id,b.dataset.mode);break;case 'disease':openDisease(id);break;case 'orderPrev':stepOrder(id,-1);break;case 'orderNext':stepOrder(id,1);break;case 'zoomPlant':{let p=state.plants.find(x=>x.id===id);if(p)showPhoto(p.name,p.photo,catalogForPlant(p),p.id);break}case 'zoomCatalog':{let c=catalog[+id];if(c)showPhoto(c[1],null,c);break}case 'newGrowthPhoto':openLog(id,null,false,true);break;case 'zoomUndated':{const p=state.plants.find(x=>x.id===id);openDiaryPhoto(p,e=>e.undatedIndex===Number(b.dataset.photoIndex));break}case 'zoomEvent':{let v=state.events.find(x=>x.id===id);if(v&&validPersonal(v.photo)){const p=state.plants.find(x=>x.id===v.plantId);if(p)openDiaryPhoto(p,e=>e.eventId===v.id);else showPhoto('Foto del '+fmt(v.date),v.photo,null)}break}case 'addPhoto':{if($('photoDialog').open)$('photoDialog').close();openEditor(id);$('pCameraButton').scrollIntoView({block:'center'});$('pCameraButton').focus();break}case 'catalogDetail':openCatalogDetail(catalog[+id]);break;case 'guide':openGuide(catalog[+id],+b.dataset.topic);break;case 'water':if(b.disabled)break;b.disabled=true;try{await quickWater(id)}finally{b.disabled=false}break;case 'detail':openDetail(id);break;case 'edit':openEditor(id);break;case 'event':openLog(id);break;case 'editEvent':{let v=state.events.find(x=>x.id===id);if(v)openLog(v.plantId,id);break}case 'fromCat':if($('catalogDialog').open)$('catalogDialog').close();openEditor(null,catalog[+id]);break;case 'deleteEvent':if(confirm('Eliminare questa attività?')&&await update(s=>s.events=s.events.filter(x=>x.id!==id)))openDetail(detailId);break;case 'deletePlant':if(confirm('Eliminare definitivamente pianta e tutte le attività?')&&await update(s=>{s.plants=s.plants.filter(x=>x.id!==id);s.events=s.events.filter(x=>x.plantId!==id)}))$('detail').close();break}});
 $('add').onclick=()=>openEditor();$('search').oninput=renderPlants;$('catSearch').oninput=renderCatalog;$('catGroup').onchange=renderCatalog;let keyCheck=0;
 function refreshKeyStatus(){keyCheck++;$('keyStatus').textContent=apiKey?'Chiave salvata · premi Verifica connessione':'Nessuna chiave configurata';$('removeKey').disabled=!apiKey;$('testKey').disabled=!apiKey;$('plantNetOrigin').textContent=location.origin}
 async function verifyPlantNet(){if(!apiKey)return;const key=apiKey,token=++keyCheck,button=$('testKey'),status=$('keyStatus');button.disabled=true;status.textContent='Verifica in corso…';try{const result=await plantNetRequest('/v2/quota/daily',key);if(token!==keyCheck||key!==apiKey)return;const quota=result?.quota?.identify;status.textContent='✓ Connessione verificata: Pl@ntNet accetta la chiave.'+(Number.isFinite(quota?.remaining)?' Riconoscimenti rimasti oggi: '+quota.remaining+'.':'')}catch(e){if(token===keyCheck&&key===apiKey)status.textContent=plantNetError(e)}finally{if(token===keyCheck)button.disabled=!apiKey}}
