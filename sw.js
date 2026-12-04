@@ -1,5 +1,5 @@
 /* My Plants share target: Amara-style IndexedDB inbox, isolated from garden data. */
-const CACHE='myplants-v37';
+const CACHE='myplants-v38';
 const BASE=new URL('./',self.location.href);
 const ASSETS=['./','index.html','profiles-v21.js','archive.js','share-photos.js','cute-theme.css','cute-icons.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href);
 const SHARE_DB='myplants-share-inbox-v1';
