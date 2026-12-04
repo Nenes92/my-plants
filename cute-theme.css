@@ -225,3 +225,75 @@ dialog>.care-celebration{position:absolute;top:8px;right:50px;left:auto;transfor
 #detail button.detail-tile{min-height:88px;gap:3px}
 @media(min-width:700px){#catalog #catalogList{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:360px){.health-result-heading b{font-size:14px}.health-result-art{flex-basis:40px;height:40px}.health-result-art>.cute-icon{width:32px;height:32px}#catalogList .catalog-title{font-size:13px}#stats button.timeline-kind{padding:7px 5px}}
+
+/* v40: child-friendly, independent detail popups. */
+#detailSectionDialog{width:min(94vw,550px);max-height:88dvh;padding:0;border-radius:25px;scroll-padding-top:80px}
+.section-popup-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--cute-edge);background:color-mix(in srgb,var(--paper) 84%,var(--section-tint) 16%);box-shadow:0 3px 10px #0000000c}
+.section-popup-icon{display:grid;place-items:center;width:47px;height:47px;flex:0 0 47px;border-radius:17px;background:color-mix(in srgb,var(--section-tint) 50%,var(--paper));border:1px solid var(--cute-edge);font-size:27px}
+.section-popup-icon>.cute-icon{width:39px;height:39px}
+.section-popup-header>div{flex:1;min-width:0}
+.section-popup-header small{display:block;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.section-popup-header h2{font-size:19px;line-height:1.25;margin:3px 0 0;overflow-wrap:anywhere}
+.section-popup-close{flex:none;border-radius:50%;height:40px;width:40px;padding:0;background:var(--light);font-size:19px;color:var(--ink)!important}
+.section-popup-body{padding:12px 14px 17px;display:flow-root;min-width:0}
+.section-friendly{display:flex;align-items:center;gap:11px;margin:0 0 12px;padding:10px;border:1px solid var(--cute-edge);border-radius:18px;background:var(--light);min-width:0}
+.section-friendly>span{width:43px;height:43px;display:grid;place-items:center;flex:0 0 43px;font-size:26px;background:var(--paper);border-radius:14px;border:1px solid var(--cute-edge)}
+.section-friendly>span>.cute-icon{width:34px;height:34px}
+.section-friendly>div{flex:1;min-width:0}
+.section-friendly b{display:block;font-size:15px;line-height:1.25;color:var(--ink)}
+.section-friendly small{display:block;font-size:10px;line-height:1.2;margin-bottom:3px}
+.section-friendly p{font-size:12px;line-height:1.35;margin:3px 0 0}
+.section-info-grid{display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0}
+.section-info-card{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:9px 10px;border:1px solid var(--cute-edge);background:var(--paper);border-radius:15px}
+.section-info-icon{display:grid;place-items:center;width:37px;height:37px;flex:0 0 37px;border-radius:12px;background:var(--light);font-size:22px}
+.section-info-icon>.cute-icon{width:28px;height:28px}
+.section-info-card>div{flex:1;min-width:0}
+.section-info-card b{display:block;font-size:13px;line-height:1.3;color:var(--green)}
+.section-info-card p{font-size:13px;line-height:1.42;margin:3px 0 0;overflow-wrap:anywhere}
+.section-next-date{display:block;font-size:11px;line-height:1.3;margin-top:4px;color:var(--mut)}
+.section-mini-tip{border-radius:12px;background:var(--light);padding:8px 10px;font-size:12px;line-height:1.35;margin:9px 0}
+.section-subtitle{margin:14px 0 7px;font-size:15px}
+.section-folds{display:grid;gap:7px}
+.section-fold{border:1px solid var(--cute-edge);background:var(--paper);border-radius:14px;overflow:hidden;margin:7px 0}
+.section-folds>.section-fold{margin:0}
+.section-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:7px;list-style:none;cursor:pointer;padding:10px 11px;min-height:41px;font-weight:700;font-size:13px}
+.section-fold>summary::-webkit-details-marker{display:none}
+.section-fold>summary .fold-arrow{font-size:17px;color:var(--mut)}
+.section-fold[open]>summary .fold-arrow{transform:rotate(180deg)}
+.section-fold[open]>summary{background:var(--light);border-bottom:1px solid var(--line)}
+.section-fold-body{padding:9px;min-width:0}
+.section-fold-body>.section-info-card+.section-info-card{margin-top:6px}
+.section-fold-body p{font-size:13px;line-height:1.4;margin:5px 0;overflow-wrap:anywhere}
+.section-hint{font-size:11px;margin:4px 0}
+.botany-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.botany-topic-grid button.botany-topic{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:10px 6px;min-width:0;min-height:110px;text-align:center;border:1px solid var(--cute-edge);background:var(--paper);color:var(--ink);border-radius:16px;box-shadow:0 2px 0 var(--line)}
+.botany-topic .section-info-icon{width:43px;height:43px;flex-basis:43px}
+.botany-topic .section-info-icon>.cute-icon{width:34px;height:34px}
+.botany-topic b{font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+.botany-topic small{font-size:10px;line-height:1.25;font-weight:400;overflow-wrap:anywhere}
+.botany-arrow{position:absolute;right:8px;top:5px;font-size:16px;color:var(--green)}
+.section-care-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.section-care-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:10px;border-radius:15px;border:1px solid var(--care-accent);background:var(--care-tint)}
+.section-care-card>div{min-width:0}
+.section-care-card b{font-size:13px;display:block;line-height:1.25}
+.section-care-card small{display:block;font-size:11px;line-height:1.35;margin:4px 0;color:var(--mut);overflow-wrap:anywhere}
+.section-care-badge{display:inline-block;font-size:11px;font-weight:750;color:var(--care-accent);background:var(--paper);border:1px solid var(--care-accent);border-radius:99px;padding:3px 7px;line-height:1.2}
+.section-full-button{display:block;width:100%;min-height:44px;margin:10px 0 0}
+.section-history-list{display:grid;gap:6px}
+.section-history-row{display:flex;align-items:center;gap:7px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--paper);min-width:0}
+.section-history-text{flex:1;min-width:0}
+.section-history-text b{display:block;font-size:13px;line-height:1.2}
+.section-history-text small{display:block;font-size:11px;line-height:1.25;margin-top:3px;color:var(--mut)}
+.section-history-text p{font-size:12px;line-height:1.35;margin:4px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.section-history-row>button{min-width:34px;min-height:36px;padding:5px;font-size:17px;flex:none}
+.section-note{background:var(--light);border:1px solid var(--cute-edge);border-radius:15px;padding:12px;margin:9px 0}
+.section-note p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.48}
+#detail button.detail-tile[aria-haspopup="dialog"] .detail-tile-arrow{font-size:17px}
+#detail button.detail-tile[aria-haspopup="dialog"].selected .detail-tile-arrow{transform:none}
+#detailSectionDialog .photo-history-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#detailSectionDialog .photo-history-actions button{min-height:40px;line-height:1.25}
+#detailSectionDialog .gallery.photo-history{gap:8px}
+#guideDialog .notice{border-radius:15px}
+#guideDialog .notice p{line-height:1.5}
+@media(min-width:520px){.section-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.botany-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.section-care-card{flex-direction:row}}
+@media(max-width:360px){.section-popup-body{padding:10px}.section-popup-header{padding:10px}.section-info-card{padding:8px}.section-history-row{gap:4px}.section-history-row>button{min-width:30px}.section-popup-header h2{font-size:17px}}
