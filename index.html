@@ -404,13 +404,19 @@ button.timeline-point.is-picked{outline:2px solid var(--green);outline-offset:-2
 <div class="home-heading">
  <h2>🪴 Le mie piante</h2>
  <div class="home-actions" aria-label="Strumenti del giardino">
-  <button type="button" id="homeSearchToggle" class="home-tool" aria-label="Cerca piante" aria-controls="homeSearchPanel" aria-expanded="false" title="Cerca piante"><span aria-hidden="true">🔍</span><small>Cerca</small></button>
+  <button type="button" id="homeSearchToggle" class="home-tool" aria-label="Cerca piante" aria-controls="homeSearchDialog" aria-haspopup="dialog" title="Cerca piante"><span aria-hidden="true">🔍</span><small>Cerca</small></button>
   <button type="button" id="homeToolsToggle" class="home-tool" aria-label="Vista, ordine e legenda" aria-controls="homeToolsPanel" aria-expanded="false" title="Vista, ordine e legenda"><svg viewBox="0 0 48 48" aria-hidden="true" class="home-tool-art"><rect x="5" y="5" width="38" height="38" rx="12" fill="#c8b9eb" stroke="#8270a5" stroke-width="1.7"/><path d="M12 15h24M12 24h24M12 33h24" stroke="#8270a5" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="15" r="5" fill="#f7d489" stroke="#ae8142" stroke-width="1.5"/><circle cx="30" cy="24" r="5" fill="#efb5c6" stroke="#ac728e" stroke-width="1.5"/><circle cx="18" cy="33" r="5" fill="#b3dfa2" stroke="#4f9168" stroke-width="1.5"/></svg><small>Vista</small></button>
   <button type="button" class="home-tool" data-action="disease" aria-label="Salute delle piante: analizza foto" title="Analizza foto"><span aria-hidden="true">🩺</span><small>Salute</small></button>
-  <button type="button" id="add" class="home-tool home-add" aria-label="Aggiungi pianta" title="Aggiungi pianta"><svg viewBox="0 0 48 48" aria-hidden="true" class="home-tool-art"><circle cx="24" cy="24" r="20" fill="#b3dfa2" stroke="#4f9168" stroke-width="1.8"/><path d="M24 14v20M14 24h20" stroke="#4f9168" stroke-width="3.5" stroke-linecap="round"/><path d="M37 4v7m-3.5-3.5h7" stroke="#f7d489" stroke-width="2" stroke-linecap="round"/></svg><small>Nuova</small></button>
+  <button type="button" id="add" class="home-tool home-add" aria-haspopup="dialog" aria-label="Aggiungi pianta" title="Aggiungi pianta"><svg viewBox="0 0 48 48" aria-hidden="true" class="home-tool-art"><circle cx="24" cy="24" r="20" fill="#b3dfa2" stroke="#4f9168" stroke-width="1.8"/><path d="M24 14v20M14 24h20" stroke="#4f9168" stroke-width="3.5" stroke-linecap="round"/><path d="M37 4v7m-3.5-3.5h7" stroke="#f7d489" stroke-width="2" stroke-linecap="round"/></svg><small>Nuova</small></button>
  </div>
 </div>
-<div id="homeSearchPanel" class="home-tool-panel home-search-panel" hidden><input id="search" placeholder="Cerca per nome o posizione" aria-label="Cerca piante"><button type="button" id="homeSearchClear" class="ghost" aria-label="Cancella ricerca">✕</button></div>
+<dialog id="homeSearchDialog" class="garden-popup" aria-labelledby="homeSearchTitle">
+ <button type="button" class="ghost close" data-close="homeSearchDialog" aria-label="Chiudi">✕</button>
+ <h2 id="homeSearchTitle">🔍 Cerca nel giardino</h2>
+ <div class="garden-search-field"><input id="search" type="search" placeholder="Nome, specie o posizione" aria-label="Cerca per nome, specie o posizione" autocomplete="off" autofocus></div>
+ <div id="homeSearchResults" class="garden-popup-list"></div>
+ <button type="button" id="homeSearchApply" class="secondary">Filtra il giardino</button>
+</dialog>
 <div id="homeToolsPanel" class="home-tool-panel" hidden>
  <div class="plant-grid-toolbar"><small class="muted">💧 Prima i prossimi controlli dell’acqua</small><button type="button" id="plantGridToggle" class="secondary" aria-label="Cambia numero di colonne">2 colonne</button></div>
  <div class="care-legend" aria-label="Legenda scadenze"><span class="care-ok"><i></i> In regola</span><span class="care-soon"><i></i> In arrivo</span><span class="care-due"><i></i> Oggi / in ritardo</span><small style="flex-basis:100%">Tocca lo stato di una pianta per gestire le scadenze.</small></div>
@@ -867,8 +873,11 @@ function wateringOrder(plants,query='',draft=null){
  if(!draft)items.sort((a,b)=>a.i.next.localeCompare(b.i.next)||a.index-b.index);
  return items;
 }
+let homePlantFilter='';
 function renderPlants(){
- const q=$('search').value.toLowerCase(),items=wateringOrder(state.plants,q,orderDraft),compact=!orderDraft&&plantGridCols===3,grid=$('plants'),toggle=$('plantGridToggle');
+ const q=homePlantFilter,items=wateringOrder(state.plants,q,orderDraft),compact=!orderDraft&&plantGridCols===3,grid=$('plants'),toggle=$('plantGridToggle');
+ $('homeSearchToggle').classList.toggle('search-active',!!q);
+ $('homeSearchToggle').setAttribute('aria-label',q?'Cerca piante (filtro attivo)':'Cerca piante');
  grid.classList.toggle('reordering',!!orderDraft);grid.classList.toggle('compact-grid',compact);
  toggle.textContent=plantGridCols===3?'2 colonne':'3 colonne';toggle.disabled=!!orderDraft;
  toggle.setAttribute('aria-label',plantGridCols===3?'Passa a due colonne con dettagli':'Passa a tre colonne compatte');
@@ -1076,7 +1085,63 @@ function plantGallery(p,ev){
  const photos=diaryPhotoEntries(p,ev);
  return '<p class="muted photo-history-hint">'+photos.length+' foto · dalla più vecchia alla più recente. Tocca una foto per ingrandirla.</p><div class="flex wrap photo-history-actions"><button type="button" class="secondary" data-action="newGrowthPhoto" data-id="'+esc(p.id)+'">📷 Aggiungi foto</button><button type="button" class="ghost" data-action="addPhoto" data-id="'+esc(p.id)+'">Aggiorna foto profilo</button></div><div class="gallery photo-history">'+photos.map(e=>e.eventId!==undefined?'<button type="button" data-action="zoomEvent" data-id="'+esc(e.eventId)+'"><img loading="lazy" src="'+esc(e.photo)+'" alt="'+esc(e.title)+'"><small>'+esc(fmt(e.date))+' · ⌕</small></button>':'<button type="button" data-action="zoomUndated" data-id="'+esc(p.id)+'" data-photo-index="'+e.undatedIndex+'"><img loading="lazy" src="'+esc(e.photo)+'" alt="Foto precedente senza data"><small>Data non registrata · ⌕</small></button>').join('')+(!photos.length?'<small>Nessuna foto nel diario.</small>':'')+'</div>'+'<details class="section-fold" data-section-fold="photoHelp"><summary><span>💡 Come funziona il diario</span><span class="fold-arrow" aria-hidden="true">⌄</span></summary><div class="section-fold-body"><p>Scorri a sinistra o a destra tra le foto ingrandite. Tocca una foto senza data per assegnargliela. Le foto di profilo vengono archiviate automaticamente quando le salvi.</p></div></details>';
 }
-function openEditor(id=null,cat=null){let p=state.plants.find(p=>p.id===id)||{name:cat?.[1]||'',species:cat?catalogValue(cat):'',substrate:'',location:'',interval:cat?.[6]||7,notes:'',photo:''};let d=$('editor');d.innerHTML=`<button class="ghost close" data-close="editor">✕</button><h2>${id?'Modifica pianta':'Nuova pianta'}</h2><form id="plantForm"><label>Nome della pianta<input id="pName" required maxlength="100" value="${esc(p.name)}" placeholder="Es. Monstera del soggiorno"></label><label>Specie<input id="pSpecies" list="speciesList" value="${esc(p.species)}" placeholder="Nome botanico o comune"><datalist id="speciesList">${catalog.map(c=>`<option value="${esc(catalogValue(c))}">${esc(c[1])}</option>`).join('')}</datalist></label><label>Posizione<input id="pLoc" value="${esc(p.location)}" placeholder="Soggiorno, terrazzo..."></label><label>Terriccio utilizzato (personale)<input id="pSubstrateType" list="substrateList" maxlength="180" value="${esc(p.substrateType||'')}" placeholder="Es. Terra Base, mix per Araceae..."><datalist id="substrateList"><option>Universale / Terra Base</option><option>Mix terra base Evoplant</option><option>Mix per Araceae (Monstera, Pothos, Philodendron)</option><option>Terriccio per bonsai</option><option>Terriccio per succulente</option><option>Terriccio per orchidee</option><option>Terriccio per acidofile</option><option>Terriccio per agrumi</option><option>Miscela personalizzata</option></datalist></label><label>Descrizione del terriccio e composizione<textarea id="pSubstrate" rows="3" maxlength="2000" placeholder="Marca, componenti e proporzioni, es. 50% base, 30% corteccia, 20% perlite">${esc(p.substrate||'')}</textarea></label><p class="muted" id="substrateHint"></p><label id="manualIntervalLabel">Intervallo di controllo (giorni, solo specie fuori catalogo)<input id="pInterval" type="number" min="1" max="365" value="${p.interval||7}" required></label><p class="notice" id="autoIntervalHint" hidden></p><label>📷 La tua foto (sostituisce la foto di riferimento)</label><div class="photo-source-buttons"><button type="button" class="secondary" id="pCameraButton">Scatta foto</button><button type="button" class="secondary" id="pGalleryButton">Scegli foto</button></div><input hidden id="pCamera" type="file" accept="image/*" capture="environment"><input hidden id="pPhoto" type="file" accept="image/*"><small id="plantPhotoStatus" class="muted"></small><div class="flex wrap"><button type="button" class="secondary" id="identify">Identifica foto</button><small id="identifyStatus"></small></div><div id="matches"></div><label>Note<textarea id="pNotes" rows="3">${esc(p.notes)}</textarea></label><button type="submit">Salva pianta</button></form>`;showAppModal(d);bindPlantCamera();function substrateHint(){const c=catalogForPlant({species:$('pSpecies').value,name:$('pName').value});$('substrateHint').textContent=c?'Consigliato per la specie: '+specificValues(c)[3]:'';const candidate={...p,name:$('pName').value,species:$('pSpecies').value,cultivation:normalize(p.species)===normalize($('pSpecies').value)?p.cultivation:undefined};const rec=recommendedWater(candidate);$('manualIntervalLabel').hidden=!!rec;$('autoIntervalHint').hidden=!rec;if(rec){$('pInterval').value=rec.days;$('autoIntervalHint').textContent='💧 Promemoria automatico: '+reminderLabel(rec.days)+' secondo specie, posizione e stagione.'}return c}substrateHint();$('pSpecies').addEventListener('change',substrateHint);$('pName').addEventListener('change',substrateHint);$('identify').onclick=identify;$('plantForm').onsubmit=async e=>{e.preventDefault();let btn=e.submitter;btn.disabled=true;try{let name=$('pName').value.trim();if(!name)throw Error('Inserisci un nome.');const owner=activeAccount?.id,file=selectedPlantPhoto();let image=file?await compress(file):p.photo;if(activeAccount?.id!==owner||!owner)throw Error('Il profilo è cambiato.');let obj={...p,id:id||uid(),name,species:$('pSpecies').value.trim(),cultivation:normalize(p.species)===normalize($('pSpecies').value)?p.cultivation:undefined,location:$('pLoc').value.trim(),substrateType:$('pSubstrateType').value.trim(),substrate:$('pSubstrate').value.trim(),interval:+$('pInterval').value,notes:$('pNotes').value.trim(),photo:image};if(await update(s=>savePlantWithPhoto(s,obj,!!id,!!file))){d.close();toast('Pianta salvata');if($('detail').open&&id)openDetail(id);if($('onboardingDialog').open)renderOnboardingPlants();else if(plantPendingShare&&plantPendingShare.owner===activeAccount?.id)paintPlantShareBanner()}}catch(err){toast(err.message)}finally{btn.disabled=false}}}
+function bindPlantCreation(){
+ const form=$('plantForm'),save=$('savePlantButton');
+ const parts=[...form.querySelectorAll('[data-plant-part]')];
+ const choices=[
+  ['Come si chiama?','🏷️',()=>$('pName').value.trim()||'Dai un nome alla pianta'],
+  ['Dove la tieni?','📍',()=>$('pLoc').value.trim()||'Aggiungi una posizione'],
+  ['Le sue cure','💧',()=>$('pSubstrateType').value.trim()||'Terriccio e promemoria'],
+  ['Aggiungi una foto','📷',()=>selectedPlantPhoto()?.name||'Scatta, scegli o riconosci la specie'],
+  ['Qualcosa da ricordare?','📝',()=>$('pNotes').value.trim()||'Aggiungi una nota']
+ ];
+ const menu=document.createElement('div'),done=document.createElement('button');
+ menu.className='garden-popup-list';
+ done.type='button';
+ done.className='secondary garden-step-done';
+ done.textContent='✓ Fatto';
+ form.prepend(menu);
+ save.before(done);
+ let active=-1;
+ function showPart(index,focus=true){
+  active=index;
+  menu.hidden=index!==-1;
+  save.hidden=index!==-1;
+  done.hidden=index===-1;
+  parts.forEach((part,i)=>{part.hidden=i!==index});
+  if(index===-1){
+   menu.querySelectorAll('small').forEach((label,i)=>{label.textContent=choices[i][2]()});
+   return;
+  }
+  if(focus)parts[index].querySelector('input:not([hidden]),textarea,button')?.focus();
+ }
+ choices.forEach(([title,icon],i)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='garden-choice secondary';
+  button.innerHTML=`<span aria-hidden="true">${icon}</span><span><b>${title}</b><small></small></span><span aria-hidden="true">›</span>`;
+  button.onclick=()=>showPart(i);
+  menu.append(button);
+ });
+ done.onclick=()=>{
+  const previous=active;
+  if(![...parts[previous].querySelectorAll('input,textarea')].every(input=>input.reportValidity()))return;
+  showPart(-1);
+  menu.children[previous].focus();
+ };
+ form.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&active!==-1&&e.target.matches('input:not([list])')){
+   e.preventDefault();
+   done.click();
+  }
+ });
+ form.addEventListener('invalid',e=>{
+  const index=parts.indexOf(e.target.closest('[data-plant-part]'));
+  if(index!==-1&&active!==index)showPart(index,false);
+ },true);
+ showPart(-1);
+}
+function openEditor(id=null,cat=null){let p=state.plants.find(p=>p.id===id)||{name:cat?.[1]||'',species:cat?catalogValue(cat):'',substrate:'',location:'',interval:cat?.[6]||7,notes:'',photo:''};let d=$('editor');d.classList.toggle('garden-popup',!id);d.innerHTML=`<button class="ghost close" data-close="editor">✕</button><h2 id="plantEditorTitle">${id?'Modifica pianta':'🪴 Aggiungi la tua pianta'}</h2><form id="plantForm"><div data-plant-part="name"><label>Nome della pianta<input id="pName" required maxlength="100" value="${esc(p.name)}" placeholder="Es. Monstera del soggiorno"></label><label>Specie<input id="pSpecies" list="speciesList" value="${esc(p.species)}" placeholder="Nome botanico o comune"><datalist id="speciesList">${catalog.map(c=>`<option value="${esc(catalogValue(c))}">${esc(c[1])}</option>`).join('')}</datalist></label></div><div data-plant-part="location"><label>Posizione<input id="pLoc" value="${esc(p.location)}" placeholder="Soggiorno, terrazzo..."></label></div><div data-plant-part="care"><label>Terriccio utilizzato (personale)<input id="pSubstrateType" list="substrateList" maxlength="180" value="${esc(p.substrateType||'')}" placeholder="Es. Terra Base, mix per Araceae..."><datalist id="substrateList"><option>Universale / Terra Base</option><option>Mix terra base Evoplant</option><option>Mix per Araceae (Monstera, Pothos, Philodendron)</option><option>Terriccio per bonsai</option><option>Terriccio per succulente</option><option>Terriccio per orchidee</option><option>Terriccio per acidofile</option><option>Terriccio per agrumi</option><option>Miscela personalizzata</option></datalist></label><label>Descrizione del terriccio e composizione<textarea id="pSubstrate" rows="3" maxlength="2000" placeholder="Marca, componenti e proporzioni, es. 50% base, 30% corteccia, 20% perlite">${esc(p.substrate||'')}</textarea></label><p class="muted" id="substrateHint"></p><label id="manualIntervalLabel">Intervallo di controllo (giorni, solo specie fuori catalogo)<input id="pInterval" type="number" min="1" max="365" value="${p.interval||7}" required></label><p class="notice" id="autoIntervalHint" hidden></p></div><div data-plant-part="photo"><label>📷 La tua foto (sostituisce la foto di riferimento)</label><div class="photo-source-buttons"><button type="button" class="secondary" id="pCameraButton">Scatta foto</button><button type="button" class="secondary" id="pGalleryButton">Scegli foto</button></div><input hidden id="pCamera" type="file" accept="image/*" capture="environment"><input hidden id="pPhoto" type="file" accept="image/*"><small id="plantPhotoStatus" class="muted"></small><div class="flex wrap"><button type="button" class="secondary" id="identify">Identifica foto</button><small id="identifyStatus"></small></div><div id="matches"></div></div><div data-plant-part="notes"><label>Note<textarea id="pNotes" rows="3">${esc(p.notes)}</textarea></label></div><button type="submit" id="savePlantButton">Salva pianta</button></form>`;d.setAttribute("aria-labelledby","plantEditorTitle");if(!id)bindPlantCreation();showAppModal(d);bindPlantCamera();function substrateHint(){const c=catalogForPlant({species:$('pSpecies').value,name:$('pName').value});$('substrateHint').textContent=c?'Consigliato per la specie: '+specificValues(c)[3]:'';const candidate={...p,name:$('pName').value,species:$('pSpecies').value,cultivation:normalize(p.species)===normalize($('pSpecies').value)?p.cultivation:undefined};const rec=recommendedWater(candidate);$('manualIntervalLabel').hidden=!!rec;$('autoIntervalHint').hidden=!rec;if(rec){$('pInterval').value=rec.days;$('autoIntervalHint').textContent='💧 Promemoria automatico: '+reminderLabel(rec.days)+' secondo specie, posizione e stagione.'}return c}substrateHint();$('pSpecies').addEventListener('change',substrateHint);$('pName').addEventListener('change',substrateHint);$('identify').onclick=identify;$('plantForm').onsubmit=async e=>{e.preventDefault();let btn=e.submitter;btn.disabled=true;try{let name=$('pName').value.trim();if(!name)throw Error('Inserisci un nome.');const owner=activeAccount?.id,file=selectedPlantPhoto();let image=file?await compress(file):p.photo;if(activeAccount?.id!==owner||!owner)throw Error('Il profilo è cambiato.');let obj={...p,id:id||uid(),name,species:$('pSpecies').value.trim(),cultivation:normalize(p.species)===normalize($('pSpecies').value)?p.cultivation:undefined,location:$('pLoc').value.trim(),substrateType:$('pSubstrateType').value.trim(),substrate:$('pSubstrate').value.trim(),interval:+$('pInterval').value,notes:$('pNotes').value.trim(),photo:image};if(await update(s=>savePlantWithPhoto(s,obj,!!id,!!file))){d.close();toast('Pianta salvata');if($('detail').open&&id)openDetail(id);if($('onboardingDialog').open)renderOnboardingPlants();else if(plantPendingShare&&plantPendingShare.owner===activeAccount?.id)paintPlantShareBanner()}}catch(err){toast(err.message)}finally{btn.disabled=false}}}
 function plantNetError(e){if(e.status===401)return 'HTTP 401: chiave API rifiutata. Verifica di aver copiato la chiave corretta.';if(e.status===403)return 'HTTP 403: accesso negato. Controlla CORS e l’origine autorizzata.';if(e.status===429)return 'HTTP 429: quota esaurita o troppe richieste.';if(e.status===400)return 'HTTP 400: richiesta o immagine non valida.';if(e.status===404)return 'HTTP 404: nessuna corrispondenza o servizio non disponibile.';if(e.status)return 'Pl@ntNet ha risposto con HTTP '+e.status+'.';if(e.name==='AbortError')return 'Tempo di risposta superato.';if(e instanceof TypeError)return 'Connessione bloccata o non disponibile. Controlla CORS: autorizza '+location.origin+' e salva nel portale.';return 'Elaborazione non riuscita. Verifica che la foto sia leggibile.'}
 async function plantNetRequest(path,key,options={}){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);try{const query=new URLSearchParams({'api-key':key, ...(options.params||{})});const res=await fetch('https://my-api.plantnet.org'+path+'?'+query,{method:options.body?'POST':'GET',body:options.body,signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;throw e}return await res.json()}finally{clearTimeout(timer)}}
 async function identify(){let f=selectedPlantPhoto(),status=$('identifyStatus'),btn=$('identify'),matches=$('matches');if(!f){status.textContent='Seleziona una foto.';return}if(!apiKey){status.textContent='Configura la chiave in Impostazioni.';return}btn.disabled=true;status.textContent='Preparazione della foto…';matches.replaceChildren();try{let img=await compress(f),blob=await(await fetch(img)).blob(),form=new FormData();form.append('images',blob,'pianta.jpg');form.append('organs','auto');status.textContent='Riconoscimento in corso…';let j=await plantNetRequest('/v2/identify/all',apiKey,{body:form,params:{lang:'it'}});let results=(j.results||[]).slice(0,4);status.textContent=results.length?'Seleziona la specie più plausibile.':'Nessun risultato.';for(let r of results){let name=r.species?.scientificNameWithoutAuthor||r.species?.scientificName||'';if(!name)continue;let b=document.createElement('button');b.type='button';b.className='secondary';b.style.margin='4px';b.textContent=name+' · '+Math.round(r.score*100)+'%';b.onclick=()=>{if(!$('editor').open||$('matches')!==matches)return;$('pSpecies').value=name;if(!$('pName').value)$('pName').value=name;$('pSpecies').dispatchEvent(new Event('change'));status.textContent='Specie selezionata.'};matches.append(b)}}catch(e){status.textContent=plantNetError(e)}finally{btn.disabled=false}}
@@ -1262,10 +1327,37 @@ document.querySelectorAll('dialog').forEach(dialog=>{
 });
 
 function setHomePanel(buttonId,panelId,open){const b=$(buttonId),p=$(panelId);p.hidden=!open;b.setAttribute('aria-expanded',String(open))}
-$('homeSearchToggle').onclick=()=>{if(orderDraft)return;const open=$('homeSearchPanel').hidden;setHomePanel('homeSearchToggle','homeSearchPanel',open);if(open)$('search').focus();else if($('search').value){$('search').value='';renderPlants()}};
-$('homeSearchClear').onclick=()=>{$('search').value='';renderPlants();$('search').focus()};
+function renderHomeSearch(){
+ const query=$('search').value.trim().toLowerCase();
+ const results=$('homeSearchResults');
+ results.innerHTML=query?wateringOrder(state.plants,query).map(({p})=>`
+  <button type="button" class="garden-choice secondary" data-search-plant="${esc(p.id)}">
+   <span aria-hidden="true">🪴</span><span><b>${esc(p.name)}</b><small>${esc(p.location||p.species||'')}</small></span><span aria-hidden="true">›</span>
+  </button>`).join('')||'<p class="muted" role="status">Nessuna pianta trovata.</p>':'';
+ $('homeSearchApply').hidden=!query&&!homePlantFilter;
+ $('homeSearchApply').textContent=query?'Mostra nel giardino':'Rimuovi filtro';
+}
+$('homeSearchToggle').onclick=()=>{
+ if(orderDraft)return;
+ $('search').value=homePlantFilter;
+ renderHomeSearch();
+ showAppModal($('homeSearchDialog'));
+ $('search').focus();
+};
+$('homeSearchResults').onclick=e=>{
+ const result=e.target.closest('[data-search-plant]');
+ if(!result)return;
+ $('homeSearchDialog').close();
+ openDetail(result.dataset.searchPlant);
+};
+$('homeSearchApply').onclick=()=>{
+ homePlantFilter=$('search').value.trim().toLowerCase();
+ renderPlants();
+ $('homeSearchDialog').close();
+};
+$('search').onkeydown=e=>{if(e.key==='Enter'&&!$('homeSearchApply').hidden)$('homeSearchApply').click()};
 $('homeToolsToggle').onclick=()=>{if(!orderDraft)setHomePanel('homeToolsToggle','homeToolsPanel',$('homeToolsPanel').hidden)};
-function orderMode(on){if(on)setHomePanel('homeToolsToggle','homeToolsPanel',true);$('homeToolsToggle').disabled=on;$('homeSearchToggle').disabled=on;$('reorderToggle').textContent=on?'✓ Salva ordine':'↕ Ordine a parità di data';$('reorderCancel').hidden=!on;$('reorderHint').hidden=!on;$('search').disabled=on;$('add').disabled=on;if(on){$('search').value='';setHomePanel('homeSearchToggle','homeSearchPanel',false);}}
+function orderMode(on){if(on)setHomePanel('homeToolsToggle','homeToolsPanel',true);$('homeToolsToggle').disabled=on;$('homeSearchToggle').disabled=on;$('reorderToggle').textContent=on?'✓ Salva ordine':'↕ Ordine a parità di data';$('reorderCancel').hidden=!on;$('reorderHint').hidden=!on;$('search').disabled=on;$('add').disabled=on;if(on){homePlantFilter='';$('search').value='';}}
 $('plantGridToggle').onclick=()=>{if(orderDraft)return;plantGridCols=plantGridCols===3?2:3;try{localStorage.setItem('myplants-grid-columns',String(plantGridCols))}catch(_){}renderPlants()};
 $('reorderToggle').onclick=async()=>{if(!orderDraft){if(state.plants.length<2){toast('Aggiungi almeno due piante per riordinarle.');return}orderDraft=state.plants.map(p=>p.id);orderMode(true);renderPlants();return}const ids=orderDraft.slice();orderDraft=null;orderMode(false);if(await update(s=>{const map=new Map(s.plants.map(p=>[p.id,p]));s.plants=ids.map(id=>map.get(id)).filter(Boolean).concat(s.plants.filter(p=>!ids.includes(p.id)))})){toast('Ordine personale salvato')}else{orderDraft=ids;orderMode(true);renderPlants()}};
 $('reorderCancel').onclick=()=>{orderDraft=null;orderMode(false);renderPlants()};
@@ -1277,7 +1369,7 @@ $('plants').addEventListener('pointerup',e=>{if(!orderDrag||e.pointerId!==orderD
 $('plants').addEventListener('pointercancel',clearOrderDrag);
 $('plants').addEventListener('lostpointercapture',clearOrderDrag);
 document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab)changeTab(b.dataset.tab);if(b.dataset.close)$(b.dataset.close).close();let id=b.dataset.id;if(orderDraft&&b.closest('#plants')&&!['orderPrev','orderNext'].includes(b.dataset.action))return;switch(b.dataset.action){case 'carePlan':openCarePlan(id);break;case 'cultivationOpen':openCultivation(id);break;case 'cultivationSet':await setCultivation(id,b.dataset.mode);break;case 'disease':openDisease(id);break;case 'orderPrev':stepOrder(id,-1);break;case 'orderNext':stepOrder(id,1);break;case 'zoomPlant':{let p=state.plants.find(x=>x.id===id);if(p)showPhoto(p.name,p.photo,catalogForPlant(p),p.id);break}case 'zoomCatalog':{let c=catalog[+id];if(c)showPhoto(c[1],null,c);break}case 'newGrowthPhoto':openLog(id,null,false,true);break;case 'zoomUndated':{const p=state.plants.find(x=>x.id===id);openDiaryPhoto(p,e=>e.undatedIndex===Number(b.dataset.photoIndex));break}case 'zoomEvent':{let v=state.events.find(x=>x.id===id);if(v&&validPersonal(v.photo)){const p=state.plants.find(x=>x.id===v.plantId);if(p)openDiaryPhoto(p,e=>e.eventId===v.id);else showPhoto('Foto del '+fmt(v.date),v.photo,null)}break}case 'addPhoto':{if($('photoDialog').open)$('photoDialog').close();openEditor(id);$('pCameraButton').scrollIntoView({block:'center'});$('pCameraButton').focus();break}case 'catalogDetail':openCatalogDetail(catalog[+id]);break;case 'guide':openGuide(catalog[+id],+b.dataset.topic);break;case 'water':if(b.disabled)break;b.disabled=true;try{await quickWater(id)}finally{b.disabled=false}break;case 'detail':openDetail(id);break;case 'edit':openEditor(id);break;case 'event':openLog(id);break;case 'editEvent':{let v=state.events.find(x=>x.id===id);if(v)openLog(v.plantId,id);break}case 'fromCat':if($('catalogDialog').open)$('catalogDialog').close();openEditor(null,catalog[+id]);break;case 'deleteEvent':if(confirm('Eliminare questa attività?')&&await update(s=>s.events=s.events.filter(x=>x.id!==id)))openDetail(detailId);break;case 'deletePlant':if(confirm('Eliminare definitivamente pianta e tutte le attività?')&&await update(s=>{s.plants=s.plants.filter(x=>x.id!==id);s.events=s.events.filter(x=>x.plantId!==id)})){if($('detailSectionDialog').open)$('detailSectionDialog').close();$('detail').close()}break}});
-$('add').onclick=()=>openEditor();$('search').oninput=renderPlants;$('catSearch').oninput=renderCatalog;$('catGroup').onchange=renderCatalog;let keyCheck=0;
+$('add').onclick=()=>openEditor();$('search').oninput=renderHomeSearch;$('catSearch').oninput=renderCatalog;$('catGroup').onchange=renderCatalog;let keyCheck=0;
 function refreshKeyStatus(){keyCheck++;$('keyStatus').textContent=apiKey?'Chiave salvata · premi Verifica connessione':'Nessuna chiave configurata';$('removeKey').disabled=!apiKey;$('testKey').disabled=!apiKey;$('plantNetOrigin').textContent=location.origin}
 async function verifyPlantNet(){if(!apiKey)return;const key=apiKey,token=++keyCheck,button=$('testKey'),status=$('keyStatus');button.disabled=true;status.textContent='Verifica in corso…';try{const result=await plantNetRequest('/v2/quota/daily',key);if(token!==keyCheck||key!==apiKey)return;const quota=result?.quota?.identify;status.textContent='✓ Connessione verificata: Pl@ntNet accetta la chiave.'+(Number.isFinite(quota?.remaining)?' Riconoscimenti rimasti oggi: '+quota.remaining+'.':'')}catch(e){if(token===keyCheck&&key===apiKey)status.textContent=plantNetError(e)}finally{if(token===keyCheck)button.disabled=!apiKey}}
 $('testKey').onclick=verifyPlantNet;

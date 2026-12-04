@@ -1,4 +1,10 @@
 # Registro modifiche
+## 2026-12-04 — v41
+- Cerca apre una finestra centrata con risultati selezionabili e filtro della Home.
+- L’aggiunta di una pianta propone scelte illustrate e apre un gruppo di campi per volta; usa lo stesso salvataggio locale e mantiene l’aggiunta dal catalogo.
+- Il catalogo mostra quattro schede per riga. Aggiornata la versione della cache PWA.
+- File: `index.html`, `cute-theme.css`, `sw.js`. Verificati in Chromium apertura e chiusura del popup, ricerca e filtro, creazione e salvataggio locale, aggiunta dal catalogo precompilata, tema scuro e griglia a 320/360/800 px. Verifica PWA Android aperta.
+
 ## 2026-12-04 — baseline documentale
 Ultimi commit osservati (messaggi GitHub, non attestazione di test):
 - `54493c7` Open plant detail topics in independent illustrated popups (v40)

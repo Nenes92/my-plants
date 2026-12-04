@@ -113,9 +113,6 @@ body:has(#home.active) main{padding-top:12px}
 .home-tool>span{display:grid;place-items:center;height:25px;width:25px}
 .home-tool>span>.cute-icon,.home-tool-art{display:block;width:25px;height:25px}
 .home-tool-panel{border:1px solid var(--cute-edge);border-radius:16px;padding:10px 12px;margin:0 0 10px;background:var(--paper)}
-.home-search-panel{display:flex;align-items:center;gap:6px;padding:6px}
-.home-search-panel #search{margin:0;min-width:0;flex:1}
-.home-search-panel button{width:36px;flex:none}
 #home .home-tool-panel .reorder-toolbar{margin:0}
 #home .home-tool-panel #reorderHint{margin:5px 0 0;padding:8px;font-size:12px}
 #home .plant .personal-photo .photo-caption{display:none}
@@ -191,7 +188,7 @@ dialog>.care-celebration{position:absolute;top:8px;right:50px;left:auto;transfor
 .health-safety{background:var(--light);border-radius:12px;padding:10px;font-size:11px;line-height:1.45;color:var(--ink)}
 #catalog .catalog-intro{margin:4px 0 10px}
 #catalog #catSearch,#catalog #catGroup{margin-bottom:8px}
-#catalog #catalogList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+#catalog #catalogList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,12px);margin-top:10px}
 #catalogList .catalog-item{margin:0;min-width:0;padding:9px;display:flex;flex-direction:column;gap:6px}
 #catalogList .catalog-top{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0}
 #catalogList .catalog-top .photo-box{width:100%;min-width:0}
@@ -223,7 +220,6 @@ dialog>.care-celebration{position:absolute;top:8px;right:50px;left:auto;transfor
 #detail .detail-tile-icon{width:41px;height:41px}
 #detail .detail-tile-icon>.cute-icon{width:34px;height:34px}
 #detail button.detail-tile{min-height:88px;gap:3px}
-@media(min-width:700px){#catalog #catalogList{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:360px){.health-result-heading b{font-size:14px}.health-result-art{flex-basis:40px;height:40px}.health-result-art>.cute-icon{width:32px;height:32px}#catalogList .catalog-title{font-size:13px}#stats button.timeline-kind{padding:7px 5px}}
 
 /* v40: child-friendly, independent detail popups. */
@@ -297,3 +293,23 @@ dialog>.care-celebration{position:absolute;top:8px;right:50px;left:auto;transfor
 #guideDialog .notice p{line-height:1.5}
 @media(min-width:520px){.section-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.botany-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.section-care-card{flex-direction:row}}
 @media(max-width:360px){.section-popup-body{padding:10px}.section-popup-header{padding:10px}.section-info-card{padding:8px}.section-history-row{gap:4px}.section-history-row>button{min-width:30px}.section-popup-header h2{font-size:17px}}
+
+/* Home search and guided plant creation */
+.garden-popup{position:fixed;inset:0;margin:auto;width:min(calc(100% - 24px),390px);max-height:85dvh;padding:18px}
+.garden-popup h2{margin:0 36px 12px 0}
+.garden-search-field input{margin:0 0 8px}
+.garden-popup-list{display:grid;gap:7px}
+.garden-popup-list:empty{display:none}
+.garden-choice{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;padding:7px 10px;text-align:left;background:var(--cute-glow);border:1px solid var(--cute-edge);color:var(--ink);border-radius:15px}
+.garden-choice>span:first-child{display:grid;place-items:center;min-height:36px;border-radius:12px;background:var(--paper);font-size:19px}
+.garden-choice b,.garden-choice small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.garden-choice small{color:var(--mut);font-weight:400}
+.garden-step-done,#editor.garden-popup #savePlantButton,#homeSearchApply{width:100%;margin-top:10px}
+#homeSearchToggle.search-active{outline:2px solid var(--green);outline-offset:-2px}
+@media(max-width:550px){
+ #catalog #catalogList .catalog-item{padding:4px;gap:4px}
+ #catalogList .catalog-top .plant-name{font-size:inherit;line-height:1.15;padding:2px 0}
+ #catalogList .catalog-top .ghost,#catalogList .catalog-item>button{font-size:10px;padding:4px 1px}
+ #catalogList .catalog-top .pill{white-space:normal;padding:2px 3px}
+ #catalogList .catalog-title{font-size:11px}
+}
