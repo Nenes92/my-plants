@@ -1,0 +1,13 @@
+# Registro modifiche
+## 2026-12-04 — baseline documentale
+Ultimi commit osservati (messaggi GitHub, non attestazione di test):
+- `54493c7` Open plant detail topics in independent illustrated popups (v40)
+- `b31487b` Add Italian plant health guidance, two ranked hypotheses and visual secondary pages (v39)
+- `2d0e471` Make home a visual garden with animated mascot, compact tools and care celebrations (v38)
+- `cb9c6e7` Extend illustrated cute botanical style across My Plants (v37)
+- `da0ff7a` Make home summary compact and interactive with illustrated icons (v36)
+- `d9bf35a` Learn individual watering reminder cadence from consistent seasonal history (v35)
+- `4a891c7` Add garden briefing and personalized plant conversation topics (v34)
+- `98da0a7` Color plant cards by urgency and add configurable care reminders (v33)
+- Predisposta documentazione di continuità, senza modifiche al codice applicativo.
+Per lo storico completo consultare Git. Aggiungere nuove voci sintetiche con data, modifiche, file e test.
