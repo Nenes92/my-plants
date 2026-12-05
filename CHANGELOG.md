@@ -1,4 +1,8 @@
 # Registro modifiche
+## 2026-12-05 — v43
+- Nelle card del giardino, foto e nome aprono la scheda della pianta. La lente separata ingrandisce la foto e «Terra umida» apre la scelta del rinvio accanto ad «Annaffia».
+- File: `index.html`, `cute-theme.css`, `sw.js`. Verificati in Node sintassi e azioni nel markup per foto personale, di riferimento e assente. Verifica visiva su Android aperta.
+
 ## 2026-12-05 — v42
 - Dalla scheda e dalle scadenze, «Terriccio ancora umido» registra il controllo e rinvia il promemoria dell’acqua di 1, 2, 3, 7 giorni o di un intervallo personalizzato. Un’annaffiatura successiva ripristina la cadenza normale.
 - File: `index.html`, `sw.js`. Verificati in Node sintassi, rinvio, ripetizione, scadenze, indipendenza tra piante e ritorno alla cadenza ordinaria dopo l’annaffiatura. Verifica visiva e su PWA Android aperta.

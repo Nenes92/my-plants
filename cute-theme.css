@@ -313,3 +313,6 @@ dialog>.care-celebration{position:absolute;top:8px;right:50px;left:auto;transfor
  #catalogList .catalog-top .pill{white-space:normal;padding:2px 3px}
  #catalogList .catalog-title{font-size:11px}
 }
+
+.plant-card-photo{position:relative}
+.plant-card-photo>.zoom-mark{width:36px;height:36px;padding:0;line-height:1;font-size:21px}
