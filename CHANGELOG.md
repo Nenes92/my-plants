@@ -1,4 +1,9 @@
 # Registro modifiche
+## 2026-12-05 — v45
+- Indietro ripercorre schede e pop-up, ripristinando bozze, allegati, filtri e scorrimento. I tocchi sulla barra aprono la schermata iniziale della scheda, anche se è già selezionata.
+- Alla fine della cronologia compare «Tocca di nuovo Indietro per chiudere l’app». Una seconda pressione entro 2,5 secondi lascia proseguire il browser. Riferimento: Vita di Amara, commit `10934b2`.
+- File: `index.html`, `profiles-v21.js`, `share-photos.js`, `sw.js`. Verificati in Chromium con viewport mobile il ripristino di pop-up sovrapposti, bozza, allegato, scorrimento e filtro, il reset delle schede, la chiusura del dialogo e il doppio Indietro con scadenza dell’avviso. Verifica nella PWA installata su Android aperta.
+
 ## 2026-12-05 — v44
 - «Terra umida» suggerisce la data di controllo usando le osservazioni di umido e secco della pianta nella stessa stagione. Con pochi dati usa la cadenza personalizzata, stagionale o impostata. Il suggerimento si conferma con un tocco e resta disponibile la scelta manuale.
 - File: `index.html`, `sw.js`. Verificati in Node sintassi, intervallo di riferimento, storico stagionale, esclusione dei dati ambigui e limiti. Verifica visiva su Android aperta.

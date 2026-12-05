@@ -13,3 +13,4 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] Priorità normale — Rinvio del controllo del terriccio umido: implementato e verificato nella logica (v42). Da verificare popup, salvataggio e ripristino su PWA Android.
 - [ ] Priorità normale — Azioni delle card (v43): markup e azioni verificati in Node. Da provare su Android il tocco su foto, lente e «Terra umida» nelle due viste del giardino.
 - [ ] Priorità normale — Suggerimento di ricontrollo (v44): logica verificata in Node. Da provare su Android conferma e scelta manuale nel popup.
+- [ ] Priorità normale — Indietro e reset delle schede (v45): verificati in Chromium con viewport mobile. Su Android installare o aggiornare la PWA e provare il tasto o gesto di sistema tra dialoghi, il ripristino della bozza dopo un cambio scheda e il doppio Indietro entro e oltre 2,5 secondi.

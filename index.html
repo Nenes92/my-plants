@@ -207,6 +207,9 @@ dialog{overscroll-behavior:contain}
 dialog[open].modal-underneath{overflow:hidden;overscroll-behavior:none;touch-action:none}
 dialog[open].modal-foreground{overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
 dialog::backdrop{overscroll-behavior:none}
+nav.dialog-navigation{margin:0;width:100%;height:auto;top:auto;border:0;border-top:1px solid var(--line);color:var(--ink)}
+nav.dialog-navigation:not(:popover-open){display:none}
+dialog[open].modal-foreground{max-height:min(90dvh,calc(100dvh - 90px));bottom:66px}
 
 /* Local accounts and profile-specific themes */
 body.auth-locked>header,body.auth-locked>main,body.auth-locked>nav{display:none!important}
@@ -807,7 +810,7 @@ function openWaterRecheck(id){
     return;
    }
    if(activeAccount?.id!==owner)return;
-   if(d.open&&d.contains(form))d.close();
+   if(d.open&&d.contains(form))closeAppModal(d);
    if($('detail').open&&detailId===id)openDetail(id);
    const carePlan=$('carePlanDialog');
    if(carePlan.open&&carePlan.dataset.plantId===id){
@@ -882,7 +885,7 @@ function openCarePlan(id){
   btn.disabled=true;try{
    const enabled=$('waterLearningEnabled').checked,changed=enabled!==(p.waterLearning!==false);
    if((Object.keys(changes).length||changed)&&!(await update(g=>{if(Object.keys(changes).length)setCarePlans(g,id,changes);if(changed){const plant=g.plants.find(x=>x.id===id);if(!plant)throw Error('Pianta non disponibile.');plant.waterLearning=enabled}}))){status.textContent='Salvataggio non riuscito.';return}
-   if(activeAccount?.id===owner&&d.open&&d.contains(form))d.close();
+   if(activeAccount?.id===owner&&d.open&&d.contains(form))closeAppModal(d);
    if($('detail').open&&detailId===id)openDetail(id);
    toast('Promemoria salvati');
   }finally{btn.disabled=false}
@@ -1243,7 +1246,7 @@ function bindPlantCreation(){
  },true);
  showPart(-1);
 }
-function openEditor(id=null,cat=null){let p=state.plants.find(p=>p.id===id)||{name:cat?.[1]||'',species:cat?catalogValue(cat):'',substrate:'',location:'',interval:cat?.[6]||7,notes:'',photo:''};let d=$('editor');d.classList.toggle('garden-popup',!id);d.innerHTML=`<button class="ghost close" data-close="editor">✕</button><h2 id="plantEditorTitle">${id?'Modifica pianta':'🪴 Aggiungi la tua pianta'}</h2><form id="plantForm"><div data-plant-part="name"><label>Nome della pianta<input id="pName" required maxlength="100" value="${esc(p.name)}" placeholder="Es. Monstera del soggiorno"></label><label>Specie<input id="pSpecies" list="speciesList" value="${esc(p.species)}" placeholder="Nome botanico o comune"><datalist id="speciesList">${catalog.map(c=>`<option value="${esc(catalogValue(c))}">${esc(c[1])}</option>`).join('')}</datalist></label></div><div data-plant-part="location"><label>Posizione<input id="pLoc" value="${esc(p.location)}" placeholder="Soggiorno, terrazzo..."></label></div><div data-plant-part="care"><label>Terriccio utilizzato (personale)<input id="pSubstrateType" list="substrateList" maxlength="180" value="${esc(p.substrateType||'')}" placeholder="Es. Terra Base, mix per Araceae..."><datalist id="substrateList"><option>Universale / Terra Base</option><option>Mix terra base Evoplant</option><option>Mix per Araceae (Monstera, Pothos, Philodendron)</option><option>Terriccio per bonsai</option><option>Terriccio per succulente</option><option>Terriccio per orchidee</option><option>Terriccio per acidofile</option><option>Terriccio per agrumi</option><option>Miscela personalizzata</option></datalist></label><label>Descrizione del terriccio e composizione<textarea id="pSubstrate" rows="3" maxlength="2000" placeholder="Marca, componenti e proporzioni, es. 50% base, 30% corteccia, 20% perlite">${esc(p.substrate||'')}</textarea></label><p class="muted" id="substrateHint"></p><label id="manualIntervalLabel">Intervallo di controllo (giorni, solo specie fuori catalogo)<input id="pInterval" type="number" min="1" max="365" value="${p.interval||7}" required></label><p class="notice" id="autoIntervalHint" hidden></p></div><div data-plant-part="photo"><label>📷 La tua foto (sostituisce la foto di riferimento)</label><div class="photo-source-buttons"><button type="button" class="secondary" id="pCameraButton">Scatta foto</button><button type="button" class="secondary" id="pGalleryButton">Scegli foto</button></div><input hidden id="pCamera" type="file" accept="image/*" capture="environment"><input hidden id="pPhoto" type="file" accept="image/*"><small id="plantPhotoStatus" class="muted"></small><div class="flex wrap"><button type="button" class="secondary" id="identify">Identifica foto</button><small id="identifyStatus"></small></div><div id="matches"></div></div><div data-plant-part="notes"><label>Note<textarea id="pNotes" rows="3">${esc(p.notes)}</textarea></label></div><button type="submit" id="savePlantButton">Salva pianta</button></form>`;d.setAttribute("aria-labelledby","plantEditorTitle");if(!id)bindPlantCreation();showAppModal(d);bindPlantCamera();function substrateHint(){const c=catalogForPlant({species:$('pSpecies').value,name:$('pName').value});$('substrateHint').textContent=c?'Consigliato per la specie: '+specificValues(c)[3]:'';const candidate={...p,name:$('pName').value,species:$('pSpecies').value,cultivation:normalize(p.species)===normalize($('pSpecies').value)?p.cultivation:undefined};const rec=recommendedWater(candidate);$('manualIntervalLabel').hidden=!!rec;$('autoIntervalHint').hidden=!rec;if(rec){$('pInterval').value=rec.days;$('autoIntervalHint').textContent='💧 Promemoria automatico: '+reminderLabel(rec.days)+' secondo specie, posizione e stagione.'}return c}substrateHint();$('pSpecies').addEventListener('change',substrateHint);$('pName').addEventListener('change',substrateHint);$('identify').onclick=identify;$('plantForm').onsubmit=async e=>{e.preventDefault();let btn=e.submitter;btn.disabled=true;try{let name=$('pName').value.trim();if(!name)throw Error('Inserisci un nome.');const owner=activeAccount?.id,file=selectedPlantPhoto();let image=file?await compress(file):p.photo;if(activeAccount?.id!==owner||!owner)throw Error('Il profilo è cambiato.');let obj={...p,id:id||uid(),name,species:$('pSpecies').value.trim(),cultivation:normalize(p.species)===normalize($('pSpecies').value)?p.cultivation:undefined,location:$('pLoc').value.trim(),substrateType:$('pSubstrateType').value.trim(),substrate:$('pSubstrate').value.trim(),interval:+$('pInterval').value,notes:$('pNotes').value.trim(),photo:image};if(await update(s=>savePlantWithPhoto(s,obj,!!id,!!file))){d.close();toast('Pianta salvata');if($('detail').open&&id)openDetail(id);if($('onboardingDialog').open)renderOnboardingPlants();else if(plantPendingShare&&plantPendingShare.owner===activeAccount?.id)paintPlantShareBanner()}}catch(err){toast(err.message)}finally{btn.disabled=false}}}
+function openEditor(id=null,cat=null){let p=state.plants.find(p=>p.id===id)||{name:cat?.[1]||'',species:cat?catalogValue(cat):'',substrate:'',location:'',interval:cat?.[6]||7,notes:'',photo:''};let d=$('editor');d.classList.toggle('garden-popup',!id);d.innerHTML=`<button class="ghost close" data-close="editor">✕</button><h2 id="plantEditorTitle">${id?'Modifica pianta':'🪴 Aggiungi la tua pianta'}</h2><form id="plantForm"><div data-plant-part="name"><label>Nome della pianta<input id="pName" required maxlength="100" value="${esc(p.name)}" placeholder="Es. Monstera del soggiorno"></label><label>Specie<input id="pSpecies" list="speciesList" value="${esc(p.species)}" placeholder="Nome botanico o comune"><datalist id="speciesList">${catalog.map(c=>`<option value="${esc(catalogValue(c))}">${esc(c[1])}</option>`).join('')}</datalist></label></div><div data-plant-part="location"><label>Posizione<input id="pLoc" value="${esc(p.location)}" placeholder="Soggiorno, terrazzo..."></label></div><div data-plant-part="care"><label>Terriccio utilizzato (personale)<input id="pSubstrateType" list="substrateList" maxlength="180" value="${esc(p.substrateType||'')}" placeholder="Es. Terra Base, mix per Araceae..."><datalist id="substrateList"><option>Universale / Terra Base</option><option>Mix terra base Evoplant</option><option>Mix per Araceae (Monstera, Pothos, Philodendron)</option><option>Terriccio per bonsai</option><option>Terriccio per succulente</option><option>Terriccio per orchidee</option><option>Terriccio per acidofile</option><option>Terriccio per agrumi</option><option>Miscela personalizzata</option></datalist></label><label>Descrizione del terriccio e composizione<textarea id="pSubstrate" rows="3" maxlength="2000" placeholder="Marca, componenti e proporzioni, es. 50% base, 30% corteccia, 20% perlite">${esc(p.substrate||'')}</textarea></label><p class="muted" id="substrateHint"></p><label id="manualIntervalLabel">Intervallo di controllo (giorni, solo specie fuori catalogo)<input id="pInterval" type="number" min="1" max="365" value="${p.interval||7}" required></label><p class="notice" id="autoIntervalHint" hidden></p></div><div data-plant-part="photo"><label>📷 La tua foto (sostituisce la foto di riferimento)</label><div class="photo-source-buttons"><button type="button" class="secondary" id="pCameraButton">Scatta foto</button><button type="button" class="secondary" id="pGalleryButton">Scegli foto</button></div><input hidden id="pCamera" type="file" accept="image/*" capture="environment"><input hidden id="pPhoto" type="file" accept="image/*"><small id="plantPhotoStatus" class="muted"></small><div class="flex wrap"><button type="button" class="secondary" id="identify">Identifica foto</button><small id="identifyStatus"></small></div><div id="matches"></div></div><div data-plant-part="notes"><label>Note<textarea id="pNotes" rows="3">${esc(p.notes)}</textarea></label></div><button type="submit" id="savePlantButton">Salva pianta</button></form>`;d.setAttribute("aria-labelledby","plantEditorTitle");if(!id)bindPlantCreation();showAppModal(d);bindPlantCamera();function substrateHint(){const c=catalogForPlant({species:$('pSpecies').value,name:$('pName').value});$('substrateHint').textContent=c?'Consigliato per la specie: '+specificValues(c)[3]:'';const candidate={...p,name:$('pName').value,species:$('pSpecies').value,cultivation:normalize(p.species)===normalize($('pSpecies').value)?p.cultivation:undefined};const rec=recommendedWater(candidate);$('manualIntervalLabel').hidden=!!rec;$('autoIntervalHint').hidden=!rec;if(rec){$('pInterval').value=rec.days;$('autoIntervalHint').textContent='💧 Promemoria automatico: '+reminderLabel(rec.days)+' secondo specie, posizione e stagione.'}return c}substrateHint();$('pSpecies').addEventListener('change',substrateHint);$('pName').addEventListener('change',substrateHint);$('identify').onclick=identify;$('plantForm').onsubmit=async e=>{e.preventDefault();let btn=e.submitter;btn.disabled=true;try{let name=$('pName').value.trim();if(!name)throw Error('Inserisci un nome.');const owner=activeAccount?.id,file=selectedPlantPhoto();let image=file?await compress(file):p.photo;if(activeAccount?.id!==owner||!owner)throw Error('Il profilo è cambiato.');let obj={...p,id:id||uid(),name,species:$('pSpecies').value.trim(),cultivation:normalize(p.species)===normalize($('pSpecies').value)?p.cultivation:undefined,location:$('pLoc').value.trim(),substrateType:$('pSubstrateType').value.trim(),substrate:$('pSubstrate').value.trim(),interval:+$('pInterval').value,notes:$('pNotes').value.trim(),photo:image};if(await update(s=>savePlantWithPhoto(s,obj,!!id,!!file))){closeAppModal(d);toast('Pianta salvata');if($('detail').open&&id)openDetail(id);if($('onboardingDialog').open)renderOnboardingPlants();else if(plantPendingShare&&plantPendingShare.owner===activeAccount?.id)paintPlantShareBanner()}}catch(err){toast(err.message)}finally{btn.disabled=false}}}
 function plantNetError(e){if(e.status===401)return 'HTTP 401: chiave API rifiutata. Verifica di aver copiato la chiave corretta.';if(e.status===403)return 'HTTP 403: accesso negato. Controlla CORS e l’origine autorizzata.';if(e.status===429)return 'HTTP 429: quota esaurita o troppe richieste.';if(e.status===400)return 'HTTP 400: richiesta o immagine non valida.';if(e.status===404)return 'HTTP 404: nessuna corrispondenza o servizio non disponibile.';if(e.status)return 'Pl@ntNet ha risposto con HTTP '+e.status+'.';if(e.name==='AbortError')return 'Tempo di risposta superato.';if(e instanceof TypeError)return 'Connessione bloccata o non disponibile. Controlla CORS: autorizza '+location.origin+' e salva nel portale.';return 'Elaborazione non riuscita. Verifica che la foto sia leggibile.'}
 async function plantNetRequest(path,key,options={}){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);try{const query=new URLSearchParams({'api-key':key, ...(options.params||{})});const res=await fetch('https://my-api.plantnet.org'+path+'?'+query,{method:options.body?'POST':'GET',body:options.body,signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;throw e}return await res.json()}finally{clearTimeout(timer)}}
 async function identify(){let f=selectedPlantPhoto(),status=$('identifyStatus'),btn=$('identify'),matches=$('matches');if(!f){status.textContent='Seleziona una foto.';return}if(!apiKey){status.textContent='Configura la chiave in Impostazioni.';return}btn.disabled=true;status.textContent='Preparazione della foto…';matches.replaceChildren();try{let img=await compress(f),blob=await(await fetch(img)).blob(),form=new FormData();form.append('images',blob,'pianta.jpg');form.append('organs','auto');status.textContent='Riconoscimento in corso…';let j=await plantNetRequest('/v2/identify/all',apiKey,{body:form,params:{lang:'it'}});let results=(j.results||[]).slice(0,4);status.textContent=results.length?'Seleziona la specie più plausibile.':'Nessun risultato.';for(let r of results){let name=r.species?.scientificNameWithoutAuthor||r.species?.scientificName||'';if(!name)continue;let b=document.createElement('button');b.type='button';b.className='secondary';b.style.margin='4px';b.textContent=name+' · '+Math.round(r.score*100)+'%';b.onclick=()=>{if(!$('editor').open||$('matches')!==matches)return;$('pSpecies').value=name;if(!$('pName').value)$('pName').value=name;$('pSpecies').dispatchEvent(new Event('change'));status.textContent='Specie selezionata.'};matches.append(b)}}catch(e){status.textContent=plantNetError(e)}finally{btn.disabled=false}}
@@ -1253,14 +1256,12 @@ function openDisease(id){
   const p=state.plants.find(x=>x.id===id),d=$('diseaseDialog');
   if(d.open)return;
   d.innerHTML='<button class="ghost close" data-close="diseaseDialog" aria-label="Chiudi">✕</button><h2>🩺 Malattie e parassiti</h2>'+(p?'<p class="muted">'+esc(p.name)+' · '+esc(p.species)+'</p>':'')+'<div class="health-welcome"><span class="health-hero-icon" aria-hidden="true">🩺</span><div><b>Come posso aiutarti?</b><p>Mostrami da 1 a 5 foto della stessa pianta: dettagli delle foglie, macchie e insetti.</p></div></div><details class="health-limits"><summary>ℹ️ Come funziona l’analisi</summary><p>Il riconoscimento è in beta e non copre tutte le specie o cause, compresi ristagni, carenze e stress. Un esito negativo non dimostra che la pianta sia sana.</p></details><label>📷 Foto dei sintomi</label><div class="photo-source-buttons"><button type="button" class="secondary" id="diseaseGallery">📷 Scegli foto</button><button type="button" class="secondary" id="diseaseCamera">📸 Scatta foto</button></div><input hidden type="file" id="diseaseFiles" accept="image/*" multiple><div class="health-preview" id="diseasePreview"></div><small class="health-privacy">Le foto vengono inviate a Pl@ntNet solo quando avvii l’analisi (1 credito).</small><div class="flex wrap"><button type="button" id="runDisease">🔎 Analizza i sintomi</button></div><input type="file" id="diseaseCapture" accept="image/*" capture="environment" hidden><p id="diseaseStatus" role="status" aria-live="polite"></p><div id="diseaseResults"></div><p class="muted">Analisi fornita da <a href="https://my.plantnet.org/" target="_blank" rel="noopener noreferrer">Pl@ntNet API</a>. <a href="https://identify.plantnet.org/it/diseases-and-pests" target="_blank" rel="noopener noreferrer">Apri il servizio sul web</a>.</p>';
-  let files=[],previewURLs=[];
-  function clearPreview(){previewURLs.forEach(u=>URL.revokeObjectURL(u));previewURLs=[]}
-  function choose(fs,append=false){const next=(append?files:[]).concat(Array.from(fs));if(next.length>5){$('diseaseStatus').textContent='Seleziona al massimo 5 immagini della stessa pianta.';return}if(next.some(f=>!f.type.startsWith('image/'))){$('diseaseStatus').textContent='Seleziona soltanto immagini.';return}files=next;clearPreview();const preview=$('diseasePreview');preview.replaceChildren();for(const f of files){let url=URL.createObjectURL(f),im=document.createElement('img');previewURLs.push(url);im.src=url;im.alt='Foto dei sintomi selezionata';preview.append(im)}$('diseaseResults').replaceChildren();$('diseaseStatus').textContent=files.length?files.length+' foto selezionate.':''}
+  let files=[];
+  function choose(fs,append=false){const next=(append?files:[]).concat(Array.from(fs));if(next.length>5){$('diseaseStatus').textContent='Seleziona al massimo 5 immagini della stessa pianta.';return}if(next.some(f=>!f.type.startsWith('image/'))){$('diseaseStatus').textContent='Seleziona soltanto immagini.';return}files=next;const preview=$('diseasePreview');preview.replaceChildren();for(const f of files){const im=document.createElement('img');setDialogPreview(im,f);im.alt='Foto dei sintomi selezionata';preview.append(im)}$('diseaseResults').replaceChildren();$('diseaseStatus').textContent=files.length?files.length+' foto selezionate.':''}
   $('diseaseGallery').onclick=()=>$('diseaseFiles').click();
   $('diseaseFiles').onchange=e=>choose(e.target.files);
   $('diseaseCamera').onclick=()=>$('diseaseCapture').click();
   $('diseaseCapture').onchange=e=>{if(e.target.files.length)choose(e.target.files,true);e.target.value=''};
-  d.addEventListener('close',()=>{clearPreview();if(diseaseJob){diseaseJob.abort();diseaseJob=null}},{once:true});
   $('runDisease').onclick=()=>analyzeDisease(files);
   showAppModal(d);
 }
@@ -1312,7 +1313,7 @@ function sectionSoil(p,c){
 function openDetail(id){
  const p=state.plants.find(p=>p.id===id);if(!p)return;
  const d=$('detail'),popup=$('detailSectionDialog'),same=d.open&&detailId===id,previous=same&&popup.open&&popup.dataset.plantId===id?popup.dataset.section||'':'',scroll=same?d.scrollTop:0,voicePrevious=same?d.dataset.voiceTopic||'today':'today';
- if(popup.open&&!previous)popup.close();
+ if(popup.open&&!previous)closeAppModal(popup);
  detailId=id;const i=info(p),c=catalogForPlant(p),ev=events(p);
  const sections=[
   {key:"cultivation",icon:"🌤️",title:"Coltivazione",sub:"Luce e stagioni",tint:"#a4c88b",render:()=>`${cultivationDetail(p)}`},
@@ -1350,16 +1351,16 @@ function openDetail(id){
 
 }
 
-// Keep stacked dialogs synchronized, including native Back, Escape and backdrop.
-$('detailSectionDialog').addEventListener('close',()=>{
- const popup=$('detailSectionDialog'),d=$('detail'),key=popup.dataset.section;
- if(popup.open)return;
- delete popup.dataset.section;delete popup.dataset.plantId;
- d.dataset.detailSection='';
- for(const b of d.querySelectorAll('.detail-tile')){b.classList.remove('selected');b.setAttribute('aria-expanded','false')}
- if(d.open&&topModal()===d&&key)d.querySelector('[data-detail-section="'+key+'"]')?.focus({preventScroll:true});
-});
-$('detail').addEventListener('close',()=>{const popup=$('detailSectionDialog');if(!$('detail').open&&popup.open)popup.close()});
+function syncDetailSelection(){
+ const popup=$('detailSectionDialog'),d=$('detail');
+ const key=popup.open?popup.dataset.section:'';
+ d.dataset.detailSection=key||'';
+ for(const button of d.querySelectorAll('.detail-tile')){
+  const selected=button.dataset.detailSection===key;
+  button.classList.toggle('selected',selected);
+  button.setAttribute('aria-expanded',String(selected));
+ }
+}
 
 async function quickWater(id){if(!state.plants.some(p=>p.id===id))return;if(state.events.some(e=>e.plantId===id&&e.type==='water'&&e.date===today())&&!confirm('Annaffiatura già registrata oggi. Aggiungerne un’altra?'))return;let e={id:uid(),plantId:id,type:'water',date:today(),amount:null,moisture:'',notes:'',photo:''};if(await update(s=>s.events.push(e))){toast('Annaffiatura registrata. Quantità modificabile nello storico.');if($('detail').open)openDetail(id);openLog(id,e.id,true);celebrateGardenCare('water',$('logDialog'))}}
 function celebrateGardenCare(kind,container){
@@ -1372,8 +1373,213 @@ function openLog(id,eventId=null,quick=false,photoMode=false){let e=state.events
  if(x.id!==eventId)return x;
  if(type==='check'&&x.waterRecheck&&obj.date===x.date&&obj.moisture===x.moisture)return {...obj,waterRecheck:x.waterRecheck};
  return obj;
-});else s.events.push(obj)})){d.close();toast('Attività salvata');if($('detail').open)openDetail(id);if(!eventId)celebrateGardenCare(type,$('detail'))}}catch(err){toast(err.message)}finally{btn.disabled=false}}}
-function changeTab(tab){if(tab!=='home'&&orderDraft){if(!confirm('Annullare il riordino non salvato?'))return;orderDraft=null;orderMode(false);renderPlants()}document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));window.scrollTo(0,0);if(tab==='stats'){renderStats(false);timelineApplyScroll()}hydratePhotos($(tab))}
+});else s.events.push(obj)})){closeAppModal(d);toast('Attività salvata');if($('detail').open)openDetail(id);if(!eventId)celebrateGardenCare(type,$('detail'))}}catch(err){toast(err.message)}finally{btn.disabled=false}}}
+const navigationSession=crypto.randomUUID();
+const navigationFrames=new Map();
+const dialogPreviewUrls=new Map();
+function setDialogPreview(image,file){
+ const url=URL.createObjectURL(file);
+ dialogPreviewUrls.set(image,url);
+ image.src=url;
+}
+function releaseUnusedDialogPreviews(){
+ const saved=[...navigationFrames.values()].flatMap(frame=>frame.dialogs.flatMap(d=>d.nodes));
+ for(const [image,url] of dialogPreviewUrls){
+  if(image.isConnected||saved.some(node=>node.contains(image)))continue;
+  URL.revokeObjectURL(url);
+  dialogPreviewUrls.delete(image);
+ }
+}
+const mainNavigation=document.querySelector('body > nav');
+const dialogNavigation=mainNavigation.cloneNode(true);
+dialogNavigation.classList.add('dialog-navigation');
+dialogNavigation.setAttribute('popover','manual');
+let navigationStep=0,exitTimer,closePending=false,closedView=null;
+const exitNotice='Tocca di nuovo Indietro per chiudere l’app';
+
+function updateDialogNavigation(){
+ const top=topModal();
+ if(dialogNavigation.parentElement===top)return;
+ if(dialogNavigation.matches(':popover-open'))dialogNavigation.hidePopover();
+ dialogNavigation.remove();
+ if(top&&top.id!=='onboardingDialog'&&typeof dialogNavigation.showPopover==='function'){
+  top.append(dialogNavigation);
+  dialogNavigation.showPopover();
+ }
+}
+
+function captureNavigation(){
+ const tab=mainNavigation.querySelector('.active').dataset.tab;
+ if(tab==='stats')timelineCapture();
+ return {
+  tab,position:modalPageScroll||{x:window.scrollX,y:window.scrollY},
+  homePlantFilter,search:$('search').value,tools:!$('homeToolsPanel').hidden,
+  catalog:[$('catSearch').value,$('catGroup').value],
+  timeline:{type:timelineType,period:timelinePeriod,selected:timelineSelected,scroll:timelineScroll},
+  folds:[...document.querySelectorAll('#settings details')].map(d=>d.open),
+  detailId,focus:document.activeElement,
+  dialogs:modalStack.filter(d=>d.open).map(d=>({
+   dialog:d,nodes:[...d.childNodes].filter(n=>n!==dialogNavigation),
+   attributes:[...d.attributes].filter(a=>a.name!=='open').map(a=>[a.name,a.value]),
+   scroll:[d,...[...d.querySelectorAll('*')].filter(n=>n.clientHeight&&(n.scrollHeight>n.clientHeight||n.scrollWidth>n.clientWidth))]
+     .map(n=>[n,n.scrollLeft,n.scrollTop])
+  }))
+ };
+}
+function writeNavigation(step,replace=false){
+ const method=replace?'replaceState':'pushState';
+ history[method]({...history.state,myPlantsNavigation:navigationSession,step},'');
+}
+function clearExitNotice(){
+ clearTimeout(exitTimer);
+ if($('toast').textContent===exitNotice)$('toast').style.display='none';
+}
+function ensureNavigation(){
+ if(navigationStep){
+  if(history.state?.myPlantsNavigation===navigationSession&&!history.state.step){
+   clearExitNotice();
+   writeNavigation(1);
+   navigationStep=1;
+  }
+  return;
+ }
+ history.scrollRestoration='manual';
+ writeNavigation(0,true);
+ writeNavigation(1);
+ navigationStep=1;
+}
+function rememberNavigation(){
+ ensureNavigation();
+ navigationFrames.set(navigationStep,captureNavigation());
+}
+function pushNavigation(){
+ for(const step of navigationFrames.keys())if(step>navigationStep)navigationFrames.delete(step);
+ writeNavigation(++navigationStep);
+ releaseUnusedDialogPreviews();
+}
+function displayTab(tab){
+ document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===tab));
+ for(const nav of [mainNavigation,dialogNavigation]){
+  nav.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+ }
+}
+function hideNavigationDialogs(){
+ for(const dialog of [...modalStack].reverse())if(dialog.open)hideAppModal(dialog);
+ syncModalScroll();
+}
+function resetTab(tab){
+ if(tab==='home'){
+  homePlantFilter='';
+  setHomePanel('homeToolsToggle','homeToolsPanel',false);
+  renderPlants();
+ }else if(tab==='stats'){
+  timelineType='all';timelinePeriod='30';timelineSelected=null;
+  timelineScroll={x:0,y:0,ready:false};renderStats(false);
+ }else if(tab==='catalog'){
+  $('catSearch').value='';$('catGroup').selectedIndex=0;renderCatalog();
+ }else if(tab==='settings'){
+  $('settings').querySelectorAll('details').forEach(d=>d.open=false);
+ }
+}
+function changeTab(tab){
+ if(closePending)return;
+ if(orderDraft&&!confirm('Annullare il riordino non salvato?'))return;
+ if(orderDraft){orderDraft=null;orderMode(false);renderPlants()}
+ rememberNavigation();
+ hideNavigationDialogs();
+ displayTab(tab);
+ resetTab(tab);
+ window.scrollTo({top:0,behavior:'instant'});
+ hydratePhotos($(tab));
+ pushNavigation();
+}
+function restoreNavigation(frame){
+ // Reuse the common prefix so underlying dialogs keep their live controls.
+ const current=modalStack.filter(d=>d.open);
+ let common=0;
+ while(current[common]&&current[common]===frame.dialogs[common]?.dialog&&
+   frame.dialogs[common].nodes.every(node=>node.parentNode===current[common]))common++;
+ for(const dialog of current.slice(common).reverse())hideAppModal(dialog);
+ syncModalScroll();
+ displayTab(frame.tab);
+ homePlantFilter=frame.homePlantFilter;
+ setHomePanel('homeToolsToggle','homeToolsPanel',frame.tools);
+ [$('catSearch').value,$('catGroup').value]=frame.catalog;
+ ({type:timelineType,period:timelinePeriod,selected:timelineSelected,scroll:timelineScroll}=frame.timeline);
+ $('settings').querySelectorAll('details').forEach((d,i)=>d.open=frame.folds[i]);
+ if(frame.tab==='home')renderPlants();
+ if(frame.tab==='catalog')renderCatalog();
+ if(frame.tab==='stats'){renderStats(false);timelineApplyScroll()}
+ detailId=frame.detailId;
+ hydratePhotos($(frame.tab));
+ if(!common)window.scrollTo({left:frame.position.x,top:frame.position.y,behavior:'instant'});
+ for(const {dialog,nodes,attributes} of frame.dialogs.slice(common)){
+  for(const name of dialog.getAttributeNames())if(name!=='id')dialog.removeAttribute(name);
+  for(const [name,value] of attributes)dialog.setAttribute(name,value);
+  dialog.replaceChildren(...nodes);
+  dialog.showModal();
+  modalStack.push(dialog);
+ }
+ syncModalScroll();
+ syncDetailSelection();
+ if($('homeSearchDialog').open){$('search').value=frame.search;renderHomeSearch()}
+ for(const {scroll} of frame.dialogs){
+  for(const [node,x,y] of scroll){node.scrollLeft=x;node.scrollTop=y}
+ }
+ if(frame.focus?.isConnected)frame.focus.focus({preventScroll:true});
+}
+function hideAppModal(dialog){
+ if(dialog.id==='diseaseDialog'&&diseaseJob){
+  diseaseJob.abort();
+  diseaseJob=null;
+  dialog.querySelector('#diseaseStatus').textContent='Analisi interrotta. Puoi riavviarla.';
+ }
+ dialog.close();
+}
+function closeAppModal(dialog){
+ if(!dialog.open)return;
+ if(!closePending)rememberNavigation();
+ hideAppModal(dialog);
+ syncModalScroll();
+ syncDetailSelection();
+ if(closePending)return;
+ closePending=true;
+ // Save handlers can refresh the underlying dialog before this traversal.
+ queueMicrotask(()=>{
+  const view=captureNavigation();
+  let step=navigationStep-1;
+  while(step>1){
+   const previous=navigationFrames.get(step);
+   if(previous?.tab===view.tab&&previous.dialogs.length===view.dialogs.length&&
+      previous.dialogs.every(({dialog},i)=>dialog===view.dialogs[i].dialog))break;
+   step--;
+  }
+  closedView={step,view};
+  history.go(step-navigationStep);
+ });
+}
+
+document.addEventListener('click',()=>{if(activeAccount)ensureNavigation()},true);
+window.addEventListener('popstate',()=>{
+ const entry=history.state;
+ if(entry?.myPlantsNavigation!==navigationSession)return;
+ if(entry.step===0){
+  toast(exitNotice);
+  clearTimeout(exitTimer);
+  exitTimer=setTimeout(()=>{
+   if(history.state?.myPlantsNavigation===navigationSession&&!history.state.step)history.forward();
+  },2500);
+  return;
+ }
+ clearExitNotice();
+ const frame=closedView?.step===entry.step?closedView.view:navigationFrames.get(entry.step);
+ if(entry.step!==navigationStep&&!closePending)navigationFrames.set(navigationStep,captureNavigation());
+ navigationStep=entry.step;
+ closePending=false;closedView=null;
+ if(frame)restoreNavigation(frame);
+ releaseUnusedDialogPreviews();
+});
+
 // Keep native dialog order, prevent scroll chaining, and preserve the page position.
 const modalStack=[];
 let modalPageScroll=null;
@@ -1390,6 +1596,7 @@ function syncModalScroll(){
     d.classList.toggle('modal-foreground',d===top);
     d.classList.toggle('modal-underneath',d.open&&d!==top);
   });
+  updateDialogNavigation();
   if(!top&&modalPageScroll!==null){
     const pos=modalPageScroll;modalPageScroll=null;
     root.classList.remove('modal-scroll-locked');
@@ -1399,10 +1606,12 @@ function syncModalScroll(){
 }
 function showAppModal(d){
   if(d.open){syncModalScroll();return}
+  rememberNavigation();
   d.showModal();
   const old=modalStack.indexOf(d);if(old>=0)modalStack.splice(old,1);
   modalStack.push(d);
   syncModalScroll();
+  pushNavigation();
 }
 function modalContainsPoint(d,x,y){const r=d.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom}
 function stopBackgroundModalScroll(e){
@@ -1413,10 +1622,23 @@ function stopBackgroundModalScroll(e){
 }
 document.addEventListener('touchmove',stopBackgroundModalScroll,{capture:true,passive:false});
 document.addEventListener('wheel',stopBackgroundModalScroll,{capture:true,passive:false});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.defaultPrevented&&topModal()&&!closePending){
+  e.preventDefault();
+  history.back();
+ }
+});
 const modalObserver=new MutationObserver(syncModalScroll);
 document.querySelectorAll('dialog').forEach(d=>{
   modalObserver.observe(d,{attributes:true,attributeFilter:['open']});
   d.addEventListener('close',syncModalScroll);
+  d.setAttribute('closedby','none');
+  d.addEventListener('cancel',e=>{
+    if(e.cancelable){
+      e.preventDefault();
+      if(d===topModal()&&!closePending)history.back();
+    }
+  });
 });
 
 // Close only the topmost dialog when a tap starts and ends on its backdrop.
@@ -1428,7 +1650,7 @@ document.querySelectorAll('dialog').forEach(dialog=>{
   dialog.addEventListener('close',()=>{backdropPress=false});
   dialog.addEventListener('click',e=>{
     const dismiss=backdropPress&&outside(e);backdropPress=false;
-    if(dismiss&&dialog.open&&dialog===topModal()){e.preventDefault();e.stopPropagation();dialog.close()}
+    if(dismiss&&dialog.open&&dialog===topModal()){e.preventDefault();e.stopPropagation();closeAppModal(dialog)}
   });
 });
 
@@ -1453,13 +1675,12 @@ $('homeSearchToggle').onclick=()=>{
 $('homeSearchResults').onclick=e=>{
  const result=e.target.closest('[data-search-plant]');
  if(!result)return;
- $('homeSearchDialog').close();
  openDetail(result.dataset.searchPlant);
 };
 $('homeSearchApply').onclick=()=>{
  homePlantFilter=$('search').value.trim().toLowerCase();
  renderPlants();
- $('homeSearchDialog').close();
+ closeAppModal($('homeSearchDialog'));
 };
 $('search').onkeydown=e=>{if(e.key==='Enter'&&!$('homeSearchApply').hidden)$('homeSearchApply').click()};
 $('homeToolsToggle').onclick=()=>{if(!orderDraft)setHomePanel('homeToolsToggle','homeToolsPanel',$('homeToolsPanel').hidden)};
@@ -1474,7 +1695,7 @@ $('plants').addEventListener('pointermove',e=>{if(!orderDrag||e.pointerId!==orde
 $('plants').addEventListener('pointerup',e=>{if(!orderDrag||e.pointerId!==orderDrag.pointer)return;const d=orderDrag,hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('#plants [data-order-id]'),to=hit?.dataset.orderId;clearOrderDrag();if(orderDraft&&d.moved&&to&&to!==d.id){orderDraft=moveOrder(orderDraft,d.id,to);renderPlants()}});
 $('plants').addEventListener('pointercancel',clearOrderDrag);
 $('plants').addEventListener('lostpointercapture',clearOrderDrag);
-document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab)changeTab(b.dataset.tab);if(b.dataset.close)$(b.dataset.close).close();let id=b.dataset.id;if(orderDraft&&b.closest('#plants')&&!['orderPrev','orderNext'].includes(b.dataset.action))return;switch(b.dataset.action){case 'carePlan':openCarePlan(id);break;case 'waterRecheck':openWaterRecheck(id);break;case 'cultivationOpen':openCultivation(id);break;case 'cultivationSet':await setCultivation(id,b.dataset.mode);break;case 'disease':openDisease(id);break;case 'orderPrev':stepOrder(id,-1);break;case 'orderNext':stepOrder(id,1);break;case 'zoomPlant':{let p=state.plants.find(x=>x.id===id);if(p)showPhoto(p.name,p.photo,catalogForPlant(p),p.id);break}case 'zoomCatalog':{let c=catalog[+id];if(c)showPhoto(c[1],null,c);break}case 'newGrowthPhoto':openLog(id,null,false,true);break;case 'zoomUndated':{const p=state.plants.find(x=>x.id===id);openDiaryPhoto(p,e=>e.undatedIndex===Number(b.dataset.photoIndex));break}case 'zoomEvent':{let v=state.events.find(x=>x.id===id);if(v&&validPersonal(v.photo)){const p=state.plants.find(x=>x.id===v.plantId);if(p)openDiaryPhoto(p,e=>e.eventId===v.id);else showPhoto('Foto del '+fmt(v.date),v.photo,null)}break}case 'addPhoto':{if($('photoDialog').open)$('photoDialog').close();openEditor(id);$('pCameraButton').scrollIntoView({block:'center'});$('pCameraButton').focus();break}case 'catalogDetail':openCatalogDetail(catalog[+id]);break;case 'guide':openGuide(catalog[+id],+b.dataset.topic);break;case 'water':if(b.disabled)break;b.disabled=true;try{await quickWater(id)}finally{b.disabled=false}break;case 'detail':openDetail(id);break;case 'edit':openEditor(id);break;case 'event':openLog(id);break;case 'editEvent':{let v=state.events.find(x=>x.id===id);if(v)openLog(v.plantId,id);break}case 'fromCat':if($('catalogDialog').open)$('catalogDialog').close();openEditor(null,catalog[+id]);break;case 'deleteEvent':if(confirm('Eliminare questa attività?')&&await update(s=>s.events=s.events.filter(x=>x.id!==id)))openDetail(detailId);break;case 'deletePlant':if(confirm('Eliminare definitivamente pianta e tutte le attività?')&&await update(s=>{s.plants=s.plants.filter(x=>x.id!==id);s.events=s.events.filter(x=>x.plantId!==id)})){if($('detailSectionDialog').open)$('detailSectionDialog').close();$('detail').close()}break}});
+document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab)changeTab(b.dataset.tab);if(b.dataset.close)closeAppModal($(b.dataset.close));let id=b.dataset.id;if(orderDraft&&b.closest('#plants')&&!['orderPrev','orderNext'].includes(b.dataset.action))return;switch(b.dataset.action){case 'carePlan':openCarePlan(id);break;case 'waterRecheck':openWaterRecheck(id);break;case 'cultivationOpen':openCultivation(id);break;case 'cultivationSet':await setCultivation(id,b.dataset.mode);break;case 'disease':openDisease(id);break;case 'orderPrev':stepOrder(id,-1);break;case 'orderNext':stepOrder(id,1);break;case 'zoomPlant':{let p=state.plants.find(x=>x.id===id);if(p)showPhoto(p.name,p.photo,catalogForPlant(p),p.id);break}case 'zoomCatalog':{let c=catalog[+id];if(c)showPhoto(c[1],null,c);break}case 'newGrowthPhoto':openLog(id,null,false,true);break;case 'zoomUndated':{const p=state.plants.find(x=>x.id===id);openDiaryPhoto(p,e=>e.undatedIndex===Number(b.dataset.photoIndex));break}case 'zoomEvent':{let v=state.events.find(x=>x.id===id);if(v&&validPersonal(v.photo)){const p=state.plants.find(x=>x.id===v.plantId);if(p)openDiaryPhoto(p,e=>e.eventId===v.id);else showPhoto('Foto del '+fmt(v.date),v.photo,null)}break}case 'addPhoto':{openEditor(id);$('pCameraButton').scrollIntoView({block:'center'});$('pCameraButton').focus();break}case 'catalogDetail':openCatalogDetail(catalog[+id]);break;case 'guide':openGuide(catalog[+id],+b.dataset.topic);break;case 'water':if(b.disabled)break;b.disabled=true;try{await quickWater(id)}finally{b.disabled=false}break;case 'detail':openDetail(id);break;case 'edit':openEditor(id);break;case 'event':openLog(id);break;case 'editEvent':{let v=state.events.find(x=>x.id===id);if(v)openLog(v.plantId,id);break}case 'fromCat':openEditor(null,catalog[+id]);break;case 'deleteEvent':if(confirm('Eliminare questa attività?')&&await update(s=>s.events=s.events.filter(x=>x.id!==id)))openDetail(detailId);break;case 'deletePlant':if(confirm('Eliminare definitivamente pianta e tutte le attività?')&&await update(s=>{s.plants=s.plants.filter(x=>x.id!==id);s.events=s.events.filter(x=>x.plantId!==id)})){if($('detailSectionDialog').open)closeAppModal($('detailSectionDialog'));closeAppModal($('detail'))}break}});
 $('add').onclick=()=>openEditor();$('search').oninput=renderHomeSearch;$('catSearch').oninput=renderCatalog;$('catGroup').onchange=renderCatalog;let keyCheck=0;
 function refreshKeyStatus(){keyCheck++;$('keyStatus').textContent=apiKey?'Chiave salvata · premi Verifica connessione':'Nessuna chiave configurata';$('removeKey').disabled=!apiKey;$('testKey').disabled=!apiKey;$('plantNetOrigin').textContent=location.origin}
 async function verifyPlantNet(){if(!apiKey)return;const key=apiKey,token=++keyCheck,button=$('testKey'),status=$('keyStatus');button.disabled=true;status.textContent='Verifica in corso…';try{const result=await plantNetRequest('/v2/quota/daily',key);if(token!==keyCheck||key!==apiKey)return;const quota=result?.quota?.identify;status.textContent='✓ Connessione verificata: Pl@ntNet accetta la chiave.'+(Number.isFinite(quota?.remaining)?' Riconoscimenti rimasti oggi: '+quota.remaining+'.':'')}catch(e){if(token===keyCheck&&key===apiKey)status.textContent=plantNetError(e)}finally{if(token===keyCheck)button.disabled=!apiKey}}
