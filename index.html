@@ -752,15 +752,49 @@ function recordWaterRecheck(g,id,delay,checkedOn){
 function waterRecheckButton(id,label='🔍 Terriccio ancora umido'){
  return '<button type="button" class="secondary" data-action="waterRecheck" data-id="'+esc(id)+'" aria-haspopup="dialog">'+esc(label)+'</button>';
 }
+function suggestWaterRecheck(p,i,ev,now=today()){
+ const fallback={delay:Math.max(1,Math.min(7,Math.round(i.expected/4))),reason:i.learned?'Dalla tua cadenza di annaffiatura.':i.automatic?'Dalla cadenza stagionale di questa pianta.':'Dall’intervallo impostato per questa pianta.'};
+ if(p.waterLearning===false)return fallback;
+ const since=[p.waterLearningSince||'',...ev.filter(e=>e.type==='repot'&&validCareDate(e.date)&&e.date<=now).map(e=>e.date)].sort().at(-1);
+ const observations=new Map();
+ for(const e of ev){
+  if(e.type!=='check'&&e.type!=='water')continue;
+  if(!validCareDate(e.date)||e.date<=since||e.date>=now||days(now,e.date)>365||waterSeason(e.date)!==waterSeason(now))continue;
+  const entry=observations.get(e.date)||{wet:false,dry:false,water:false};
+  const moisture=String(e.moisture||'').trim().toLowerCase();
+  entry.wet||=e.type==='check'&&['leggermente umido','umido','molto bagnato'].includes(moisture);
+  entry.dry||=moisture==='secco';
+  entry.water||=e.type==='water';
+  observations.set(e.date,entry);
+ }
+ const samples=[];
+ let lastWet='';
+ for(const [date,entry] of [...observations].sort(([a],[b])=>a.localeCompare(b))){
+  if(entry.dry&&!entry.wet&&lastWet){
+   const elapsed=days(date,lastWet);
+   if(elapsed<=14)samples.push(elapsed);
+  }
+  if(entry.dry||entry.water)lastWet='';
+  else if(entry.wet)lastWet=date;
+ }
+ if(samples.length<2)return fallback;
+ // A dry observation bounds the drying time but doesn't tell us the exact day.
+ const delay=Math.max(1,Math.min(7,Math.floor(medianWater(samples.slice(-5)))));
+ return {delay,reason:'Dai tuoi controlli precedenti del terriccio in questa stagione.'};
+}
 function openWaterRecheck(id){
  const p=state.plants.find(x=>x.id===id),owner=activeAccount?.id;
  if(!p||!owner)return;
- const d=$('waterRecheckDialog');
+ const d=$('waterRecheckDialog'),now=today(),suggestion=suggestWaterRecheck(p,info(p),events(p),now);
+ const nextLabel=suggestion.delay===1?'domani':'tra '+suggestion.delay+' giorni';
  d.innerHTML=`<button type="button" class="ghost close" data-close="waterRecheckDialog" aria-label="Chiudi">✕</button>
- <h2 id="waterRecheckTitle">🪴 Quando ricontrolli?</h2>
+ <h2 id="waterRecheckTitle">🪴 Prossimo controllo</h2>
  <p class="muted">${esc(p.name)} · Terriccio ancora umido</p>
- <div class="flex wrap">${[1,2,3,7].map(n=>`<button type="button" class="secondary" data-recheck-days="${n}">${n===1?'Domani':'Tra '+n+' giorni'}</button>`).join('')}</div>
- <details><summary>Altri giorni</summary><form><label>Tra quanti giorni?<input type="number" min="1" max="365" step="1" inputmode="numeric" required></label><button type="submit">Rimanda il controllo</button></form></details>
+ <p class="notice">Ti suggerisco <b>${nextLabel} · ${esc(fmt(timelineShift(now,suggestion.delay)))}</b><br><small>${esc(suggestion.reason)}</small></p>
+ <button type="button" data-recheck-days="${suggestion.delay}">Ricontrolla ${nextLabel}</button>
+ <details><summary>Scegli un altro intervallo</summary>
+ <div class="flex wrap">${[1,2,3,7].filter(n=>n!==suggestion.delay).map(n=>`<button type="button" class="secondary" data-recheck-days="${n}">${n===1?'Domani':'Tra '+n+' giorni'}</button>`).join('')}</div>
+ <form><label>Tra quanti giorni?<input type="number" min="1" max="365" step="1" inputmode="numeric" required></label><button type="submit">Rimanda il controllo</button></form></details>
  <p role="status" class="muted"></p>`;
  const form=d.querySelector('form'),status=d.querySelector('[role="status"]'),buttons=[...d.querySelectorAll('button:not(.close)')];
  async function save(delay){

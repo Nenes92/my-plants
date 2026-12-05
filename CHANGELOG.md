@@ -1,4 +1,8 @@
 # Registro modifiche
+## 2026-12-05 — v44
+- «Terra umida» suggerisce la data di controllo usando le osservazioni di umido e secco della pianta nella stessa stagione. Con pochi dati usa la cadenza personalizzata, stagionale o impostata. Il suggerimento si conferma con un tocco e resta disponibile la scelta manuale.
+- File: `index.html`, `sw.js`. Verificati in Node sintassi, intervallo di riferimento, storico stagionale, esclusione dei dati ambigui e limiti. Verifica visiva su Android aperta.
+
 ## 2026-12-05 — v43
 - Nelle card del giardino, foto e nome aprono la scheda della pianta. La lente separata ingrandisce la foto e «Terra umida» apre la scelta del rinvio accanto ad «Annaffia».
 - File: `index.html`, `cute-theme.css`, `sw.js`. Verificati in Node sintassi e azioni nel markup per foto personale, di riferimento e assente. Verifica visiva su Android aperta.
