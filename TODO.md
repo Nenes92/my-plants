@@ -10,3 +10,4 @@ Nessuna nuova funzionalità autorizzata da questo documento. Le verifiche sono a
 ## Nuove richieste
 Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e commit. Non segnare confermato senza conferma esplicita.
 - [ ] Priorità normale — Home Cerca/Nuova e catalogo a quattro colonne: implementati e verificati in Chromium (320, 360 e 800 px per il catalogo); verifica su PWA Android da fare. Riferimento: commit della v41 nel CHANGELOG.
+- [ ] Priorità normale — Rinvio del controllo del terriccio umido: implementato e verificato nella logica (v42). Da verificare popup, salvataggio e ripristino su PWA Android.

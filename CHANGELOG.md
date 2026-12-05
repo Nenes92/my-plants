@@ -1,4 +1,8 @@
 # Registro modifiche
+## 2026-12-05 — v42
+- Dalla scheda e dalle scadenze, «Terriccio ancora umido» registra il controllo e rinvia il promemoria dell’acqua di 1, 2, 3, 7 giorni o di un intervallo personalizzato. Un’annaffiatura successiva ripristina la cadenza normale.
+- File: `index.html`, `sw.js`. Verificati in Node sintassi, rinvio, ripetizione, scadenze, indipendenza tra piante e ritorno alla cadenza ordinaria dopo l’annaffiatura. Verifica visiva e su PWA Android aperta.
+
 ## 2026-12-04 — v41
 - Cerca apre una finestra centrata con risultati selezionabili e filtro della Home.
 - L’aggiunta di una pianta propone scelte illustrate e apre un gruppo di campi per volta; usa lo stesso salvataggio locale e mantiene l’aggiunta dal catalogo.
