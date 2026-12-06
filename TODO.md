@@ -22,3 +22,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] v48: verificare su Android pannello compatto, accesso Google, sincronizzazione e accessibilità delle opzioni avanzate.
 
 - [ ] v50: verificare su Android stato e account, scaricamento e recupero locale; ripristino su dispositivo nuovo e foto cloud ancora da completare.
+
+- [ ] v52: verificare su Android caricamento foto preesistenti, nuova foto, modifica e rimozione, ricezione su tablet, tema, recupero su nuovo dispositivo e backup completo. Video rimangono locali; configurazione iniziale Firebase per un nuovo browser ancora richiesta.
