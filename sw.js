@@ -1,7 +1,7 @@
 /* My Plants share target: Amara-style IndexedDB inbox, isolated from garden data. */
-const CACHE='myplants-v46';
+const CACHE='myplants-v47';
 const BASE=new URL('./',self.location.href);
-const ASSETS=['./','index.html','profiles-v21.js','archive.js','share-photos.js','cute-theme.css','cute-icons.js','disease-guide.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href);
+const ASSETS=['./','index.html','cloud-sync.js','profiles-v21.js','archive.js','share-photos.js','cute-theme.css','cute-icons.js','disease-guide.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href);
 const SHARE_DB='myplants-share-inbox-v1';
 function saveSharedFiles(row){
  return new Promise((resolve,reject)=>{
