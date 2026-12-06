@@ -1,4 +1,8 @@
 # Registro modifiche
+## 2026-12-06 — Cloud e condivisione backup (v47)
+- Collegamento Google opt-in, sincronizzazione per record con confronto a tre vie e conflitti non sovrascritti; media esclusi dal cloud, backup completo condivisibile. Cache aggiornata.
+- Verificati sintassi e sei casi di riconciliazione/filtraggio; test end-to-end Firebase e Android su due dispositivi ancora da effettuare.
+
 ## 2026-12-06 — Sincronizzazione e sicurezza (v46)
 - Unificati backup e protezione dati; azione principale di aggiornamento del file, stato e ultimo salvataggio, opzioni avanzate separate. Nessuna modifica allo schema o al ripristino; non è ancora sincronizzazione cloud bidirezionale.
 - Sintassi JavaScript verificata; prova su Android aperta.
