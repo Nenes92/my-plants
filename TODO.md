@@ -20,3 +20,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] Cloud v47: verificare su due dispositivi reali login, caricamento iniziale, ricezione eventi, offline/riapertura, conflitti, eliminazioni con media locali, profili indipendenti, condivisione e ripristino JSON. NAS e gestione interattiva dei conflitti da sviluppare.
 
 - [ ] v48: verificare su Android pannello compatto, accesso Google, sincronizzazione e accessibilità delle opzioni avanzate.
+
+- [ ] v50: verificare su Android stato e account, scaricamento e recupero locale; ripristino su dispositivo nuovo e foto cloud ancora da completare.
