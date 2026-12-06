@@ -1,4 +1,7 @@
 # Registro modifiche
+## 2026-12-06 — Foto e aspetto nel cloud (v52)
+- Foto interne sincronizzate in documenti indipendenti, copie fino a 150 KiB, impronte SHA-256 per riconciliazione, originali locali preservati; video esclusi. Aspetto e tema inclusi; profilo remoto recuperabile in archivio nuovo senza dati. Sintassi e quattro casi di confronto verificati; prova reale su due dispositivi aperta.
+
 ## 2026-12-06 — Cloud senza comandi superflui (v50)
 - Stato automatico, account collegato e scaricamento backup; importazione visibile solo senza collegamento cloud. Rimossi dalla schermata i controlli manuali ridondanti; backup già configurati e dati conservati. Foto ancora locali. Sintassi verificata.
 
