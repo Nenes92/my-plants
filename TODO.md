@@ -1,6 +1,7 @@
 # Attività e verifiche
 Nessuna nuova funzionalità autorizzata da questo documento. Le verifiche sono aperte, non bug accertati.
 ## Da verificare sul dispositivo
+- [ ] Verificare indicatore peso backup.
 - [ ] Popup delle schede: apertura indipendente, chiusura esterna e leggibilità.
 - [ ] Diagnosi PlantNet: massimo due ipotesi, spiegazioni italiane e gestione errori API.
 - [ ] Promemoria e apprendimento cadenza annaffiature, priorità card.
