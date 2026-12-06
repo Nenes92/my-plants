@@ -1,4 +1,8 @@
 # Registro modifiche
+## 2026-12-06 — Sincronizzazione e sicurezza (v46)
+- Unificati backup e protezione dati; azione principale di aggiornamento del file, stato e ultimo salvataggio, opzioni avanzate separate. Nessuna modifica allo schema o al ripristino; non è ancora sincronizzazione cloud bidirezionale.
+- Sintassi JavaScript verificata; prova su Android aperta.
+
 ## 2026-12-05 — v45
 - Indietro ripercorre schede e pop-up, ripristinando bozze, allegati, filtri e scorrimento. I tocchi sulla barra aprono la schermata iniziale della scheda, anche se è già selezionata.
 - Alla fine della cronologia compare «Tocca di nuovo Indietro per chiudere l’app». Una seconda pressione entro 2,5 secondi lascia proseguire il browser. Riferimento: Vita di Amara, commit `10934b2`.
