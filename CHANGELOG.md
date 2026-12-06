@@ -1,4 +1,7 @@
 # Registro modifiche
+## 2026-12-06 — Sincronizzazione essenziale (v48)
+- Stato cloud e unico comando principale; backup completo, file automatico, disconnessione e ripristino nelle opzioni avanzate chiuse. Nessun cambio ai dati o al motore. Sintassi verificata.
+
 ## 2026-12-06 — Cloud e condivisione backup (v47)
 - Collegamento Google opt-in, sincronizzazione per record con confronto a tre vie e conflitti non sovrascritti; media esclusi dal cloud, backup completo condivisibile. Cache aggiornata.
 - Verificati sintassi e sei casi di riconciliazione/filtraggio; test end-to-end Firebase e Android su due dispositivi ancora da effettuare.
