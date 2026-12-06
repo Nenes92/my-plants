@@ -14,3 +14,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] Priorità normale — Azioni delle card (v43): markup e azioni verificati in Node. Da provare su Android il tocco su foto, lente e «Terra umida» nelle due viste del giardino.
 - [ ] Priorità normale — Suggerimento di ricontrollo (v44): logica verificata in Node. Da provare su Android conferma e scelta manuale nel popup.
 - [ ] Priorità normale — Indietro e reset delle schede (v45): verificati in Chromium con viewport mobile. Su Android installare o aggiornare la PWA e provare il tasto o gesto di sistema tra dialoghi, il ripristino della bozza dopo un cambio scheda e il doppio Indietro entro e oltre 2,5 secondi.
+
+- [ ] Verificare su Android la scheda unificata Sincronizzazione e sicurezza, rinnovo permessi, aggiornamento file esterno, esportazione e protezione locale. Futuro: sincronizzazione cloud bidirezionale con autenticazione, gestione conflitti e backup indipendente; configurazione e test da completare.
