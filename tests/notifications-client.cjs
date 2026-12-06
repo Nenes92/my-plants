@@ -1,0 +1,14 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{value:'8',hidden:false,disabled:false,textContent:''});return nodes.get(id)};
+const storage=new Map(),cached=new Map(),msgs=[],listeners={};let copied=false;
+const context={console,URL,Response,Date,Intl,crypto:require('node:crypto').webcrypto,window:{Notification:{},addEventListener(){}},Notification:{permission:'granted'},location:{href:'https://example.com/my-plants/'},history:{replaceState(){}},document:{getElementById:$,addEventListener(){}},$,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},caches:{open:async()=>({match:async k=>cached.has(k)?new Response(cached.get(k)):undefined,delete:async k=>cached.delete(k)})},navigator:{onLine:true,serviceWorker:{addEventListener:(n,f)=>listeners[n]=f}},setInterval(){},setTimeout,activeAccount:{id:'owner1'},state:{plants:[{id:'a',name:'Olivo'}],events:[]},careDeadlines:()=>({tasks:[{type:'water',date:'2026-12-06'}]}),today:()=> '2026-12-06',suggestWaterRecheck:()=>({delay:2}),info:()=>({}),events:()=>[],recordWaterRecheck:(g,id,delay,date)=>g.events.push({plantId:id,delay,date,type:'check'}),uid:()=> 'xyz',timelineShift:()=> '2026-12-08',fmt:s=>s,toast:s=>msgs.push(s),openDetail(){},update:async fn=>{fn(context.state);return true}};
+context.window.addEventListener=()=>{};vm.createContext(context);vm.runInContext(fs.readFileSync('plant-notifications.js','utf8'),context);context.window.MyPlantNotifications.start();
+async function send(intent,id='11111111-2222-3333-4444-555555555555'){cached.set('https://example.com/my-plants/notification-action/'+id,JSON.stringify({...intent,at:Date.now()}));listeners.message({data:{type:'plant-reminder',id}});await new Promise(r=>setTimeout(r,30))}
+(async()=>{await send({owner:'owner2',action:'wet',waterDate:'2026-12-06',id:'a'});assert.equal(context.state.events.length,0);
+await send({owner:'owner1',action:'wet',waterDate:'2026-12-05',id:'a'});assert.equal(context.state.events.length,0);
+await send({owner:'owner1',action:'wet',waterDate:'2026-12-06',id:'a'});assert.equal(context.state.events[0].delay,2);assert.match(msgs.at(-1),/2026-12-08/);
+await send({owner:'owner1',action:'water',waterDate:'2026-12-06',id:'a'});assert.equal(context.state.events.filter(x=>x.type==='water').length,1);
+await send({owner:'owner1',action:'water',waterDate:'2026-12-06',id:'a'});assert.equal(context.state.events.filter(x=>x.type==='water').length,1);
+await send({owner:'owner1',action:'wet',test:true});assert.equal(context.state.events.length,2);
+console.log('OK: rinvio intelligente, conferma acqua, duplicati, avviso obsoleto, profilo errato, prova senza dati');
+})().catch(e=>{console.error(e);process.exitCode=1});

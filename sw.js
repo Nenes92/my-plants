@@ -1,7 +1,7 @@
 /* My Plants share target: Amara-style IndexedDB inbox, isolated from garden data. */
-const CACHE='myplants-v53';
+const CACHE='myplants-v54';
 const BASE=new URL('./',self.location.href);
-const ASSETS=['./','index.html','cloud-sync.js','profiles-v21.js','archive.js','share-photos.js','cute-theme.css','cute-icons.js','disease-guide.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href);
+const ASSETS=['./','index.html','cloud-sync.js','plant-notifications.js','profiles-v21.js','archive.js','share-photos.js','cute-theme.css','cute-icons.js','disease-guide.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href);
 const SHARE_DB='myplants-share-inbox-v1';
 function saveSharedFiles(row){
  return new Promise((resolve,reject)=>{
@@ -38,4 +38,28 @@ self.addEventListener('fetch',e=>{
  }
  if(!ASSETS.includes(u.href))return;
  e.respondWith(fetch(new Request(req,{cache:'no-cache'})).then(async r=>{if(r.ok){const c=await caches.open(CACHE);await c.put(req,r.clone())}return r}).catch(async()=>await caches.match(req)||Response.error()));
+});
+
+/* Only opted-in, scoped reminders; actions are handed to the authenticated local app. */
+const ACTION_CACHE='plant-notification-actions-v1';
+const actionKey=id=>new URL('notification-action/'+id,BASE).href;
+self.addEventListener('push',e=>e.waitUntil((async()=>{
+ let p;try{p=e.data?.json()}catch{return}
+ if(!p||typeof p.owner!=='string'||typeof p.id!=='string'||typeof p.name!=='string'||typeof p.body!=='string')return;
+ const c=await caches.open(ACTION_CACHE),owner=await c.match(actionKey('owner'));
+ if(!owner||await owner.text()!==p.owner)return;
+ await self.registration.showNotification('🌱 '+p.name,{body:p.body,icon:new URL('icon-192.png',BASE).href,tag:'myplants-care-'+p.owner+'-'+p.id,actions:p.waterDate?[{action:'wet',title:'Terra ancora umida'},{action:'water',title:'Annaffiata'}]:[{action:'open',title:'Apri la pianta'}],data:{owner:p.owner,id:p.id,waterDate:p.waterDate||''}});
+})()));
+self.addEventListener('notificationclick',e=>{
+ e.notification.close();
+ e.waitUntil((async()=>{
+  const p=e.notification.data;if(!p?.owner)return;
+  const c=await caches.open(ACTION_CACHE),id=crypto.randomUUID();
+  // Expire abandoned intents; only the same-origin app can consume the random key.
+  for(const key of await c.keys()){if(key.url===actionKey('owner'))continue;const r=await c.match(key);try{if(Date.now()-(await r.json()).at>86400000)await c.delete(key)}catch{await c.delete(key)}}
+  await c.put(actionKey(id),new Response(JSON.stringify({...p,action:e.action||'open',at:Date.now()})));
+  const list=await self.clients.matchAll({type:'window',includeUncontrolled:true}),existing=list.find(x=>x.url.startsWith(BASE.href));
+  if(existing){try{await existing.focus();existing.postMessage({type:'plant-reminder',id});return}catch{}}
+  const url=new URL('index.html',BASE);url.searchParams.set('plantReminder',id);await self.clients.openWindow(url.href);
+ })());
 });

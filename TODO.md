@@ -25,3 +25,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] v50: verificare su Android stato e account, scaricamento e recupero locale; ripristino su dispositivo nuovo e foto cloud ancora da completare.
 
 - [ ] v52: verificare su Android caricamento foto preesistenti, nuova foto, modifica e rimozione, ricezione su tablet, tema, recupero su nuovo dispositivo e backup completo. Video rimangono locali; configurazione iniziale Firebase per un nuovo browser ancora richiesta.
+
+- [ ] v54 — Notifiche push: interfaccia, worker, registrazione intelligente e server predisposti. Sintassi e simulazioni JS verificate. Attivare backend Firebase solo dopo verifica/autorizzazione costi, configurare segreto VAPID e assicurarsi che la raccolta server non sia accessibile ai client. Provare su Android installato notifica di prova, avviso ad app chiusa, espansione, «Terra ancora umida», «Annaffiata», scadenze aggiornate, uscita/disattivazione e assenza di duplicati. Verificare aggiornamento/sincronizzazione tra telefono e tablet.

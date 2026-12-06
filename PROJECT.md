@@ -18,3 +18,8 @@ Questa mappa deriva da file e commit osservati, non da test funzionali. Consulta
 - Sincronizzazione mentre l’app è aperta e online; modifiche offline riprese alla riapertura. Condivisione del backup tramite share sheet compatibile o download.
 
 - Aggiornamento v52: foto interne in record cloud separati con impronta SHA-256 e payload limitato; la base locale conserva solo impronte delle foto. Video esclusi dal cloud, backup JSON completo resta disponibile. Tema sincronizzato; primo recupero del profilo in archivio senza eventi o piante consentito.
+
+## Notifiche (v54, predisposizione)
+- `plant-notifications.js` usa `careDeadlines` e `suggestWaterRecheck`; impostazioni di attivazione, orario e prova locale. `sw.js` riceve Web Push e consegna l’azione autenticata alla PWA tramite un intento monouso, con controllo del profilo e della scadenza. «Terra ancora umida» registra il controllo e calcola il nuovo promemoria; «Annaffiata» evita duplicati nello stesso giorno.
+- Backend separato `functions/` (codebase my-plants-reminders, Firebase europeo) con iscrizioni esplicite e scadenze minime per dispositivo, chiavi VAPID in Secret Manager, deduplica giornaliera per pianta. Niente foto/annotazioni. Le modifiche locali si riflettono negli avvisi alla sincronizzazione del calendario; non è un motore di ricalcolo stagionale indipendente e, con più dispositivi, una copia chiusa può avere scadenze non aggiornate.
+- Attivazione server non eseguita: richiede controllo regole Firestore, accesso Firebase e verifica/autorizzazione fatturazione. Vedi NOTIFICATIONS.md. Le azioni Android dipendono dal browser; il tocco apre/focalizza la PWA per aggiornare l’archivio.

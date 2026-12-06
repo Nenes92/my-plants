@@ -1,4 +1,7 @@
 # Registro modifiche
+## 2026-12-06 — Promemoria sul telefono (v54, predisposizione)
+- Impostazione orario e opt-in; notifica di prova locale; azioni rapide «Terra ancora umida» (rinvio intelligente) e «Annaffiata», con controllo profilo, scadenza e duplicati. Preparato backend Firebase Web Push; non distribuito né attivo ad app chiusa. Sintassi e simulazioni logiche di worker, client e calendario verificate; prova Android e configurazione Firebase aperte.
+
 ## 2026-12-06 — Dimensione backup (v53)
 - Indicatore del peso del backup nella scheda di sincronizzazione. Sintassi verificata; prova Android aperta.
 
