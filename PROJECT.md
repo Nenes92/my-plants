@@ -11,3 +11,8 @@ Repository: Nenes92/my-plants; ramo main. Baseline osservata: 54493c7ef668277d9d
 - I simboli e i comportamenti esistenti vanno preservati salvo richiesta.
 ## Verifica
 Questa mappa deriva da file e commit osservati, non da test funzionali. Consultare TODO.md per verifiche aperte. Git è la fonte autorevole dello stato implementato.
+
+## Cloud (opt-in)
+- `cloud-sync.js`: Firebase Auth e Firestore, raccolta individuale sotto `/users/{uid}/my-plants-records`; collegamento al profilo locale con email coincidente. Chiave web configurata nella pagina test My Home, non nel repository.
+- Record indipendenti, riconciliazione a tre vie, conflitti conservativi, archivio locale e backup JSON completo separati; foto, video, allegati binari e credenziali esclusi. Contenuti multimediali locali mantenuti nelle modifiche in arrivo; eliminazioni remote con media locali sospese.
+- Sincronizzazione mentre l’app è aperta e online; modifiche offline riprese alla riapertura. Condivisione del backup tramite share sheet compatibile o download.
