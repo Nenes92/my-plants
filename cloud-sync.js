@@ -27,5 +27,5 @@ function setup(adapter){
  window.addEventListener('online',()=>{dirty=true;void sync()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){dirty=true;void sync()}});
  return {resume,paint};
 }
-window.MyHomeCloud={setup,clean,preserve,same,share,merge,markup:'<div class="notice"><b>☁️ Sincronizzazione cloud</b><p data-cloud-status role="status">Non collegato</p><button type="button" data-cloud-connect>Accedi con Google</button><button type="button" data-cloud-now hidden>↻ Sincronizza ora</button><button type="button" data-cloud-off hidden>Disconnetti</button><p>Foto e video restano sul dispositivo. Il backup completo è indipendente.</p><button type="button" data-cloud-share>Condividi backup completo</button></div>'};
+window.MyHomeCloud={setup,clean,preserve,same,share,merge,markup:'<div class="notice"><b>☁️ Sincronizzazione automatica</b><p data-cloud-status role="status">Non collegato</p><button class="btn" type="button" data-cloud-connect>Accedi con Google</button><button class="btn" type="button" data-cloud-now hidden>↻ Sincronizza ora</button></div>',advanced:'<button class="btn outline" type="button" data-cloud-share>Condividi backup completo</button><button class="btn outline" type="button" data-cloud-off hidden>Disconnetti cloud</button><p class="muted">Foto e video restano sul dispositivo.</p>'};
 })();
