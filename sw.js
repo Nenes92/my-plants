@@ -1,7 +1,7 @@
 /* My Plants share target: Amara-style IndexedDB inbox, isolated from garden data. */
-const CACHE='myplants-v55';
+const CACHE='myplants-v56';
 const BASE=new URL('./',self.location.href);
-const ASSETS=['./','index.html','cloud-sync.js','plant-notifications.js','profiles-v21.js','archive.js','share-photos.js','cute-theme.css','cute-icons.js','disease-guide.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href);
+const ASSETS=['./','index.html','cloud-sync.js','plant-notifications.js','profiles-v21.js','archive.js','share-photos.js','cute-theme.css','cute-icons.js','disease-guide.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png','notification-badge.png'].map(p=>new URL(p,BASE).href);
 const SHARE_DB='myplants-share-inbox-v1';
 function saveSharedFiles(row){
  return new Promise((resolve,reject)=>{
@@ -48,7 +48,7 @@ self.addEventListener('push',e=>e.waitUntil((async()=>{
  if(!p||typeof p.owner!=='string'||typeof p.id!=='string'||typeof p.name!=='string'||typeof p.body!=='string')return;
  const c=await caches.open(ACTION_CACHE),owner=await c.match(actionKey('owner'));
  if(!owner||await owner.text()!==p.owner)return;
- await self.registration.showNotification('🌱 '+p.name,{body:p.body,icon:new URL('icon-192.png',BASE).href,tag:'myplants-care-'+p.owner+'-'+p.id,actions:p.waterDate?[{action:'wet',title:'Terra ancora umida'},{action:'water',title:'Annaffiata'}]:[{action:'open',title:'Apri la pianta'}],data:{owner:p.owner,id:p.id,waterDate:p.waterDate||''}});
+ await self.registration.showNotification('🌱 '+p.name,{body:p.body,icon:new URL('icon-192.png',BASE).href,badge:new URL('notification-badge.png',BASE).href,tag:'myplants-care-'+p.owner+'-'+p.id,actions:p.waterDate?[{action:'water',title:'💧 Annaffiata'},{action:'wet',title:'🪴 Terra ancora umida'}]:[{action:'open',title:'🌿 Apri la pianta'}],data:{owner:p.owner,id:p.id,waterDate:p.waterDate||''}});
 })()));
 self.addEventListener('notificationclick',e=>{
  e.notification.close();

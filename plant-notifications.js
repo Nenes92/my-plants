@@ -79,7 +79,7 @@ async function test(){
  try{
   if(!('Notification'in window)||await Notification.requestPermission()!=='granted')throw Error('Autorizza le notifiche sul telefono.');
   const r=await navigator.serviceWorker.ready;
-  await r.showNotification('🌱 My Plants · prova',{body:'Il mio terriccio è ancora umido? Prova le azioni qui sotto.',icon:new URL('icon-192.png',base).href,tag:'myplants-test',actions:[{action:'wet',title:'Terra ancora umida'},{action:'water',title:'Annaffiata'}],data:{owner:activeAccount?.id,test:true}});
+  await r.showNotification('🌱 My Plants · prova',{body:'Il mio terriccio è ancora umido? Prova le azioni qui sotto.',icon:new URL('icon-192.png',base).href,badge:new URL('notification-badge.png',base).href,tag:'myplants-test',actions:[{action:'water',title:'💧 Annaffiata'},{action:'wet',title:'🪴 Terra ancora umida'}],data:{owner:activeAccount?.id,test:true}});
   show('Notifica di prova inviata. Non modifica i dati.');
  }catch(e){show(e.message||'Notifiche non disponibili.')}
 }

@@ -7,7 +7,7 @@ async function invoke(n,e){let promise;handlers[n]({...e,waitUntil:p=>promise=p}
 const payload={name:'Olivo',id:'a',owner:'owner1',waterDate:'2026-12-06',body:'Controlla'};
 await invoke('push',{data:{json:()=>payload}});assert.equal(notices.length,0);
 data.set('https://example.com/my-plants/notification-action/owner','owner1');
-await invoke('push',{data:{json:()=>payload}});assert.equal(notices.length,1);assert.equal(notices[0].options.actions[0].action,'wet');
+await invoke('push',{data:{json:()=>payload}});assert.equal(notices.length,1);assert.deepEqual(JSON.parse(JSON.stringify(notices[0].options.actions)),[{action:'water',title:'💧 Annaffiata'},{action:'wet',title:'🪴 Terra ancora umida'}]);assert.equal(notices[0].options.badge,'https://example.com/my-plants/notification-badge.png');
 await invoke('notificationclick',{action:'wet',notification:{data:notices[0].options.data,close(){}}});
 assert.equal(messages.length,1);const intent=JSON.parse(data.get('https://example.com/my-plants/notification-action/'+messages[0].id));assert.equal(intent.action,'wet');assert.equal(intent.owner,'owner1');assert.equal(intent.waterDate,'2026-12-06');
 console.log('OK: isolamento profilo, push e azioni rapide');

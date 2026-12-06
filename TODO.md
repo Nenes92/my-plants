@@ -26,4 +26,6 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 
 - [ ] v52: verificare su Android caricamento foto preesistenti, nuova foto, modifica e rimozione, ricezione su tablet, tema, recupero su nuovo dispositivo e backup completo. Video rimangono locali; configurazione iniziale Firebase per un nuovo browser ancora richiesta.
 
-- [ ] v55 — Web Push gratuito: backend Cloudflare Workers Free + D1 al posto di Firebase Functions; test Node (cifratura, API, deduplica, orari, azioni) e runtime Cloudflare locale con D1 verificati. Deploy sul conto gratuito dell’utente, incolla collegamento privato nella PWA e prova su Android app chiusa, espansione, «Terra ancora umida», «Annaffiata», scadenze, disattivazione, duplicati e sincronizzazione telefono/tablet. Nessun acquisto o attivazione fatturazione autorizzati.
+- [ ] v55 — Web Push gratuito: backend Cloudflare Workers Free + D1 al posto di Firebase Functions; test Node (cifratura, API, deduplica, orari, azioni) e runtime Cloudflare locale con D1 verificati. Deploy sul conto gratuito dell’utente completato; ricezione della notifica locale di prova ed espansione confermate dall’utente il 06/12/2026. Da verificare push reale ad app chiusa, azioni, scadenze, disattivazione, duplicati e sincronizzazione telefono/tablet. Nessun acquisto o attivazione fatturazione autorizzati.
+
+- [ ] v56 — Notifiche: verificare su Android germoglio nella barra/notifica e visualizzazione delle azioni «💧 Annaffiata» (prima) e «🪴 Terra ancora umida» (seconda). Simulazioni Node confermate.

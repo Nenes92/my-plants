@@ -1,4 +1,7 @@
 # Registro modifiche
+## 2026-12-06 — Notifiche illustrate (v56)
+- Aggiunto badge monocromatico ricavato dal germoglio dell’icona My Plants; pulsanti «💧 Annaffiata» prima e «🪴 Terra ancora umida» seconda, sia in prova sia nei push reali. Icona grande invariata; aspetto finale deciso da Android. Nessun cambio alle azioni, al backend o alla configurazione. Test Node verificati; resa Android da provare. Deploy gratuito v55 e ricezione della prova locale confermati dall’utente.
+
 ## 2026-12-06 — Promemoria gratuiti (v55)
 - Sostituita la predisposizione Firebase Functions (mai distribuita) con Cloudflare Workers Free e D1, configurazione personale guidata da terminale e collegamento privato in Impostazioni. Preservate azioni rapide, rinvio intelligente, promemoria e sincronizzazione Firebase preesistente. Test Node, cifratura Web Push, D1/deduplica e bundle in runtime locale verificati; deploy e notifica Android reale da verificare. Nessun piano a pagamento attivato.
 
