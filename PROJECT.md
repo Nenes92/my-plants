@@ -16,3 +16,5 @@ Questa mappa deriva da file e commit osservati, non da test funzionali. Consulta
 - `cloud-sync.js`: Firebase Auth e Firestore, raccolta individuale sotto `/users/{uid}/my-plants-records`; collegamento al profilo locale con email coincidente. Chiave web configurata nella pagina test My Home, non nel repository.
 - Record indipendenti, riconciliazione a tre vie, conflitti conservativi, archivio locale e backup JSON completo separati; foto, video, allegati binari e credenziali esclusi. Contenuti multimediali locali mantenuti nelle modifiche in arrivo; eliminazioni remote con media locali sospese.
 - Sincronizzazione mentre l’app è aperta e online; modifiche offline riprese alla riapertura. Condivisione del backup tramite share sheet compatibile o download.
+
+- Aggiornamento v52: foto interne in record cloud separati con impronta SHA-256 e payload limitato; la base locale conserva solo impronte delle foto. Video esclusi dal cloud, backup JSON completo resta disponibile. Tema sincronizzato; primo recupero del profilo in archivio senza eventi o piante consentito.
