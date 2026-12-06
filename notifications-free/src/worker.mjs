@@ -1,0 +1,105 @@
+import webpush from 'web-push';
+import { timingSafeEqual } from 'node:crypto';
+
+const ORIGIN='https://nenes92.github.io';
+const TYPES={water:'Controlla il terriccio',fertilizer:'Controlla la concimazione',prune:'Controlla la potatura',repot:'Controlla il rinvaso'};
+const MAX_DEVICES=5,MAX_TASKS=400,DAY=86400000;
+const validId=v=>typeof v==='string'&&/^[\w-]{1,100}$/.test(v);
+const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+const cors={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store','Vary':'Origin'};
+const reply=(data,status=200)=>Response.json(data,{status,headers:cors});
+class BadRequest extends Error{constructor(message,status=400){super(message);this.status=status}}
+const reject=(message,status)=>{throw new BadRequest(message,status)};
+function configured(env){return typeof env.MY_PLANTS_PAIRING==='string'&&/^[\w-]{43}$/.test(env.MY_PLANTS_PAIRING)&&env.VAPID_PUBLIC_KEY&&env.VAPID_PRIVATE_KEY&&env.DB}
+function authorize(request,env){
+ const token=request.headers.get('Authorization')||'',expected='Bearer '+env.MY_PLANTS_PAIRING;
+ const got=Buffer.from(token),want=Buffer.from(expected);return got.length===want.length&&timingSafeEqual(got,want);
+}
+export function validateSubscription(s){
+ if(!s||typeof s.endpoint!=='string'||s.endpoint.length>2048||!s.keys||!['p256dh','auth'].every(k=>typeof s.keys[k]==='string'&&/^[\w-]{16,150}$/.test(s.keys[k])))reject('Iscrizione non valida');
+ let u;try{u=new URL(s.endpoint)}catch{reject('Indirizzo push non valido')}
+ if(u.protocol!=='https:'||u.port||u.username||u.password||u.hash||!['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com'].includes(u.hostname))reject('Servizio push non supportato');
+ return {endpoint:u.href,keys:{p256dh:s.keys.p256dh,auth:s.keys.auth}};
+}
+export function validateSchedule(d){
+ if(!validId(d.device)||!validId(d.owner)||!Number.isInteger(d.hour)||d.hour<0||d.hour>23||typeof d.zone!=='string'||d.zone.length>80||!Array.isArray(d.tasks)||d.tasks.length>MAX_TASKS)reject('Configurazione non valida');
+ try{new Intl.DateTimeFormat('en',{timeZone:d.zone}).format()}catch{reject('Fuso orario non valido')}
+ const subscription=validateSubscription(d.subscription),seen=new Set();
+ const tasks=d.tasks.map(t=>{
+  if(!t||!validId(t.id)||typeof t.name!=='string'||!t.name.trim()||t.name.length>100||!Object.hasOwn(TYPES,t.type)||!validDate(t.date))reject('Scadenza non valida');
+  const k=t.id+':'+t.type;if(seen.has(k))reject('Scadenza duplicata');seen.add(k);
+  return {id:t.id,name:t.name,type:t.type,date:t.date};
+ });
+ return {owner:d.owner,hour:d.hour,zone:d.zone,tasks,subscription};
+}
+export function localClock(zone,now){
+ const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
+ return {date:p.year+'-'+p.month+'-'+p.day,hour:Number(p.hour)};
+}
+export function dueNotifications(tasks,today){
+ const grouped=new Map();
+ for(const t of tasks){if(t.date>today)continue;const list=grouped.get(t.id)||[];list.push(t);grouped.set(t.id,list)}
+ return [...grouped.values()].map(list=>{
+  const water=list.find(t=>t.type==='water');
+  return {id:list[0].id,name:list[0].name,waterDate:water?.date||'',body:water?'È il momento di controllare il mio terriccio. Se è asciutto, annaffiami!'+(list.length>1?' Ho anche altre cure da controllare.':''):list.map(t=>TYPES[t.type]).join(' · ')};
+ });
+}
+async function removeDevice(db,id){
+ await db.batch([db.prepare('DELETE FROM sent WHERE device=?').bind(id),db.prepare('DELETE FROM devices WHERE id=?').bind(id)]);
+}
+async function api(request,env){
+ if(request.headers.has('Origin')&&request.headers.get('Origin')!==ORIGIN)return reply({error:'Origine non autorizzata'},403);
+ if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+ if(new URL(request.url).pathname==='/health'&&request.method==='GET')return reply({ready:!!configured(env)});
+ if(request.method!=='POST'||new URL(request.url).pathname!=='/')return reply({error:'Richiesta non valida'},405);
+ if(!configured(env))return reply({error:'Servizio non configurato'},503);
+ if(!authorize(request,env))return reply({error:'Codice di collegamento non valido'},401);
+ try{
+  const length=Number(request.headers.get('Content-Length')||0);
+  if(length>130000)reject('Richiesta troppo grande',413);
+  const raw=await request.text();if(raw.length>130000)reject('Richiesta troppo grande',413);
+  let d;try{d=JSON.parse(raw)}catch{reject('Richiesta non valida')}
+  if(!d||typeof d!=='object')reject('Richiesta non valida');
+  if(d.op==='config')return reply({publicKey:env.VAPID_PUBLIC_KEY});
+  if(!validId(d.device))reject('Dispositivo non valido');
+  if(d.op==='remove'){await removeDevice(env.DB,d.device);return reply({ok:true})}
+  if(d.op!=='save')reject('Richiesta non valida');
+  const value=validateSchedule(d);
+  const write=await env.DB.prepare('INSERT INTO devices(id,updated,payload) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM devices WHERE id=?) OR (SELECT COUNT(*) FROM devices)<? ON CONFLICT(id) DO UPDATE SET updated=excluded.updated,payload=excluded.payload').bind(d.device,Date.now(),JSON.stringify(value),d.device,MAX_DEVICES).run();
+  if(!write.meta.changes)reject('Disattiva le notifiche su un altro dispositivo.',429);
+  return reply({ok:true});
+ }catch(e){if(e instanceof BadRequest)return reply({error:e.message},e.status);console.warn('Promemoria: errore API');return reply({error:'Servizio temporaneamente non disponibile'},503)}
+}
+export function buildPush(subscription,payload,env){
+ return webpush.generateRequestDetails(subscription,JSON.stringify(payload),{TTL:3600,vapidDetails:{subject:ORIGIN+'/my-plants/',publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY}});
+}
+async function tick(env,now){
+ if(!configured(env))return;
+ const db=env.DB,timestamp=now.getTime();
+ // Delete expired subscriptions and deduplication records without reading their private details.
+ await db.batch([db.prepare('DELETE FROM devices WHERE updated<?').bind(timestamp-90*DAY),db.prepare('DELETE FROM sent WHERE at<? OR device NOT IN (SELECT id FROM devices)').bind(timestamp-7*DAY)]);
+ const {results}=await db.prepare('SELECT id,updated,payload FROM devices ORDER BY id LIMIT 5').all();
+ let attempts=0;
+ for(const row of results){
+  const d=JSON.parse(row.payload),clock=localClock(d.zone,now);if(clock.hour<d.hour)continue;
+  const {results:sent}=await db.prepare('SELECT plant FROM sent WHERE device=? AND day=?').bind(row.id,clock.date).all();
+  const already=new Set(sent.map(x=>x.plant));
+  for(const p of dueNotifications(d.tasks,clock.date)){
+   if(already.has(p.id))continue;
+   if(attempts>=3)return; // Keep work small on Workers Free; the next 10-minute tick catches up.
+   const mark=await db.prepare('INSERT OR IGNORE INTO sent(device,plant,day,at) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM devices WHERE id=? AND updated=?)').bind(row.id,p.id,clock.date,timestamp,row.id,row.updated).run();
+   if(!mark.meta.changes)continue;
+   attempts++;
+   try{
+    const req=buildPush(d.subscription,{...p,owner:d.owner},env);
+    const result=await fetch(req.endpoint,{method:req.method,headers:req.headers,body:req.body,redirect:'error'});
+    if(result.status===404||result.status===410){await removeDevice(db,row.id);break}
+    if(!result.ok)throw Error('Push '+result.status);
+   }catch{
+    await db.prepare('DELETE FROM sent WHERE device=? AND plant=? AND day=?').bind(row.id,p.id,clock.date).run();
+    console.warn('Promemoria: invio non riuscito');
+   }
+  }
+ }
+}
+export default {fetch:api,scheduled(controller,env,ctx){ctx.waitUntil(tick(env,new Date(controller.scheduledTime)))}};

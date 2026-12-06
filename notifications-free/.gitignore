@@ -1,0 +1,4 @@
+.wrangler/
+node_modules/
+.my-plants-push.local.json
+.wrangler.local.json

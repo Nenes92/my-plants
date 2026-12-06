@@ -1,4 +1,7 @@
 # Registro modifiche
+## 2026-12-06 — Promemoria gratuiti (v55)
+- Sostituita la predisposizione Firebase Functions (mai distribuita) con Cloudflare Workers Free e D1, configurazione personale guidata da terminale e collegamento privato in Impostazioni. Preservate azioni rapide, rinvio intelligente, promemoria e sincronizzazione Firebase preesistente. Test Node, cifratura Web Push, D1/deduplica e bundle in runtime locale verificati; deploy e notifica Android reale da verificare. Nessun piano a pagamento attivato.
+
 ## 2026-12-06 — Promemoria sul telefono (v54, predisposizione)
 - Impostazione orario e opt-in; notifica di prova locale; azioni rapide «Terra ancora umida» (rinvio intelligente) e «Annaffiata», con controllo profilo, scadenza e duplicati. Preparato backend Firebase Web Push; non distribuito né attivo ad app chiusa. Sintassi e simulazioni logiche di worker, client e calendario verificate; prova Android e configurazione Firebase aperte.
 

@@ -6,14 +6,28 @@ const req=name=>new URL('notification-action/'+name,base).href;
 const cache=()=>caches.open(cacheName);
 const pref=()=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}};
 const store=value=>value?localStorage.setItem(key,JSON.stringify(value)):localStorage.removeItem(key);
+const linkKey=owner=>'myplants:push-free:'+owner;
+function parseLink(value){
+ const url=new URL(value.trim()),code=new URLSearchParams(url.hash.slice(1)).get('key');
+ if(url.protocol!=='https:'||!/^my-plants-reminders\.[a-z0-9-]+\.workers\.dev$/i.test(url.hostname)||url.port||url.username||url.password||url.pathname!=='/'||url.search||!/^[-\w]{43}$/.test(code||''))throw Error('Incolla il collegamento privato creato dal tuo servizio My Plants gratuito.');
+ return {url:url.origin+'/',code};
+}
+function storedLink(owner){try{return localStorage.getItem(linkKey(owner))||''}catch{return ''}}
+let panelOwner='';
 let busy=false,lastPayload='',lastSync=0,lastError='',pending=[],processing=false;
 function show(message){document.getElementById('plantPushStatus').textContent=message}
-function paint(){const p=pref(),on=!!p&&p.owner===activeAccount?.id&&Notification.permission==='granted';$('plantPushEnable').hidden=on;$('plantPushDisable').hidden=!on;$('plantPushTest').disabled=typeof Notification==='undefined';$('plantPushHour').value=p&&p.owner===activeAccount?.id?p.hour:8;if(!busy)show(lastError||(on?'🔔 Promemoria attivi su questo dispositivo.':'Notifiche non attive.'))}
+function paint(){const p=pref(),owner=activeAccount?.id||'',on=!!p&&p.owner===owner&&!!storedLink(owner)&&Notification.permission==='granted';if(panelOwner!==owner){panelOwner=owner;$('plantPushLink').value=storedLink(owner)}$('plantPushLink').disabled=on;$('plantPushEnable').hidden=on;$('plantPushDisable').hidden=!on;$('plantPushTest').disabled=typeof Notification==='undefined';$('plantPushHour').value=p&&p.owner===activeAccount?.id?p.hour:8;if(!busy)show(lastError||(on?'🔔 Promemoria attivi su questo dispositivo.':'Notifiche non attive.'))}
 function tasks(){return state.plants.flatMap(p=>careDeadlines(p).tasks.filter(t=>t.date&&validCareDate(t.date)).map(t=>({id:p.id,name:String(p.name||'Pianta').slice(0,100),type:t.type,date:t.date}))).slice(0,400)}
 function timeZone(){return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Rome'}
-async function call(data){return cloudPlants.notificationCall(data)}
+async function call(data,owner=activeAccount?.id){
+ const saved=storedLink(owner);if(!saved)throw Error('Collega prima il servizio gratuito.');
+ const connection=parseLink(saved),res=await fetch(connection.url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+connection.code},body:JSON.stringify(data),signal:AbortSignal.timeout(15000),cache:'no-store'});
+ let result;try{result=await res.json()}catch{throw Error('Servizio gratuito non disponibile.')}
+ if(!res.ok)throw Error(result.error||'Servizio gratuito non disponibile.');
+ return result;
+}
 async function updateSchedule(force=false){
- const p=pref();if(busy||!p||p.owner!==activeAccount?.id||!navigator.onLine||Notification.permission!=='granted')return;
+ const p=pref();if(busy||!p||!storedLink(p.owner)||p.owner!==activeAccount?.id||!navigator.onLine||Notification.permission!=='granted')return;
  const snapshot={owner:p.owner,hour:p.hour,zone:timeZone(),tasks:tasks()},encoded=JSON.stringify(snapshot);
  if(!force&&encoded===lastPayload&&Date.now()-lastSync<12*3600000)return;
  if(!force&&Date.now()-lastSync<60000)return;
@@ -33,11 +47,17 @@ async function activate(){
  busy=true;lastError='';$('plantPushEnable').disabled=true;
  const owner=activeAccount.id;let subscription;
  try{
+  const link=$('plantPushLink').value.trim()||storedLink(owner);
+  if(!link)throw Error('Incolla il collegamento privato del servizio gratuito.');
+  parseLink(link);
   if(await Notification.requestPermission()!=='granted')throw Error('Consenti le notifiche nelle impostazioni del telefono.');
-  const config=await call({op:'config'});
+  localStorage.setItem(linkKey(owner),link);
+  const config=await call({op:'config'},owner);
   if(activeAccount?.id!==owner)throw Error('Profilo cambiato.');
-  const r=await navigator.serviceWorker.ready;
-  subscription=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:publicKey(config.publicKey)});
+  const r=await navigator.serviceWorker.ready,k=publicKey(config.publicKey);
+  subscription=await r.pushManager.getSubscription();
+  if(subscription&&String(new Uint8Array(subscription.options.applicationServerKey||[]))!==String(k)){await subscription.unsubscribe();subscription=null}
+  if(!subscription)subscription=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
   const p={owner,device:pref()?.owner===owner?pref().device:crypto.randomUUID(),hour:Number($('plantPushHour').value)};
   await call({op:'save',device:p.device,subscription:subscription.toJSON(),owner,hour:p.hour,zone:timeZone(),tasks:tasks()});
   if(activeAccount?.id!==owner)throw Error('Profilo cambiato.');
@@ -52,7 +72,7 @@ async function disable(){
  store(null);lastPayload='';lastError='';
  try{await (await cache()).delete(req('owner'))}catch{}
  try{const r=await navigator.serviceWorker.ready;const s=await r.pushManager.getSubscription();await s?.unsubscribe()}catch{}
- try{if(navigator.onLine)await Promise.race([call({op:'remove',device:p.device}),new Promise(resolve=>setTimeout(resolve,3000))])}catch{}
+ try{if(navigator.onLine)await Promise.race([call({op:'remove',device:p.device},p.owner),new Promise(resolve=>setTimeout(resolve,3000))])}catch{}
  paint()
 }
 async function test(){
@@ -96,7 +116,7 @@ function start(){
  $('plantPushEnable').onclick=activate;$('plantPushDisable').onclick=disable;$('plantPushTest').onclick=test;
  $('plantPushHour').onchange=()=>{const p=pref();if(p&&p.owner===activeAccount?.id){p.hour=Number($('plantPushHour').value);store(p);void updateSchedule(true)}};
  window.addEventListener('online',()=>void updateSchedule(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden){void processIntent();void updateSchedule(true)}});
- setInterval(()=>{if(activeAccount){void processIntent();const p=pref();if(p&&p.owner!==activeAccount.id){void disable();return}if(p)void updateSchedule();}},10000);
+ setInterval(()=>{if(activeAccount){void processIntent();const p=pref();if(p&&(p.owner!==activeAccount.id||!storedLink(p.owner))){void disable();return}if(panelOwner!==activeAccount.id)paint();if(p)void updateSchedule();}},10000);
  paint();
 }
 window.MyPlantNotifications={start,disable,paint,refresh:()=>void updateSchedule(true)};

@@ -1,19 +1,29 @@
-# Attivazione delle notifiche My Plants (v54)
+# Attivazione gratuita dei promemoria My Plants (v55)
 
-**Stato:** codice predisposto, non ancora pubblicato su Firebase. La notifica locale di prova non necessita del server e non registra cure. Le notifiche ad app chiusa richiedono attivazione esplicita del backend e possono comportare costi. Usare le impostazioni di My Plants, non installare una seconda app.
+**Stato:** app aggiornata; backend Cloudflare Workers Free preparato e verificato localmente, non ancora distribuito sul conto dell’utente. Il Firebase Functions di v54 non è mai stato attivato ed è stato rimosso dal ramo attivo. Non cambiare piano Firebase o Cloudflare: l’utente non vuole pagare.
 
-## Prima del deploy
-- Verificare progetto Firebase condiviso `my-home-bfc89`, accesso amministrativo e piano Blaze; non abilitare fatturazione senza autorizzazione. Controllare preventivo, quote e budget. Cloud Scheduler esegue il controllo ogni 30 minuti; la singola finestra di invio dura un’ora.
-- Verificare che le regole Firestore esistenti impediscano qualunque accesso diretto client alla raccolta top-level `myPlantsPushDevices` (Admin SDK soltanto). Non sovrascrivere le regole usate da Amara/My Home/Plants. Una regola permissiva concorrente non è annullata da un deny specifico.
-- In un checkout locale, creare una coppia VAPID con `npx web-push generate-vapid-keys --json`; salvare il JSON come segreto `MY_PLANTS_VAPID` via `firebase functions:secrets:set MY_PLANTS_VAPID --project my-home-bfc89`. Mai salvare la chiave privata nel repository. Conservare la stessa coppia per mantenere le iscrizioni.
-- Installare le dipendenze sotto `functions/` con npm. Distribuire **solo** il codebase `my-plants-reminders` con `firebase deploy --only functions:my-plants-reminders --project my-home-bfc89`; controllare che non siano coinvolte funzioni di altre app.
-- La funzione callable `myPlantsPush` accetta solo autenticazione email verificata; limita a cinque dispositivi per UID, controlla input e provider push. La funzione programmata `myPlantsPushTick` usa il calendario locale e raggruppa le cure in un avviso per pianta/giorno. Iscrizioni inattive oltre 90 giorni eliminate. Non ci sono nuove regole client o credenziali incorporate.
+## Una tantum sul Mac
+Serve Node.js 22.13 o superiore e un account Cloudflare **Workers Free**. Verificare il piano sul [dashboard Cloudflare](https://dash.cloudflare.com/) (non attivare Workers Paid). Le quote Free, compresa D1, bloccano l’esecuzione al superamento: non è richiesto aggiornare il piano. Verificare anche che ci sia un Cron Trigger libero nell’account (il Worker ne usa uno).
 
-## Verifica sul telefono
-1. Aggiornare la PWA e aprire Impostazioni → Promemoria sul telefono → Prova notifica. Espandere la notifica e provare le azioni: non modificano i dati.
-2. Collegare lo stesso account Google alla sincronizzazione; scegliere l’orario, attivare le notifiche e consentire le notifiche Android. Chiudere My Plants.
-3. Alla prossima scadenza, espandere l’avviso: «Terra ancora umida» apre/focalizza l’app per registrare il controllo e rinviare in base allo storico; «Annaffiata» registra senza duplicare. Un tocco sul corpo apre la scheda. Se Android non offre le azioni, aprire la pianta e usare i comandi esistenti.
-4. Verificare che il prossimo controllo e lo storico siano aggiornati e che l’avviso non ripeta la stessa pianta nello stesso giorno; provare concime, potatura e rinvaso. Controllare anche disattivazione e uscita dal profilo.
+Dal Terminale, in una cartella a scelta:
 
-## Limiti
-I promemoria derivano dall’ultimo calendario ricevuto dall’app mentre è online; cambiamenti offline o su un altro dispositivo non arrivano al server finché l’app che invia quel calendario non si aggiorna. L’orario è indicativo: scheduler, rete e browser possono ritardare la consegna. Non c’è scrittura diretta dello storico dal worker, per conservare isolamento del profilo e regole del diario. Le notifiche sono per dispositivo, non un servizio condiviso multiutente automatico.
+```sh
+git clone https://github.com/Nenes92/my-plants.git my-plants-push
+cd my-plants-push/notifications-free
+npm ci
+npm run setup
+```
+
+Lo script chiede conferma del piano gratuito, apre il login Cloudflare, crea/riusa un solo database D1 in UE, applica lo schema idempotente, pubblica il Worker dedicato, configura i segreti e stampa il collegamento **privato**. Non modifica le altre app. La coppia VAPID e il codice sono in un file locale escluso da Git; conservare la stessa copia per aggiornamenti. Non incollare chiavi in chat. Se il nome Worker non è disponibile o il conto selezionato non è Free, interrompere e verificare; non accettare piani a pagamento. Se Node/npm non sono disponibili, installare Node LTS prima di avviare.
+
+## Telefono Android
+1. Aprire My Plants aggiornata → Impostazioni → Promemoria sul telefono. «Prova notifica» funziona anche senza backend e non modifica lo storico.
+2. Incollare il collegamento privato stampato dal Terminale, scegliere orario, premere Attiva promemoria e consentire le notifiche Android. Non è necessario collegare Firebase per i promemoria; Firebase continua a gestire solo la sincronizzazione esistente.
+3. Chiudere l’app. Quando una pianta ha cure in scadenza, espandere la notifica. «Terra ancora umida» registra il controllo e riprogramma in base allo storico; «Annaffiata» registra senza duplicati. Il tocco apre/focalizza la PWA; se Android non espone azioni, toccare il corpo per aprire la pianta.
+4. Verificare promemoria, cronologia, scadenze, assenza duplicati, disattivazione e uscita. Ripetere per concime/potatura/rinvaso.
+
+## Sicurezza e limiti
+Accesso tramite collegamento personale con codice casuale 256 bit, verificato dal Worker. Nessun token Firebase o credenziale utente viene condiviso. Il codice resta nel profilo locale; segreti privati del Worker fuori da Git. CORS limitato al dominio GitHub Pages, provider push consentiti tramite allowlist, max 5 dispositivi e 400 scadenze per dispositivo. Il payload push è cifrato e il calendario memorizzato sul proprio D1; contiene ID, nomi e scadenze, non foto o note. Le iscrizioni inattive dopo 90 giorni e i marcatori dopo 7 giorni sono rimossi. Le tre azioni del worker sono registrazione, configurazione e disattivazione. Deduplica atomica per pianta/giorno. Il cron si attiva ogni 10 minuti, al massimo tre invii per esecuzione; eventuali ritardi per quote, rete o dispositivo. I promemoria derivano dal calendario trasmesso quando l'app è online, non da un ricalcolo indipendente dello storico: aggiornamenti offline o su altro dispositivo aspettano che quel dispositivo sincronizzi. Nessun invio di prova reale è stato effettuato qui.
+
+## Test
+`npm test` in notifications-free verifica API, D1 con SQLite locale, deduplica, orari e cifratura Web Push (decrittazione indipendente). `npx wrangler deploy --dry-run` compila senza pubblicare. Sono stati verificati anche bundle e D1 in Miniflare, con configurazione locale. Dalla radice, `node tests/notifications-client.cjs` e `node tests/notifications-worker.cjs` verificano azioni e collegamento in simulazione. Prova end-to-end Android ancora aperta.
