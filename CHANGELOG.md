@@ -1,4 +1,7 @@
 # Registro modifiche
+## 2026-12-06 — Dimensione backup (v53)
+- Indicatore del peso del backup nella scheda di sincronizzazione. Sintassi verificata; prova Android aperta.
+
 ## 2026-12-06 — Foto e aspetto nel cloud (v52)
 - Foto interne sincronizzate in documenti indipendenti, copie fino a 150 KiB, impronte SHA-256 per riconciliazione, originali locali preservati; video esclusi. Aspetto e tema inclusi; profilo remoto recuperabile in archivio nuovo senza dati. Sintassi e quattro casi di confronto verificati; prova reale su due dispositivi aperta.
 
