@@ -682,7 +682,9 @@ function renderSummary(){
  }
  buttons.forEach(b=>b.onclick=()=>choose(summaryTopic===b.dataset.summaryTopic?'':b.dataset.summaryTopic));choose(summaryTopic);
 }
-function render(){renderSummary();renderGardenVoice();renderPlants();renderStats();renderCatalog()}
+function publishHomeSummary(value){try{if(window.parent===window)return;const ref=new URL(document.referrer);if(ref.origin!==location.origin||!/^\/my-home(?:\/|$)/.test(ref.pathname))return;window.parent.postMessage({type:'myhome-summary-v1',app:'plants',value},location.origin)}catch{}}
+function render(){renderSummary();renderGardenVoice();renderPlants();renderStats();renderCatalog();if(activeAccount){const m=summaryModel(state.plants,state.events);publishHomeSummary({due:m.due.length,watered:m.waterCount})}else publishHomeSummary(null)}
+document.addEventListener('click',e=>{if(e.target.closest('#logout,#deleteAccount'))publishHomeSummary(null)},true);
 let orderDraft=null,orderDrag=null,plantGridCols=3;
 try{if(localStorage.getItem('myplants-grid-columns')==='2')plantGridCols=2}catch(_){};
 function moveOrder(ids,from,to){const next=ids.slice(),i=next.indexOf(from),j=next.indexOf(to);if(i<0||j<0||i===j)return next;next.splice(i,1);next.splice(j,0,from);return next}
