@@ -1,4 +1,7 @@
 # Registro modifiche
+## 2026-12-07 — Ritorno My Home (v57)
+- Piccola freccia nell’intestazione verso My Home; dati e navigazione interna invariati. Prova Android aperta.
+
 ## 2026-12-06 — Notifiche illustrate (v56)
 - Aggiunto badge monocromatico ricavato dal germoglio dell’icona My Plants; pulsanti «💧 Annaffiata» prima e «🪴 Terra ancora umida» seconda, sia in prova sia nei push reali. Icona grande invariata; aspetto finale deciso da Android. Nessun cambio alle azioni, al backend o alla configurazione. Test Node verificati; resa Android da provare. Deploy gratuito v55 e ricezione della prova locale confermati dall’utente.
 
