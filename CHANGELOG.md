@@ -1,4 +1,7 @@
 # Registro modifiche
+## 2026-12-08 — Riepilogo My Home (v60)
+- Riepilogo minimo in My Home (piante da controllare e annaffiature), solo iframe same-origin verificato. Nessuna modifica agli archivi. Sintassi helper verificata, test Android aperto.
+
 ## 2026-12-07 — Ritorno My Home (v57)
 - Piccola freccia nell’intestazione verso My Home; dati e navigazione interna invariati. Prova Android aperta.
 
