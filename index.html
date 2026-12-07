@@ -1564,7 +1564,7 @@ window.addEventListener('popstate',()=>{
  const entry=history.state;
  if(entry?.myPlantsNavigation!==navigationSession)return;
  if(entry.step===0){
-  toast(exitNotice);
+  if(window.parent!==window){window.parent.postMessage({type:'myhome-exit-warning'},location.origin);toast('Tocca di nuovo Indietro per tornare a My Home')}else toast(exitNotice);
   clearTimeout(exitTimer);
   exitTimer=setTimeout(()=>{
    if(history.state?.myPlantsNavigation===navigationSession&&!history.state.step)history.forward();
