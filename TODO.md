@@ -29,3 +29,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] v55 — Web Push gratuito: backend Cloudflare Workers Free + D1 al posto di Firebase Functions; test Node (cifratura, API, deduplica, orari, azioni) e runtime Cloudflare locale con D1 verificati. Deploy sul conto gratuito dell’utente completato; ricezione della notifica locale di prova ed espansione confermate dall’utente il 06/12/2026. Da verificare push reale ad app chiusa, azioni, scadenze, disattivazione, duplicati e sincronizzazione telefono/tablet. Nessun acquisto o attivazione fatturazione autorizzati.
 
 - [ ] v56 — Notifiche: verificare su Android germoglio nella barra/notifica e visualizzazione delle azioni «💧 Annaffiata» (prima) e «🪴 Terra ancora umida» (seconda). Simulazioni Node confermate.
+
+- [ ] Verificare su Android la freccia di ritorno a My Home e la resa dell’intestazione.
