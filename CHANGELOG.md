@@ -1,4 +1,7 @@
 # Registro modifiche
+## 2026-12-08 — Zoom contestuale (v61)
+- Blocco pinch globale; zoom interno delle foto fino a 4× e trascinamento. Swipe del diario preservato a scala normale. Sintassi helper verificata; test fisici ancora aperti.
+
 ## 2026-12-08 — Diagnostica push remota
 - Normalizzato trasporto Fetch (corpo binario, lunghezza gestita dal runtime); registrazione esito HTTP e fase di errore senza dati privati. Tre casi simulati verificati. Deploy Worker personale e consegna Android da verificare.
 
