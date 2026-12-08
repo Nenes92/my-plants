@@ -74,7 +74,7 @@ export function buildPush(subscription,payload,env){
  return webpush.generateRequestDetails(subscription,JSON.stringify(payload),{TTL:3600,vapidDetails:{subject:ORIGIN+'/my-plants/',publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY}});
 }
 // Only fixed diagnostic labels and numeric HTTP statuses: never log endpoints, keys or response bodies.
-export async function deliverPush(subscription,payload,env,send=fetch){
+export async function deliverPush(subscription,payload,env,send=(...args)=>globalThis.fetch(...args)){
  let req;
  try{req=buildPush(subscription,payload,env)}catch(e){
   const code=['ERR_CRYPTO_INVALID_KEYLEN','ERR_CRYPTO_ECDH_INVALID_PUBLIC_KEY','ERR_OSSL_EVP_UNSUPPORTED','ERR_NOT_IMPLEMENTED'].includes(e?.code)?e.code:'unknown';
@@ -87,7 +87,7 @@ export async function deliverPush(subscription,payload,env,send=fetch){
   const body=req.body==null?undefined:new Uint8Array(req.body);
   const response=await send(req.endpoint,{method:req.method,headers,body,redirect:'error'});
   return {stage:'http',status:response.status};
- }catch(e){return {stage:'fetch',code:e instanceof TypeError?'TypeError':e?.name==='AbortError'?'AbortError':'unknown'}}
+ }catch(e){return {stage:'fetch',code:e instanceof TypeError?(/illegal invocation/i.test(e.message)?'illegal_invocation':/network|fetch failed/i.test(e.message)?'network_failure':/header/i.test(e.message)?'invalid_header':/redirect/i.test(e.message)?'redirect_failure':'TypeError'):e?.name==='AbortError'?'AbortError':'unknown'}}
 }
 async function tick(env,now){
  if(!configured(env))return;
