@@ -73,6 +73,22 @@ async function api(request,env){
 export function buildPush(subscription,payload,env){
  return webpush.generateRequestDetails(subscription,JSON.stringify(payload),{TTL:3600,vapidDetails:{subject:ORIGIN+'/my-plants/',publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY}});
 }
+// Only fixed diagnostic labels and numeric HTTP statuses: never log endpoints, keys or response bodies.
+export async function deliverPush(subscription,payload,env,send=fetch){
+ let req;
+ try{req=buildPush(subscription,payload,env)}catch(e){
+  const code=['ERR_CRYPTO_INVALID_KEYLEN','ERR_CRYPTO_ECDH_INVALID_PUBLIC_KEY','ERR_OSSL_EVP_UNSUPPORTED','ERR_NOT_IMPLEMENTED'].includes(e?.code)?e.code:'unknown';
+  return {stage:'build',code};
+ }
+ try{
+  const headers=new Headers(req.headers);
+  // Fetch owns transport framing; Node web-push generates Content-Length for Node HTTP.
+  headers.delete('content-length');
+  const body=req.body==null?undefined:new Uint8Array(req.body);
+  const response=await send(req.endpoint,{method:req.method,headers,body,redirect:'error'});
+  return {stage:'http',status:response.status};
+ }catch(e){return {stage:'fetch',code:e instanceof TypeError?'TypeError':e?.name==='AbortError'?'AbortError':'unknown'}}
+}
 async function tick(env,now){
  if(!configured(env))return;
  const db=env.DB,timestamp=now.getTime();
@@ -91,14 +107,14 @@ async function tick(env,now){
    if(!mark.meta.changes)continue;
    attempts++;
    try{
-    const req=buildPush(d.subscription,{...p,owner:d.owner},env);
-    const result=await fetch(req.endpoint,{method:req.method,headers:req.headers,body:req.body,redirect:'error'});
-    if(result.status===404||result.status===410){await removeDevice(db,row.id);break}
-    if(!result.ok)throw Error('Push '+result.status);
+    const result=await deliverPush(d.subscription,{...p,owner:d.owner},env);
+    if(result.status===404||result.status===410){console.warn('Promemoria: iscrizione scaduta',result.status);await removeDevice(db,row.id);break}
+    if(result.status>=200&&result.status<300){console.info('Promemoria: push accettato',result.status);continue}
+    console.warn('Promemoria: invio non riuscito',result);
    }catch{
-    await db.prepare('DELETE FROM sent WHERE device=? AND plant=? AND day=?').bind(row.id,p.id,clock.date).run();
-    console.warn('Promemoria: invio non riuscito');
+    console.warn('Promemoria: errore interno durante invio');
    }
+   await db.prepare('DELETE FROM sent WHERE device=? AND plant=? AND day=?').bind(row.id,p.id,clock.date).run();
   }
  }
 }
