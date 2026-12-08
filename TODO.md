@@ -33,3 +33,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] Verificare su Android la freccia di ritorno a My Home e la resa dell’intestazione.
 
 - [ ] Verificare riepilogo My Home su Android, aggiornamento dopo modifiche e cambio account. Riepilogo minimo in My Home (piante da controllare e annaffiature), solo iframe same-origin verificato. Nessuna modifica agli archivi.
+
+- [ ] Push remoto: log del 08/12 confermano tentativi falliti; fix trasporto e diagnostica in Git. Distribuire sul Worker esistente conservando chiavi e DB; verificare esito HTTP e ricezione Android.
