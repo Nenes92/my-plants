@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {createECDH,randomBytes} from 'node:crypto';
 import webpush from 'web-push';
 import ece from 'http_ece';
-import worker,{localClock,dueNotifications,validateSubscription,buildPush,validateSchedule} from '../src/worker.mjs';
+import worker,{localClock,dueNotifications,validateSubscription,buildPush,validateSchedule,deliverPush} from '../src/worker.mjs';
 
 const keys=webpush.generateVAPIDKeys(),pairing=randomBytes(32).toString('base64url'),ecdh=createECDH('prime256v1');ecdh.generateKeys();
 const auth=randomBytes(16),subscription={endpoint:'https://fcm.googleapis.com/fcm/send/test',keys:{p256dh:ecdh.getPublicKey().toString('base64url'),auth:auth.toString('base64url')}};
@@ -58,4 +58,17 @@ test('API privata, database, deduplica, registrazione aggiornata, rimozione',asy
  assert.equal((await request(env,{op:'remove',device:'phone'})).status,200);
  assert.equal(sqlite.prepare('SELECT COUNT(*) count FROM devices').get().count,0);
  assert.equal(sqlite.prepare('SELECT COUNT(*) count FROM sent').get().count,0);
+});
+
+test('Push redirects preserve POST only for trusted same-origin destinations',async()=>{
+ const {env}=setup();const payload={id:'olivo',owner:'owner1'};
+ const seen=[];
+ const ok=await deliverPush(subscription,payload,env,async(url,options)=>{
+  seen.push(url);assert.equal(options.method,'POST');assert.equal(options.redirect,'manual');assert.ok(options.headers.get('authorization'));
+  return seen.length===1?new Response(null,{status:307,headers:{location:'/wp/test'}}):new Response(null,{status:201});
+ });
+ assert.equal(ok.status,201);assert.equal(seen.length,2);
+ let calls=0;
+ const rejected=await deliverPush(subscription,payload,env,async()=>{calls++;return new Response(null,{status:307,headers:{location:'https://example.com/unsafe'}})});
+ assert.equal(rejected.code,'unsafe_destination');assert.equal(calls,1);
 });
