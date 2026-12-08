@@ -1,4 +1,7 @@
 # Registro modifiche
+## 2026-12-08 — Diagnostica push remota
+- Normalizzato trasporto Fetch (corpo binario, lunghezza gestita dal runtime); registrazione esito HTTP e fase di errore senza dati privati. Tre casi simulati verificati. Deploy Worker personale e consegna Android da verificare.
+
 ## 2026-12-08 — Riepilogo My Home (v60)
 - Riepilogo minimo in My Home (piante da controllare e annaffiature), solo iframe same-origin verificato. Nessuna modifica agli archivi. Sintassi helper verificata, test Android aperto.
 
