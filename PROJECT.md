@@ -25,3 +25,6 @@ Questa mappa deriva da file e commit osservati, non da test funzionali. Consulta
 - Calendario aggiornato quando l’app è online; una copia chiusa su un altro dispositivo può avere scadenze non aggiornate. Ora selezionata indicativa, eventuali ritardi per rete/browser/quote. Tocco apre/focalizza la PWA. Deploy Cloudflare da effettuare sul proprio account gratuito, poi prova reale Android. Vedi NOTIFICATIONS.md.
 
 - Riepilogo minimo in My Home (piante da controllare e annaffiature), solo iframe same-origin verificato. Nessuna modifica agli archivi.
+
+## Standard zoom My Home (08/12/2026)
+- Pinch globale disabilitato; zoom interno 1–4× delle foto personali, di riferimento e diario, con trascinamento a scala ingrandita e swipe tra foto a scala normale. Reset al cambio foto. Future app seguono lo standard My Home; verifica reale Android/iOS richiesta.
