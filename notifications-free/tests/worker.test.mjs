@@ -48,7 +48,7 @@ test('API privata, database, deduplica, registrazione aggiornata, rimozione',asy
  assert.equal(JSON.parse(sqlite.prepare('SELECT payload FROM devices').get().payload).tasks.length,1);
  // Use schedule timestamp at the selected hour; the actual HTTP delivery is stubbed.
  let sends=0,fetchOriginal=globalThis.fetch;
- globalThis.fetch=async (url,options)=>{sends++;assert.equal(url,subscription.endpoint);const payload=JSON.parse(ece.decrypt(options.body,{version:'aes128gcm',privateKey:ecdh,authSecret:auth}).toString());assert.equal(payload.id,'olivo');assert.equal(payload.owner,'owner1');return new Response(null,{status:201})};
+ globalThis.fetch=async (url,options)=>{sends++;assert.equal(url,subscription.endpoint);assert.ok(options.headers instanceof Headers);assert.equal(options.headers.has('content-length'),false);assert.ok(options.body instanceof Uint8Array);const payload=JSON.parse(ece.decrypt(Buffer.from(options.body),{version:'aes128gcm',privateKey:ecdh,authSecret:auth}).toString());assert.equal(payload.id,'olivo');assert.equal(payload.owner,'owner1');return new Response(null,{status:201})};
  try{
   const scheduled=async t=>{let pending;worker.scheduled({scheduledTime:t.getTime()},env,{waitUntil:p=>pending=p});await pending};
   await scheduled(new Date('2026-12-06T06:50:00Z'));assert.equal(sends,0);
