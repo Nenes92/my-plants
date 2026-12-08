@@ -85,8 +85,20 @@ export async function deliverPush(subscription,payload,env,send=(...args)=>globa
   // Fetch owns transport framing; Node web-push generates Content-Length for Node HTTP.
   headers.delete('content-length');
   const body=req.body==null?undefined:new Uint8Array(req.body);
-  const response=await send(req.endpoint,{method:req.method,headers,body,redirect:'error'});
-  return {stage:'http',status:response.status};
+  let target=new URL(req.endpoint);
+  const init={method:req.method,headers,body,redirect:'manual'};
+  for(let hop=0;hop<=2;hop++){
+   const response=await send(target.href,init);
+   if(![301,302,303,307,308].includes(response.status))return {stage:'http',status:response.status};
+   const location=response.headers.get('location');
+   if(!location)return {stage:'redirect',status:response.status,code:'missing_location'};
+   const destination=new URL(location,target);
+   // Preserve the POST and VAPID audience only for trusted same-origin redirects.
+   if(destination.origin!==target.origin||destination.username||destination.password||destination.hash)return {stage:'redirect',status:response.status,code:'unsafe_destination'};
+   if(![307,308].includes(response.status)&&!(target.hostname==='fcm.googleapis.com'&&target.pathname.startsWith('/fcm/send/')&&destination.pathname.startsWith('/wp/')&&destination.pathname.slice(4)===target.pathname.slice(10)&&destination.search===target.search))return {stage:'redirect',status:response.status,code:'unsupported_redirect'};
+   if(hop===2)return {stage:'redirect',status:response.status,code:'too_many_redirects'};
+   target=destination;
+  }
  }catch(e){return {stage:'fetch',code:e instanceof TypeError?(/illegal invocation/i.test(e.message)?'illegal_invocation':/network|fetch failed/i.test(e.message)?'network_failure':/header/i.test(e.message)?'invalid_header':/redirect/i.test(e.message)?'redirect_failure':'TypeError'):e?.name==='AbortError'?'AbortError':'unknown'}}
 }
 async function tick(env,now){
