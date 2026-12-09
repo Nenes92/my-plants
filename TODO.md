@@ -30,7 +30,7 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 
 - [ ] v56 — Notifiche: verificare su Android germoglio nella barra/notifica e visualizzazione delle azioni «💧 Annaffiata» (prima) e «🪴 Terra ancora umida» (seconda). Simulazioni Node confermate.
 
-- [ ] v62: verificare su Android la freccia e doppio Indietro verso My Home, come prima app e dopo un'altra, cronologia di schede e popup, scadenza e annullamento della conferma, aggiornamento PWA.
+- [ ] v62 / My Home v84: utente segnala ancora uscita dal contenitore su v83 con My Plants. Ora entrambi i moduli usano il percorso reale `?app=...` e la stessa guardia nel contenitore. Verificare su Android la freccia e doppio Indietro verso My Home, come prima app e dopo un'altra, cronologia di schede e popup, scadenza e annullamento della conferma, aggiornamento PWA.
 
 - [ ] Verificare riepilogo My Home su Android, aggiornamento dopo modifiche e cambio account. Riepilogo minimo in My Home (piante da controllare e annaffiature), solo iframe same-origin verificato. Nessuna modifica agli archivi.
 
