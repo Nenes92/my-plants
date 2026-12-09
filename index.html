@@ -1407,8 +1407,22 @@ const mainNavigation=document.querySelector('body > nav');
 const dialogNavigation=mainNavigation.cloneNode(true);
 dialogNavigation.classList.add('dialog-navigation');
 dialogNavigation.setAttribute('popover','manual');
-let navigationStep=0,exitTimer,closePending=false,closedView=null;
-const exitNotice='Tocca di nuovo Indietro per chiudere l’app';
+let navigationStep=0,exitTimer,exitUntil=0,closePending=false,closedView=null;
+const exitNotice='Tocca di nuovo Indietro per tornare a My Home';
+const MY_HOME_URL='https://nenes92.github.io/my-home/';
+function myHomeParent(){
+ try{return window.parent!==window&&window.parent.location.origin===location.origin&&/^\/my-home(?:\/|$)/.test(window.parent.location.pathname)?window.parent:null}catch{return null}
+}
+function returnToMyHome(){
+ clearExitNotice();
+ const host=myHomeParent();
+ if(host){host.postMessage({type:'myhome-exit-confirmed'},location.origin);return}
+ location.replace(MY_HOME_URL);
+}
+window.addEventListener('click',event=>{
+ if(!event.target.closest?.('.my-home-return'))return;
+ event.preventDefault();event.stopPropagation();returnToMyHome();
+},true);
 
 function updateDialogNavigation(){
  const top=topModal();
@@ -1444,7 +1458,7 @@ function writeNavigation(step,replace=false){
  history[method]({...history.state,myPlantsNavigation:navigationSession,step},'');
 }
 function clearExitNotice(){
- clearTimeout(exitTimer);
+ clearTimeout(exitTimer);exitUntil=0;
  if($('toast').textContent===exitNotice)$('toast').style.display='none';
 }
 function ensureNavigation(){
@@ -1572,16 +1586,17 @@ function closeAppModal(dialog){
  });
 }
 
-document.addEventListener('click',()=>{if(activeAccount)ensureNavigation()},true);
+document.addEventListener('click',()=>{if(activeAccount){clearExitNotice();ensureNavigation()}},true);
 window.addEventListener('popstate',()=>{
  const entry=history.state;
  if(entry?.myPlantsNavigation!==navigationSession)return;
  if(entry.step===0){
-  if(window.parent!==window){window.parent.postMessage({type:'myhome-exit-warning'},location.origin);toast('Tocca di nuovo Indietro per tornare a My Home')}else toast(exitNotice);
-  clearTimeout(exitTimer);
-  exitTimer=setTimeout(()=>{
-   if(history.state?.myPlantsNavigation===navigationSession&&!history.state.step)history.forward();
-  },2500);
+  if(Date.now()<exitUntil){returnToMyHome();return}
+  exitUntil=Date.now()+2500;
+  myHomeParent()?.postMessage({type:'myhome-exit-warning'},location.origin);
+  toast(exitNotice);
+  writeNavigation(1);navigationStep=1;
+  clearTimeout(exitTimer);exitTimer=setTimeout(clearExitNotice,2500);
   return;
  }
  clearExitNotice();
