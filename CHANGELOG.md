@@ -1,4 +1,8 @@
 # Registro modifiche
+## 2026-12-09 — Ritorno esplicito a My Home (v62)
+- Freccia e seconda pressione di Indietro confermano direttamente l’uscita al contenitore same-origin; in apertura autonoma navigano alla dashboard. Prima pressione con avviso di 2,5 s; ripresa della navigazione annulla la conferma. Pop-up, schede, dati e gesti invariati.
+- Sintassi e percorsi simulati superati; verifica Android reale e aggiornamento PWA aperti.
+
 ## 2026-12-08 — Zoom contestuale (v61)
 - Blocco pinch globale; zoom interno delle foto fino a 4× e trascinamento. Swipe del diario preservato a scala normale. Sintassi helper verificata; test fisici ancora aperti.
 
