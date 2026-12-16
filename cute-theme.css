@@ -319,7 +319,7 @@ dialog>.care-celebration{position:absolute;top:8px;right:50px;left:auto;transfor
 
 /* v63 · Giardino da esplorare. Inspired by Amara's trail, speech bubbles
    and illustrated stops. The palette and deadline tokens are unchanged. */
-:root{--garden-trail:color-mix(in srgb,var(--green) 28%,transparent);--garden-halo:color-mix(in srgb,var(--green) 19%,transparent)}
+:root{--garden-halo:color-mix(in srgb,var(--green) 19%,transparent)}
 .garden-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .garden-heading>h2,.garden-heading>h3,.garden-heading>p{margin:0;min-width:0}
 .garden-heading>h2{font-size:clamp(17px,5vw,24px)}
@@ -338,7 +338,6 @@ button.garden-help:before{content:"";position:absolute;inset:-7px}
 .garden-node-art>.cute-icon{width:49px;height:49px}
 .garden-explorer{margin:10px 0 16px}
 .garden-explorer-nodes{display:grid;grid-template-columns:repeat(var(--node-count,4),minmax(0,1fr));gap:5px;position:relative;align-items:start;padding:8px 0 12px}
-.garden-explorer-nodes::before{content:"";position:absolute;left:10%;right:10%;top:38px;border-top:3px dashed var(--garden-trail);z-index:0}
 button.garden-node{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;background:transparent;color:var(--ink);box-shadow:none;border:0;border-radius:23px;padding:5px 2px 8px;min-width:0;min-height:84px;white-space:normal;text-align:center}
 .garden-node b{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
 .garden-node small{color:var(--mut);font-weight:500;line-height:1.3;font-size:10px;overflow-wrap:anywhere}
@@ -351,10 +350,8 @@ button.garden-node{position:relative;display:flex;flex-direction:column;align-it
 .garden-node-speech .section-info-icon{background:var(--paper)}
 .garden-node-speech>.section-info-card+.section-info-card{border-top:1px dashed var(--cute-edge)}
 [data-garden-explorer="conditions"] .garden-explorer-nodes{grid-template-columns:repeat(2,minmax(0,1fr))}
-[data-garden-explorer="conditions"] .garden-explorer-nodes::before{left:19%;right:19%;top:26%;bottom:26%;border:2px dashed var(--garden-trail);border-radius:45% 55% 52% 48%}
 [data-garden-explorer="conditions"] .garden-node{min-height:112px}
 [data-garden-explorer="conditions"] .garden-node small{font-size:11px;max-width:145px}
-[data-garden-explorer="seasons"] .garden-node:nth-child(even){margin-top:13px}
 [data-garden-explorer="seasons"] .garden-node-art{width:clamp(42px,14vw,64px);height:clamp(42px,14vw,64px)}
 [data-garden-explorer="seasons"] .garden-node-art>.cute-icon{width:85%;height:85%}
 .section-subtitle{margin-top:14px!important}
@@ -369,10 +366,8 @@ button.garden-node{position:relative;display:flex;flex-direction:column;align-it
 .section-fold[open]>summary{border-radius:15px;border:0}
 .section-fold-body{background:var(--light);border-radius:16px 16px 16px 6px;margin-top:3px}
 #detail .detail-menu,.botany-topic-grid,.garden-activity-picker{position:relative;isolation:isolate;gap:8px 4px;padding:10px 0 7px;grid-template-columns:repeat(3,minmax(0,1fr))}
-#detail .detail-menu:before,.botany-topic-grid:before,.garden-activity-picker:before{content:"";position:absolute;inset:12% 13%;z-index:-1;border:3px dashed var(--garden-trail);border-radius:44% 56% 48% 52%;transform:rotate(-5deg);pointer-events:none}
 #detail button.detail-tile,.botany-topic-grid button.botany-topic{min-height:103px;background:transparent;border:0;box-shadow:none;gap:4px;padding:8px 2px;white-space:normal}
 :root[data-theme="dark"] #detail button.detail-tile{background:transparent}
-#detail button.detail-tile:nth-child(3n+2),.botany-topic-grid button.botany-topic:nth-child(3n+2){transform:translateY(7px)}
 #detail .detail-tile-icon,.botany-topic .section-info-icon{width:58px;height:58px;flex-basis:58px;border-radius:50%;box-shadow:0 3px 9px var(--garden-halo);border:0;transform:rotate(-5deg)}
 #detail .detail-tile-icon>.cute-icon,.botany-topic .section-info-icon>.cute-icon{width:47px;height:47px}
 #detail .detail-tile-title,.botany-topic b{font-size:12px;line-height:1.25}
@@ -388,7 +383,6 @@ button.garden-node{position:relative;display:flex;flex-direction:column;align-it
 .section-care-card>.section-info-icon>.cute-icon{width:44px;height:44px}
 .section-care-card>div{width:100%}
 .section-history-list{position:relative;gap:10px;isolation:isolate}
-.section-history-list:before{content:"";position:absolute;left:20px;top:10px;bottom:10px;border-left:3px dashed var(--garden-trail);z-index:-1}
 .section-history-row{background:transparent;border:0;padding:4px 0;gap:7px}
 .section-history-row:nth-child(even){margin-left:10px}
 .section-history-row>.section-info-icon{width:42px;height:42px;flex-basis:42px;border-radius:50%;border:1px solid var(--cute-edge);background:var(--light)}
@@ -434,7 +428,6 @@ button.garden-node{position:relative;display:flex;flex-direction:column;align-it
 #stats .timeline-kind-count{font-size:20px}
 #stats .timeline-kind-label{text-align:center;line-height:1.2}
 #settings .settings-folds{position:relative;isolation:isolate;gap:8px 12px}
-#settings .settings-folds:before{content:"";position:absolute;left:20%;right:20%;top:35px;bottom:30px;z-index:-1;border:3px dashed var(--garden-trail);border-radius:30% 45% 35% 50%;transform:rotate(-5deg)}
 #settings .settings-fold:not([open]){background:transparent;border:0;box-shadow:none}
 #settings .settings-fold:not([open])>summary{background:transparent;min-height:116px;padding:5px 3px 9px}
 #settings .settings-fold:not([open]) .settings-icon{border:0;background:radial-gradient(circle,var(--light),transparent 75%);box-shadow:0 0 15px var(--garden-halo);border-radius:50%;width:67px;height:67px}
@@ -442,14 +435,14 @@ button.garden-node{position:relative;display:flex;flex-direction:column;align-it
 #settings .settings-fold:not([open]) .settings-chevron{display:none}
 #settings .settings-fold:not([open]) .settings-label small{font-size:11px}
 #settings .settings-group-title{background:var(--bg);border-radius:999px;padding:4px 8px;width:fit-content}
-.garden-creation-trail{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px 0}
-.garden-creation-trail[hidden]{display:none!important}
-.garden-creation-trail .garden-choice{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;min-height:116px;text-align:center;background:transparent;border:0;box-shadow:none;padding:6px 3px;color:var(--ink)}
-.garden-creation-trail .garden-choice>span:first-child{width:57px;height:57px;border-radius:50%;display:grid;place-items:center;background:var(--light);font-size:32px}
-.garden-creation-trail .garden-choice>span:first-child>.cute-icon{width:46px;height:46px}
-.garden-creation-trail .garden-choice>span:nth-child(2){min-width:0;max-width:100%;text-align:center}
-.garden-creation-trail .garden-choice small{font-size:11px;white-space:normal;overflow-wrap:anywhere}
-.garden-creation-trail .garden-choice>span:last-child{display:none}
+.garden-creation-tree{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px 0}
+.garden-creation-tree[hidden]{display:none!important}
+.garden-creation-tree .garden-choice{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;min-height:116px;text-align:center;background:transparent;border:0;box-shadow:none;padding:6px 3px;color:var(--ink)}
+.garden-creation-tree .garden-choice>span:first-child{width:57px;height:57px;border-radius:50%;display:grid;place-items:center;background:var(--light);font-size:32px}
+.garden-creation-tree .garden-choice>span:first-child>.cute-icon{width:46px;height:46px}
+.garden-creation-tree .garden-choice>span:nth-child(2){min-width:0;max-width:100%;text-align:center}
+.garden-creation-tree .garden-choice small{font-size:11px;white-space:normal;overflow-wrap:anywhere}
+.garden-creation-tree .garden-choice>span:last-child{display:none}
 .garden-editor-help{justify-content:flex-end;margin-bottom:6px}
 .garden-activity-picker{display:grid;margin-bottom:12px}
 #logDialog form label[hidden]{display:none!important}
@@ -482,3 +475,184 @@ button.section-care-card:focus-visible{outline:2px solid var(--care-accent);outl
 #onboardingDialog .pn-step{box-shadow:none;border:0;border-bottom:1px dashed var(--cute-edge);background:transparent}
 #onboardingDialog .pn-icon{border-radius:50%;background:var(--light)}
 @media(prefers-reduced-motion:reduce){#authScreen .auth-hero h1 .cute-icon{animation:none!important}}
+
+/* v64 · Identità Bosco: the UI itself is a plant, not a path.
+   Stems are solid organic branches, leaves are the existing real controls.
+   Decorative pieces cannot intercept a touch or keyboard focus. */
+:root{
+ --botanic-moss:#83ac69;--botanic-sage:#b7d598;--botanic-bark:#795c43;--botanic-bark-light:#b79772;
+ --botanic-stem:color-mix(in srgb,var(--green) 72%,var(--botanic-bark) 28%);
+ --botanic-vein:color-mix(in srgb,var(--green) 30%,transparent);
+ --botanic-leaf:color-mix(in srgb,var(--botanic-moss) 38%,var(--paper));
+ --botanic-leaf-light:color-mix(in srgb,var(--botanic-sage) 51%,var(--paper));
+ --botanic-leaf-edge:color-mix(in srgb,var(--green) 36%,var(--line));
+ --botanic-gap:34px;
+}
+:root[data-theme="dark"]{
+ --botanic-moss:#617e49;--botanic-sage:#87a76d;--botanic-bark:#947252;--botanic-bark-light:#ba9875;
+ --botanic-leaf:color-mix(in srgb,var(--botanic-moss) 41%,var(--paper));
+ --botanic-leaf-light:color-mix(in srgb,var(--botanic-sage) 26%,var(--paper));
+ --botanic-leaf-edge:color-mix(in srgb,var(--green) 35%,var(--line));
+}
+:root[data-palette="ocean"],:root[data-palette="flower"]{
+ --botanic-moss:var(--green);--botanic-sage:var(--light);
+}
+/* Forest canopy and warm bark accents; no brown wash on the page. */
+:root:not([data-palette]),:root[data-palette="forest"],:root[data-palette="earth"]{
+ --softpink:#e6eddb;--softgold:#f2ead8;--softblue:#e2eee7;--leaf:#48714b;
+}
+:root:not([data-palette])[data-theme="dark"],:root[data-palette="forest"][data-theme="dark"],:root[data-palette="earth"][data-theme="dark"]{
+ --softpink:#384830;--softgold:#423a2b;--softblue:#2b4338;--leaf:#a7cd99;
+}
+body{background-image:radial-gradient(ellipse at 2% 12%,color-mix(in srgb,var(--botanic-sage) 18%,transparent),transparent 40%),radial-gradient(ellipse at 97% 48%,color-mix(in srgb,var(--botanic-moss) 13%,transparent),transparent 33%)}
+header,:root[data-palette] header,:root[data-palette="forest"][data-theme="dark"] header,.auth-hero{
+ background-image:radial-gradient(ellipse at 94% 93%,#91ba6452 0 16%,transparent 17%),radial-gradient(ellipse at 83% 116%,#8dab6940 0 20%,transparent 21%),radial-gradient(ellipse at 12% -40%,#d1e4ac25 0 29%,transparent 30%),linear-gradient(112deg,#00000014,transparent 65%);
+}
+header::after{border-radius:8% 85% 12% 85%;width:116px;height:80px;right:84px;top:-35px;border-color:#c5e0a634;transform:rotate(22deg);background:#a8cb8c0d}
+header::before{content:"";position:absolute;right:33px;bottom:-50px;width:103px;height:67px;border:1px solid #c5e0a635;border-radius:83% 12% 83% 12%;transform:rotate(-25deg);pointer-events:none}
+.auth-hero{background-color:var(--header-tone,#284b34)}
+#home .garden-hero,.plant-voice{background-image:radial-gradient(ellipse at 8% 40%,color-mix(in srgb,var(--botanic-sage) 19%,transparent),transparent 35%),radial-gradient(ellipse at 98% 0%,color-mix(in srgb,var(--botanic-moss) 13%,transparent),transparent 40%)}
+
+/* Reusable living tree. The central stem is behind the gutter. Every leaf
+   attaches via its own curved branch, so wrapping labels and extra rows
+   don't require fixed image coordinates or measurement scripts. */
+.botanical-tree,#detail .detail-menu.botanical-tree,.botany-topic-grid.botanical-tree,.garden-explorer .garden-explorer-nodes.botanical-tree,.garden-activity-picker.botanical-tree,#stats .timeline-kinds.botanical-tree,.section-care-grid.botanical-tree{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px var(--botanic-gap);position:relative;isolation:isolate;max-width:560px;margin-inline:auto;padding:10px 5px 25px;align-items:start;
+}
+.botanical-tree::before,.botanical-settings::before{
+ content:"";position:absolute;pointer-events:none;left:50%;top:12px;bottom:15px;width:6px;transform:translateX(-50%);border-radius:72% 45% 28% 22%;
+ background:linear-gradient(90deg,var(--botanic-stem),var(--botanic-bark-light) 60%,var(--botanic-stem));
+ z-index:-1;
+}
+.botanical-tree::after,.botanical-settings::after{
+ content:"";position:absolute;pointer-events:none;left:50%;bottom:8px;width:43px;height:15px;transform:translateX(-50%);z-index:-1;background:linear-gradient(148deg,transparent 45%,var(--botanic-bark) 47% 54%,transparent 56%) left bottom/50% 100% no-repeat,linear-gradient(32deg,transparent 45%,var(--botanic-bark) 47% 54%,transparent 56%) right bottom/50% 100% no-repeat;
+}
+.botanical-tree>button,.botanical-rosette>button{
+ position:relative;isolation:isolate;margin:0;min-width:0;overflow:visible;
+}
+.botanical-tree>button::before{
+ content:"";position:absolute;pointer-events:none;left:50%;right:calc(-1 * var(--botanic-gap) / 2 - 3px);top:25px;height:23px;border-bottom:3px solid var(--botanic-stem);border-right:3px solid var(--botanic-stem);border-radius:0 0 25px 0;z-index:-1;
+}
+.botanical-tree>button:nth-child(even)::before{
+ left:calc(-1 * var(--botanic-gap) / 2 - 3px);right:50%;border-right:0;border-left:3px solid var(--botanic-stem);border-radius:0 0 0 25px;
+}
+.botanical-tree>button:nth-child(even){margin-top:12px}
+.botanical-tree>button:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - var(--botanic-gap)) / 2);justify-self:center}
+.botanical-tree>button:last-child:nth-child(odd)::before{display:none}
+.botanical-tree>button>.detail-tile-icon,.botanical-tree>button>.section-info-icon,.botanical-tree>button>.garden-node-art,.botanical-tree>button>.timeline-kind-icon,.garden-creation-tree.botanical-tree .garden-choice>span:first-child,.botanical-rosette .garden-node-art{
+ position:relative;display:grid;place-items:center;flex:none;width:82px;height:62px;max-width:100%;
+ border:1px solid var(--botanic-leaf-edge);border-radius:14% 82% 16% 80%;
+ background:linear-gradient(40deg,transparent 49%,var(--botanic-vein) 50%,transparent 52%),linear-gradient(145deg,var(--botanic-leaf-light),var(--botanic-leaf));
+ box-shadow:0 3px 6px color-mix(in srgb,var(--botanic-stem) 13%,transparent);transform:none;
+}
+.botanical-tree>button:nth-child(even)>.detail-tile-icon,.botanical-tree>button:nth-child(even)>.section-info-icon,.botanical-tree>button:nth-child(even)>.garden-node-art,.botanical-tree>button:nth-child(even)>.timeline-kind-icon,.garden-creation-tree.botanical-tree .garden-choice:nth-child(even)>span:first-child,.botanical-rosette>button:nth-child(even) .garden-node-art{
+ border-radius:82% 14% 80% 16%;background:linear-gradient(140deg,transparent 49%,var(--botanic-vein) 50%,transparent 52%),linear-gradient(215deg,var(--botanic-leaf-light),var(--botanic-leaf));
+}
+.botanical-tree>button>.detail-tile-icon>.cute-icon,.botanical-tree>button>.section-info-icon>.cute-icon,.botanical-tree>button>.garden-node-art>.cute-icon,.botanical-tree>button>.timeline-kind-icon>.cute-icon,.garden-creation-tree.botanical-tree .garden-choice>span:first-child>.cute-icon,.botanical-rosette .garden-node-art>.cute-icon{width:46px;height:46px;max-width:85%}
+#detail .detail-menu.botanical-tree button.detail-tile,.botany-topic-grid.botanical-tree button.botany-topic,.garden-activity-picker.botanical-tree button.garden-node{min-height:91px;padding:4px 2px 6px;gap:4px;transform:none}
+#detail .detail-menu.botanical-tree .detail-tile-icon,.botany-topic-grid.botanical-tree .section-info-icon{width:82px;height:62px;flex-basis:auto;transform:none;border:1px solid var(--botanic-leaf-edge)}
+#detail .detail-menu.botanical-tree .detail-tile-title,.botany-topic-grid.botanical-tree b,.garden-activity-picker.botanical-tree .garden-node b{font-size:13px;line-height:1.28}
+#detail .detail-menu.botanical-tree .detail-tile-title,.botany-topic-grid.botanical-tree b,.garden-activity-picker.botanical-tree .garden-node b,.botanical-tree .garden-node b,.botanical-rosette .garden-node b{background:var(--paper);border-radius:7px;padding:1px 5px}
+#detail .detail-menu.botanical-tree button.detail-tile.selected .detail-tile-icon,.botanical-tree>button[aria-expanded="true"]>.garden-node-art,.botanical-tree>button[aria-pressed="true"]>.garden-node-art,.botanical-rosette>button[aria-expanded="true"]>.garden-node-art{
+ outline:2px solid var(--green);outline-offset:2px;box-shadow:0 0 15px var(--garden-halo);
+}
+[data-garden-explorer="conditions"] .garden-explorer-nodes.botanical-tree{max-width:440px}
+[data-garden-explorer="conditions"] .botanical-tree .garden-node{min-height:96px}
+[data-garden-explorer="conditions"] .botanical-tree .garden-node small{max-width:100%;background:var(--paper);border-radius:7px;padding:0 3px}
+
+/* Four seasons: a compact rosette with four leaves rooted at the same bud.
+   The four choices stay in chronological reading/focus order. */
+.garden-explorer-nodes.botanical-rosette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 38px;position:relative;isolation:isolate;max-width:380px;margin-inline:auto;padding:3px 5px}
+.botanical-rosette::before{
+ content:"";position:absolute;left:50%;top:50%;width:5px;height:69px;background:var(--botanic-stem);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:-1;
+}
+.botanical-rosette::after{
+ content:"";position:absolute;left:50%;top:50%;width:21px;height:21px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 30%,var(--botanic-sage),var(--botanic-moss));border:2px solid var(--botanic-leaf-edge);box-shadow:0 0 0 5px var(--paper);pointer-events:none;z-index:-1;
+}
+.botanical-rosette>button::before{content:"";position:absolute;left:50%;right:-25px;top:51%;height:34px;border-bottom:3px solid var(--botanic-stem);border-right:3px solid var(--botanic-stem);border-radius:0 0 23px 0;pointer-events:none;z-index:-1}
+.botanical-rosette>button:nth-child(even)::before{left:-25px;right:50%;border-right:0;border-left:3px solid var(--botanic-stem);border-radius:0 0 0 23px}
+.botanical-rosette>button:nth-child(n+3)::before{top:auto;bottom:51%;border-bottom:0;border-top:3px solid var(--botanic-stem);border-radius:0 23px 0 0}
+.botanical-rosette>button:nth-child(4)::before{border-radius:23px 0 0 0}
+[data-garden-explorer="seasons"] .botanical-rosette .garden-node-art{width:86px;height:65px;border-radius:14% 82% 16% 80%}
+[data-garden-explorer="seasons"] .botanical-rosette>button:nth-child(even) .garden-node-art{border-radius:82% 14% 80% 16%}
+[data-garden-explorer="seasons"] .botanical-rosette>button:nth-child(n+3) .garden-node-art{border-radius:80% 16% 82% 14%}
+[data-garden-explorer="seasons"] .botanical-rosette>button:nth-child(4) .garden-node-art{border-radius:16% 80% 14% 82%}
+
+/* Care and statistics: leaf silhouette only. Actual dates, counts and
+   urgency colors are preserved as text and in the icon's status halo. */
+.section-care-grid.botanical-tree>.section-care-card{min-height:115px;padding:4px 2px;background:transparent}
+.section-care-grid.botanical-tree>.section-care-card>.section-info-icon{margin:0 auto 3px;box-shadow:0 0 0 2px var(--care-accent),0 0 12px color-mix(in srgb,var(--care-accent) 24%,transparent)}
+.section-care-grid.botanical-tree>.section-care-card>div{background:var(--paper);border-radius:9px}
+#stats .timeline-kinds.botanical-tree button.timeline-kind{min-height:101px;display:grid;grid-template-columns:1fr;justify-items:center;position:relative;color:var(--ink);gap:1px;padding:3px}
+#stats .timeline-kinds.botanical-tree button.timeline-kind.selected{background:transparent;box-shadow:none}
+#stats .timeline-kinds.botanical-tree button.timeline-kind.selected>.timeline-kind-icon{outline:2px solid var(--kind);outline-offset:2px;box-shadow:0 0 15px color-mix(in srgb,var(--kind) 25%,transparent)}
+#stats .timeline-kinds.botanical-tree .timeline-kind-count,#stats .timeline-kinds.botanical-tree .timeline-kind-label{background:var(--bg);border-radius:7px;padding:1px 4px}
+
+/* Settings leaves use the same tree, even when one native accordion opens.
+   Explicit column sides prevent a twig from attaching to the wrong side. */
+#settings .settings-folds.botanical-settings{position:relative;isolation:isolate;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px var(--botanic-gap);max-width:620px;margin-inline:auto;padding:8px 4px 27px}
+#settings .botanical-settings>.settings-group-title{grid-column:1/-1;justify-self:center;z-index:0;background:var(--bg);border:1px solid var(--botanic-leaf-edge);font-size:13px;padding:3px 9px;border-radius:14px}
+#settings .botanical-settings>.settings-fold:not([open]){grid-column:1;overflow:visible;position:relative;isolation:isolate}
+#settings .botanical-settings>.settings-fold:not([open]):nth-of-type(even){grid-column:2;margin-top:8px!important}
+#settings .botanical-settings>.settings-fold:not([open])>summary::before{content:"";position:absolute;left:50%;right:calc(-1 * var(--botanic-gap) / 2 - 3px);top:28px;height:26px;border-bottom:3px solid var(--botanic-stem);border-right:3px solid var(--botanic-stem);border-radius:0 0 25px 0;pointer-events:none;z-index:-1}
+#settings .botanical-settings>.settings-fold:not([open]):nth-of-type(even)>summary::before{left:calc(-1 * var(--botanic-gap) / 2 - 3px);right:50%;border-right:0;border-left:3px solid var(--botanic-stem);border-radius:0 0 0 25px}
+#settings .botanical-settings>.settings-fold:not([open])>summary{min-height:104px;gap:5px;padding:6px 3px;background:transparent}
+#settings .botanical-settings>.settings-fold:not([open]) .settings-icon{width:87px;height:65px;border-radius:14% 82% 16% 80%;border:1px solid var(--botanic-leaf-edge);background:linear-gradient(40deg,transparent 49%,var(--botanic-vein) 50%,transparent 52%),linear-gradient(145deg,var(--botanic-leaf-light),var(--botanic-leaf));box-shadow:0 3px 6px var(--garden-halo);transform:none}
+#settings .botanical-settings>.settings-fold:not([open]):nth-of-type(even) .settings-icon{border-radius:82% 14% 80% 16%;background:linear-gradient(140deg,transparent 49%,var(--botanic-vein) 50%,transparent 52%),linear-gradient(215deg,var(--botanic-leaf-light),var(--botanic-leaf))}
+#settings .botanical-settings>.settings-fold:not([open]) .settings-icon>.cute-icon{width:49px;height:49px}
+#settings .botanical-settings>.settings-fold:not([open]) .settings-label{background:var(--bg);border-radius:9px;padding:3px}
+#settings .botanical-settings>.settings-fold[open]{grid-column:1/-1;background:var(--paper);z-index:1}
+.garden-creation-tree.botanical-tree .garden-choice{min-height:97px;position:relative}
+.garden-creation-tree.botanical-tree .garden-choice>span:nth-child(2){background:var(--paper);border-radius:9px;padding:1px 4px}
+.garden-creation-tree.botanical-tree[hidden]{display:none!important}
+
+/* Home: a three-leaf twig rather than a dashboard of three rectangles. */
+#home #summary{position:relative;isolation:isolate;gap:5px;align-items:start}
+#home #summary::before{content:"";position:absolute;pointer-events:none;left:10%;right:10%;top:53px;height:12px;border-bottom:3px solid var(--botanic-stem);border-radius:0 0 50% 50%;z-index:-1}
+#home #summary .summary-tile{background:transparent;border:0;box-shadow:none;padding:2px 2px 5px}
+#home #summary .summary-tile:nth-child(2){margin-top:0}
+#home #summary .summary-tile .summary-top{min-height:62px;padding:7px 8px;border:1px solid var(--botanic-leaf-edge);border-radius:14% 82% 16% 80%;background:linear-gradient(40deg,transparent 49%,var(--botanic-vein) 50%,transparent 52%),linear-gradient(145deg,var(--botanic-leaf-light),var(--botanic-leaf));justify-content:center;gap:3px}
+#home #summary .summary-tile:nth-child(2) .summary-top{border-radius:48% 48% 10% 48%;background:linear-gradient(90deg,transparent 49%,var(--botanic-vein) 50%,transparent 52%),linear-gradient(160deg,var(--botanic-leaf-light),var(--botanic-leaf))}
+#home #summary .summary-tile:nth-child(3) .summary-top{border-radius:82% 14% 80% 16%;background:linear-gradient(140deg,transparent 49%,var(--botanic-vein) 50%,transparent 52%),linear-gradient(215deg,var(--botanic-leaf-light),var(--botanic-leaf))}
+#home #summary .summary-tile[aria-expanded="true"] .summary-top{outline:2px solid var(--green);outline-offset:1px;box-shadow:0 0 14px var(--garden-halo)}
+#home #summary .summary-label{justify-content:center;text-align:center;background:var(--bg);border-radius:8px}
+#home #summary .summary-count{font-size:clamp(17px,5vw,27px);min-width:0}
+
+/* History grows along one vine, attaching a leaf at each event instead of
+   a dotted walking path. The row text and edit/delete remain readable. */
+.section-history-list.botanical-vine{padding-left:8px}
+.section-history-list.botanical-vine::before{content:"";position:absolute;left:15px;top:10px;bottom:10px;width:4px;background:var(--botanic-stem);border-radius:48%;pointer-events:none;z-index:-1}
+.section-history-list.botanical-vine .section-history-row{position:relative;margin-left:10px;isolation:isolate}
+.section-history-list.botanical-vine .section-history-row::before{content:"";position:absolute;left:-5px;top:19px;width:30px;height:14px;border-left:3px solid var(--botanic-stem);border-bottom:3px solid var(--botanic-stem);border-radius:0 0 0 15px;pointer-events:none;z-index:-1}
+.section-history-list.botanical-vine .section-history-row>.section-info-icon{border-radius:12% 82% 16% 80%;background:var(--botanic-leaf);border-color:var(--botanic-leaf-edge);flex-basis:44px;width:44px}
+.section-history-list.botanical-vine .section-history-row:nth-child(even)>.section-info-icon{border-radius:82% 14% 80% 16%;background:var(--botanic-leaf-light)}
+@media(max-width:350px){
+ :root{--botanic-gap:25px}
+ .botanical-tree>button>.detail-tile-icon,.botanical-tree>button>.section-info-icon,.botanical-tree>button>.garden-node-art,#detail .detail-menu.botanical-tree .detail-tile-icon,.botany-topic-grid.botanical-tree .section-info-icon{width:72px;height:56px}
+ #detail .detail-menu.botanical-tree .detail-tile-title,.botany-topic-grid.botanical-tree b{font-size:12px}
+ #home #summary .summary-tile .summary-top{padding:5px 4px}
+ .section-history-list.botanical-vine{padding-left:2px}
+ .section-history-list.botanical-vine .section-history-row{margin-left:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .botanical-tree button,.botanical-rosette button,.botanical-settings summary{animation:none!important;transition:none!important}
+}
+/* Specificity harmonization with the older tile definitions. */
+#detail .detail-menu.botanical-tree button.detail-tile .detail-tile-icon{
+ border-radius:14% 82% 16% 80%;background:linear-gradient(40deg,transparent 49%,var(--botanic-vein) 50%,transparent 52%),linear-gradient(145deg,var(--botanic-leaf-light),var(--botanic-leaf));box-shadow:0 3px 6px var(--garden-halo);
+}
+#detail .detail-menu.botanical-tree button.detail-tile:nth-child(even) .detail-tile-icon{
+ border-radius:82% 14% 80% 16%;background:linear-gradient(140deg,transparent 49%,var(--botanic-vein) 50%,transparent 52%),linear-gradient(215deg,var(--botanic-leaf-light),var(--botanic-leaf));
+}
+#detail .detail-menu.botanical-tree button.detail-tile.selected .detail-tile-icon{box-shadow:0 0 15px var(--garden-halo)}
+#detail .detail-menu-heading.garden-heading{flex-direction:row;align-items:center}
+.section-care-grid.botanical-tree>.section-care-card{display:flex;flex-direction:column;align-items:center}
+#stats .timeline-kinds.botanical-tree .timeline-kind-icon{grid-column:auto;grid-row:auto}
+#stats .timeline-kinds.botanical-tree .timeline-kind-count,#stats .timeline-kinds.botanical-tree .timeline-kind-label{grid-column:auto;grid-row:auto}
+.garden-creation-tree.botanical-tree .garden-choice>span:first-child{width:82px;height:62px}
+[data-garden-explorer="seasons"] .botanical-rosette .garden-node[aria-current="true"]::after{position:static}
+#detail .detail-menu-heading.garden-heading{border-bottom:1px solid var(--botanic-leaf-edge)}
+@media(prefers-reduced-motion:no-preference){
+ .botanical-tree>button>.detail-tile-icon,.botanical-tree>button>.section-info-icon,.botanical-tree>button>.garden-node-art,.botanical-rosette>button>.garden-node-art,.botanical-settings .settings-icon{transition:filter .18s ease,scale .18s ease}
+ .botanical-tree>button:active>.detail-tile-icon,.botanical-tree>button:active>.section-info-icon,.botanical-tree>button:active>.garden-node-art,.botanical-rosette>button:active>.garden-node-art,.botanical-settings summary:active .settings-icon{scale:.93;filter:brightness(1.05)}
+}

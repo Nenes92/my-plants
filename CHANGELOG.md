@@ -1,4 +1,9 @@
 # Registro modifiche
+## 2026-12-16 — Identità Bosco e albero di foglie (v64)
+- Sostituite le scie tratteggiate con fusti, rami curvi solidi, foglie interattive e nervature. Albero per scheda, catalogo, cure, statistiche, impostazioni, scelta attività e compilazione; rosetta per le quattro stagioni, ramo cronologico per lo storico e rametto per il riepilogo Home. Controlli, popup, dati e ordine di lettura conservati.
+- Bosco e Sottobosco (id precedente earth) ribilanciati verso muschio, salvia, verde foglia, legno chiaro e scuro; altri stili salvati, tema scuro e colori di scadenza preservati. Linee guida DESIGN.md aggiornate; cache v64.
+- Sintassi e test Node sul catalogo, interazioni selettive e notifiche verificati; controlli di contrasto dei nuovi token e bilanciamento lessicale CSS. Resa su browser/PWA reali non verificata.
+
 ## 2026-12-16 — Giardino illustrato (v63)
 - Filosofia Vita di Amara adattata al mondo botanico: tappe illustrate e sentieri, fumetti contestuali, aloni e microanimazioni rispettose del movimento ridotto. Home, catalogo, statistiche, impostazioni, schede, salute, storico, onboarding e moduli rivisti; attività e promemoria con selezioni illustrate e campi nativi.
 - Coltivazione con quattro stagioni interattive e stagione corrente, approfondimenti di luce/temperatura/acqua/concime al tocco. Terriccio con vaso a fasce proporzionali e legenda selezionabile, senza suggerire la stratificazione reale. Palette, dati, logica di cura, servizi e funzioni esistenti preservati; cache aggiornata.
