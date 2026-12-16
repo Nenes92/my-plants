@@ -1034,11 +1034,43 @@ function wateringOrder(plants,query='',draft=null){
 let homePlantFilter='';
 /* The shelves are a presentation of the existing ordered/filtered list.
    Never store fictitious positions or hardcode the current nine plants. */
+/* Species miniatures are decorative illustrations, never estimates of health or
+   photos of the individual plant. Use the catalog identity before free-form names. */
+function plantMiniKind(p){
+ const c=catalogForPlant(p);
+ const key=String(c?[c[0],c[1],c[8]||''].join(' '):(p.species||p.name||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const rules=[
+  [/monstera adansonii|monkey mask/, 'adansonii'],
+  [/monstera/, 'monstera'],
+  [/epipremnum|pothos|scindapsus|filodendro|philodendron/, 'pothos'],
+  [/maranta|calathea|ctenanthe|stromanthe/, 'maranta'],
+  [/chamaedorea|areca|kentia|howea|palma|dypsis/, 'palm'],
+  [/dracaena|dracena|cordyline|yucca|sansevieria|tronchetto/, 'dracaena'],
+  [/olea|olivo|ulivo/, 'olive'],
+  [/ulmus|olmo|zelkova/, 'elm'],
+  [/cupress|cipresso|chamaecyparis|thuja/, 'cypress'],
+  [/juniper|ginepro/, 'juniper'],
+  [/cactus|cactace|opuntia|mammillaria|cereus|echinocactus/, 'cactus'],
+  [/nephrolepis|felce|asplenium|adiantum|pteris/, 'fern'],
+  [/orchidea|orchid|phalaenopsis|dendrobium|cymbidium/, 'orchid'],
+  [/ficus|fico/, 'ficus'],
+  [/echeveria|aloe|crassula|haworthia|sedum|succulent|agave|kalanchoe/, 'succulent']
+ ];
+ const match=rules.find(([re])=>re.test(key));
+ if(match)return match[1];
+ if(/bonsai/.test(key)||(c&&c[7]==='Bonsai'))return 'elm';
+ if(c&&c[7]==='Succulente')return 'succulent';
+ return 'leafy';
+}
+function gardenMiniature(p){
+ const id=esc(p.id),name=esc(p.name),kind=plantMiniKind(p);
+ return '<button type="button" class="garden-miniature-button" data-action="detail" data-id="'+id+'" aria-label="Apri scheda di '+name+'"><img class="garden-miniature" src="miniatures/'+kind+'.webp" width="160" height="160" alt="" decoding="async" draggable="false"></button><button type="button" class="garden-photo-link" data-action="zoomPlant" data-id="'+id+'" aria-label="Visualizza foto di '+name+'" title="Foto"><span aria-hidden="true">📷</span></button>';
+}
 function gardenShelfMarkup(items,columns,renderPot){
  const width=columns===2?2:3;
  return Array.from({length:Math.ceil(items.length/width)},(_,row)=>{
   const group=items.slice(row*width,(row+1)*width);
-  return '<div class="garden-shelf" style="--shelf-cols:'+group.length+'">'+group.map((item,col)=>renderPot(item,col+1)).join('')+'</div>';
+  return '<div class="garden-shelf" style="--shelf-cols:'+group.length+'"><span class="greenhouse-lamp" aria-hidden="true"></span>'+group.map((item,col)=>renderPot(item,col+1)).join('')+'</div>';
  }).join('');
 }
 function gardenPotMarkup(p,i,compact,col){
@@ -1047,19 +1079,19 @@ function gardenPotMarkup(p,i,compact,col){
  const delta=days(i.next,today()),nextLabel=careTimeLabel(delta);
  const dates='<div class="plant-quick-dates"><div><small>Ultima acqua</small><b>'+esc(last)+'</b></div><div title="'+esc(fmt(i.next))+'"><small>Controllo</small><b>'+esc(nextLabel)+'</b>'+(i.learned?'<small class="plant-learned" title="Intervallo personalizzato">🧠</small>':'')+'</div></div>';
  const more=compact?'':'<div class="garden-pot-more"><small>🌱 '+esc(p.species||'Specie non impostata')+' · 📍 '+esc(p.location||'Posizione non impostata')+'</small><small>Controllo previsto: '+esc(fmt(i.next))+' · '+esc(reminderLabel(i.expected))+' · '+esc(waterSourceLabel(i))+'</small>'+cultivationCard(p)+'</div>';
- return '<article class="plant garden-pot care-'+deadlines.level+'" data-order-id="'+id+'" style="--pot-col:'+col+'"><div class="garden-canopy">'+photo(p,true)+'</div><div class="garden-planter"><h3><button type="button" class="plant-name" data-action="detail" data-id="'+id+'">'+name+'</button></h3></div><div class="garden-shelf-slot" aria-hidden="true"></div><div class="garden-pot-info">'+status+dates+more+'</div><div class="actions garden-pot-actions"><button type="button" data-action="water" data-id="'+id+'" aria-label="Registra annaffiatura di '+name+'" title="Annaffia">💧 <span>Annaffia</span></button><button type="button" class="secondary" data-action="waterRecheck" data-id="'+id+'" aria-haspopup="dialog" aria-label="Terriccio ancora umido di '+name+'" title="Terriccio ancora umido">🪴 <span>Terra umida</span></button></div></article>';
+ return '<article class="plant garden-pot care-'+deadlines.level+'" data-order-id="'+id+'" style="--pot-col:'+col+'"><div class="garden-canopy">'+gardenMiniature(p)+'</div><div class="garden-shelf-slot" aria-hidden="true"></div><div class="garden-planter"><h3><button type="button" class="plant-name" data-action="detail" data-id="'+id+'">'+name+'</button></h3></div><div class="garden-pot-info">'+status+dates+more+'</div><div class="actions garden-pot-actions"><button type="button" data-action="water" data-id="'+id+'" aria-label="Registra annaffiatura di '+name+'" title="Annaffia">💧 <span>Annaffia</span></button><button type="button" class="secondary" data-action="waterRecheck" data-id="'+id+'" aria-haspopup="dialog" aria-label="Terriccio ancora umido di '+name+'" title="Terriccio ancora umido">🪴 <span>Terra umida</span></button></div></article>';
 }
 function renderPlants(){
  const q=homePlantFilter,items=wateringOrder(state.plants,q,orderDraft),compact=!orderDraft&&plantGridCols===3,grid=$('plants'),toggle=$('plantGridToggle');
  $('homeSearchToggle').classList.toggle('search-active',!!q);
  $('homeSearchToggle').setAttribute('aria-label',q?'Cerca piante (filtro attivo)':'Cerca piante');
- grid.classList.toggle('reordering',!!orderDraft);grid.classList.toggle('compact-grid',compact);grid.classList.toggle('living-garden',!orderDraft);
+ grid.classList.toggle('reordering',!!orderDraft);grid.classList.toggle('compact-grid',compact);grid.classList.toggle('living-garden',!orderDraft);grid.classList.toggle('greenhouse-filled',!orderDraft&&items.length>0);
  toggle.textContent=plantGridCols===3?'Vista dettagliata':'Vista serra';toggle.disabled=!!orderDraft;
  toggle.setAttribute('aria-label',plantGridCols===3?'Passa alla vista dettagliata a due colonne':'Passa alla vista serra a tre colonne');
  const empty='<div class="empty garden-empty"><span class="garden-empty-art" aria-hidden="true">🪴</span><p>'+(state.plants.length?'Nessuna corrispondenza.':'Il tuo giardino è vuoto. Aggiungi la prima pianta per iniziare.')+'</p>'+(state.plants.length?'':'<button type="button" data-home-add="true">🌱 Aggiungi una pianta</button>')+'</div>';
  if(orderDraft){
   grid.innerHTML=items.map(({p,i},index)=>'<article class="card plant" data-order-id="'+esc(p.id)+'">'+orderControls(p,index,items.length)+photo(p,true)+'<div><h3><button class="plant-name" data-action="detail" data-id="'+esc(p.id)+'">'+esc(p.name)+'</button></h3><small>🌱 '+esc(p.species||'Specie non impostata')+' · 📍 '+esc(p.location||'Posizione non impostata')+'</small><p>'+(i.last?(i.gap===0?'Annaffiata oggi':'Ultima annaffiatura: '+i.gap+' g fa'):'Nessuna annaffiatura registrata')+'</p><small>Controllo previsto: '+esc(fmt(i.next))+'<br>'+esc(reminderLabel(i.expected))+' · '+esc(waterSourceLabel(i))+'</small></div></article>').join('')||empty;
- }else grid.innerHTML=gardenShelfMarkup(items,plantGridCols,({p,i},col)=>gardenPotMarkup(p,i,compact,col))||empty;
+ }else grid.innerHTML=items.length?'<div class="greenhouse-roof" aria-hidden="true"><i></i><i></i><i></i></div>'+gardenShelfMarkup(items,plantGridCols,({p,i},col)=>gardenPotMarkup(p,i,compact,col)):empty;
  grid.querySelector('[data-home-add]')?.addEventListener('click',()=>$('add').click());
  hydratePhotos(grid);
 }

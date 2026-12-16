@@ -1,4 +1,9 @@
 # Registro modifiche
+## 2026-12-16 — Serra illuminata e miniature 3D (v67)
+- Serra con tetto, montanti, vetri discreti e una lampada calda su ogni ripiano. Piante su miniature 3D stilizzate in vaso, 16 soggetti botanici originali (WebP trasparenti), ordinate come prima; piccoli dondolii e rispetto del movimento ridotto.
+- Riconoscimento da specie/catalogo, analogie per famiglie e fallback generico; miniatura e nome aprono la scheda, fotocamera apre foto originale, zoom e caricamento. Foto personali, diario, archivio, priorità e azioni rapide invariati.
+- Cache v67 comprende tutti gli asset; DESIGN.md aggiornato. Test Node e ispezione delle miniature; verifica layout sulla PWA Android ancora aperta.
+
 ## 2026-12-16 — Piccola serra (v66)
 - Home con mascotte e riepiloghi uniti, strumenti illustrati, ripiani in legno e vasi di terracotta/sabbia dalle forme e tonalità variate. Foto personali e di riferimento come chiome, aloni di scadenza reali, cartellino del nome e stato, foglie con azioni rapide; animazione lieve e rispettosa del movimento ridotto.
 - Vista serra a tre colonne (nove piante su tre ripiani), vista dettagliata a due; layout dinamico per piante aggiunte, rimosse e filtrate. Conservati ordine per acqua e riordino, foto/zoom/attribuzioni, ultima acqua/prossimo controllo, scadenze, annaffiatura e rinvio su terreno umido. Nessuna modifica ad archivi e servizi.

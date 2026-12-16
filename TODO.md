@@ -43,3 +43,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] v65 — Verificare su Android in tema chiaro e scuro: palette calda, rami e sottofoglie a 320 px e sul tablet, stato e fumetti della pianta, ritorno dai nove popup, stagioni e indicazioni, animazioni con movimento ridotto. Test Node su catalogo, gruppi e contrasto superati; resa grafica fisica non verificata.
 
 - [ ] v66 — Verificare su Android la serra con le nove piante, larghezza 320 px e tablet, tema scuro/chiaro, foto personali/di riferimento, nomi lunghi, apertura schede, zoom, azioni rapide, ricerca, cambio vista, riordino e movimento ridotto. Test Node con 0–14 piante superati; resa fisica non verificata.
+
+- [ ] v67 — Verificare su Android la serra illuminata in entrambi i temi e a 320 px/tablet: miniature per le specie salvate, foto/zoom e carica foto dalla fotocamera, controllo acqua/terriccio, ricerca, 2/3 colonne, riordino e offline. Test di rendering markup e cache asset superati; non verificato layout su browser reale.
