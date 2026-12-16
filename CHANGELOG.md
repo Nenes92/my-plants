@@ -1,4 +1,9 @@
 # Registro modifiche
+## 2026-12-16 — Foto originali nella serra (v72)
+- Su richiesta, rimosso completamente lo scontorno automatico/manuale: la Home visualizza soltanto le foto personali intere, senza ritagli né miniature generate. Segnaposto neutro se la foto manca.
+- Serra, lampade, ripiani, densità, stato, azioni, foto/zoom e cambio foto invariati. Eliminato l’editor sticker e le relative risorse e cache derivate, senza toccare alcuna foto originale.
+- Aggiornati cache v72, linee guida e test; verifica su Android ancora da confermare.
+
 ## 2026-12-16 — Soltanto fotografie autentiche (v71)
 - L’utente ha rifiutato i ritratti illustrati v70. Rimosso ogni ritratto inventato dalla Home e dalla cache; foto personale realmente archiviata o segnaposto neutro se manca.
 - Segmentazione del soggetto U²-NetP/ONNX Runtime Web nel worker, file originali intatti, maschera alpha e ombra tridimensionale. Peso verificato SHA-256, nessuna trasmissione delle foto. Foto reale visibile subito, conservata se rete/modello o qualità maschera insufficienti. Editor e scelta foto intera disponibili; bozze automatiche cromatiche v1 ignorate.

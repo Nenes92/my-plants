@@ -9,6 +9,8 @@ function enqueueArchive(fn){const run=archiveQueue.then(fn);archiveQueue=run.cat
 function readOldAccounts(){const raw=localRead(accountsKey);if(!raw)return [];const a=JSON.parse(raw);if(!Array.isArray(a))throw Error('Vecchi profili non leggibili. Nessun dato modificato.');return a}
 function cleanOldKey(k){try{localStorage.removeItem(k)}catch(e){}}
 async function initializeArchive(){if(navigator.locks?.request)return navigator.locks.request('myplants-archive-migration',initializeArchiveUnlocked);return initializeArchiveUnlocked()}
+// Remove only retired, reproducible sticker cache rows; never gardens or originals.
+async function discardRetiredStickerCache(){try{await plantReq('settings','delete',IDBKeyRange.bound('sticker:','sticker:\uffff'))}catch(e){/* Optional cleanup must never prevent access to the garden. */}}
 async function initializeArchiveUnlocked(){
  archiveDB=await openPlantDB();
  // Migration is a single transaction. Keep the old source until commit succeeds.
@@ -29,6 +31,7 @@ async function initializeArchiveUnlocked(){
   if(legacy){cleanOldKey(legacyKey);cleanOldKey('myplants-theme');cleanOldKey('myplants-plantnet-client-key')}
   cleanOldKey(accountsKey);
  }
+ await discardRetiredStickerCache();
  accountCache=await plantReq('accounts','getAll');legacyGarden=await plantReq('settings','get','unclaimed-legacy')||null;
 }
 async function createArchivedAccount(a,adopt){return enqueueArchive(async()=>{
@@ -44,7 +47,7 @@ function modifyRecord(store,id,mutate){return new Promise((resolve,reject)=>{con
 async function archiveProfile(changes){const id=activeAccount?.id;if(!id)throw Error('Accedi prima.');return enqueueArchive(async()=>{const next=await modifyRecord('accounts',id,old=>({...old,...changes}));accountCache=accountCache.map(a=>a.id===id?next:a);if(activeAccount?.id===id)activeAccount=next;return next})}
 async function archiveSave(next,owner=activeAccount?.id){return enqueueArchive(async()=>{if(!owner||activeAccount?.id!==owner)throw Error('Il profilo è cambiato.');await modifyRecord('gardens',owner,row=>({...row,garden:next}));if(activeAccount?.id===owner){state=next;render()}return true})}
 async function archiveUpdate(fn){const owner=activeAccount?.id;return enqueueArchive(async()=>{if(!owner||activeAccount?.id!==owner)throw Error('Il profilo è cambiato.');const row=await modifyRecord('gardens',owner,old=>{const next=structuredClone(old.garden);fn(next);return {...old,garden:next}});if(activeAccount?.id===owner){state=row.garden;render()}return true})}
-async function deleteArchivedAccount(id){if(autoBackupBusy)await autoBackupBusy;await enqueueArchive(async()=>{await plantTransaction(['accounts','gardens','settings'],tx=>{tx.objectStore('accounts').delete(id);tx.objectStore('gardens').delete(id);tx.objectStore('settings').delete('auto:'+id);if(typeof PlantStickers!=='undefined')PlantStickers.deleteInTransaction(tx,id)});accountCache=accountCache.filter(a=>a.id!==id)})}
+async function deleteArchivedAccount(id){if(autoBackupBusy)await autoBackupBusy;await enqueueArchive(async()=>{await plantTransaction(['accounts','gardens','settings'],tx=>{tx.objectStore('accounts').delete(id);tx.objectStore('gardens').delete(id);tx.objectStore('settings').delete('auto:'+id);});accountCache=accountCache.filter(a=>a.id!==id)})}
 function storageProtectionLabel(){return ({checking:'Verifica in corso…',granted:'Archivio persistente: protezione concessa dal browser.',denied:'Archivio locale: protezione aggiuntiva non concessa.',unsupported:'Questo browser non offre la protezione aggiuntiva.',error:'Impossibile verificare la protezione aggiuntiva.'})[storageProtection]}
 function paintStorageProtection(){const el=$('storageProtection');if(el)el.textContent=storageProtectionLabel();const b=$('protectStorageButton');if(b){b.hidden=['granted','unsupported'].includes(storageProtection);b.disabled=storageProtection==='checking'}}
 async function protectStorage(request=false){if(storageCheckBusy)return storageCheckBusy;storageCheckBusy=(async()=>{try{const api=navigator.storage;if(!api||typeof api.persisted!=='function'){storageProtection='unsupported';return}if(await api.persisted()){storageProtection='granted';return}if(typeof api.persist!=='function'){storageProtection='unsupported';return}storageProtection=request&&await api.persist()?'granted':'denied'}catch(e){storageProtection='error'}finally{paintStorageProtection()}})();try{await storageCheckBusy}finally{storageCheckBusy=null}}

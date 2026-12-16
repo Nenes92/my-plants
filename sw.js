@@ -1,7 +1,7 @@
 /* My Plants share target: Amara-style IndexedDB inbox, isolated from garden data. */
-const CACHE='myplants-v71';
+const CACHE='myplants-v72';
 const BASE=new URL('./',self.location.href);
-const ASSETS=['./','index.html','cloud-sync.js','plant-notifications.js','profiles-v21.js','archive.js','share-photos.js','plant-sticker-core.js','plant-stickers.js','plant-sticker-worker.js','cute-theme.css','cute-icons.js','disease-guide.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png','notification-badge.png'].map(p=>new URL(p,BASE).href);
+const ASSETS=['./','index.html','cloud-sync.js','plant-notifications.js','profiles-v21.js','archive.js','share-photos.js','cute-theme.css','cute-icons.js','disease-guide.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png','notification-badge.png'].map(p=>new URL(p,BASE).href);
 const SHARE_DB='myplants-share-inbox-v1';
 function saveSharedFiles(row){
  return new Promise((resolve,reject)=>{
@@ -28,7 +28,7 @@ async function receiveSharedFiles(request){
  }catch(e){return Response.redirect(new URL('index.html?shareError=failed',BASE).href,303)}
 }
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('myplants-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>(k.startsWith('myplants-')&&k!==CACHE)||k==='plant-sticker-engine-u2netp-v1').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const req=e.request,u=new URL(req.url);
  if(req.method==='POST'&&u.origin===BASE.origin&&u.pathname===new URL('share-inbox',BASE).pathname){e.respondWith(receiveSharedFiles(req));return}

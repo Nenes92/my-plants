@@ -28,10 +28,10 @@ for(const action of ['zoomPlant','water','waterRecheck','carePlan'])assert.equal
 assert.equal(count(html,/data-action="detail"/g),18);
 assert.equal(count(html,/class="greenhouse-roof"/g),1);
 assert.equal(count(html,/class="greenhouse-lamp"/g),3);
-assert.equal(count(html,/class="garden-miniature real-photo sticker-pending"/g),1);
+assert.equal(count(html,/class="garden-miniature real-photo"/g),1);
 assert.equal(count(html,/class="garden-no-photo"/g),8);
-assert.equal(count(html,/data-sticker-id=/g),1);
-assert.match(html,/data-sticker-id="plant-0" src="data:image\/jpeg;base64,abc"/);
+assert.doesNotMatch(html,/data-sticker-id|sticker-pending|photo-sticker/);
+assert.match(html,/class="garden-miniature real-photo" src="data:image\/jpeg;base64,abc"/);
 assert.equal(count(html,/data-action="addPhoto"/g),0);
 assert.doesNotMatch(html,/personal-photo|data-reference=|miniatures\//);
 assert.match(vm.runInContext('photo(state.plants[0])',context),/personal-photo/);
@@ -69,7 +69,7 @@ for(const n of [0,1,2,3,4,10,14]){
  assert.equal(count(html,/class="garden-shelf"/g),Math.ceil(n/3));assert.equal(count(html,/class="greenhouse-lamp"/g),Math.ceil(n/3));assert.equal(grid.classes.has('greenhouse-filled'),n>0);
  if(!n)assert.match(html,/data-home-add="true"/);
 }
-assert.match(src,/<div class="home-garden-hub">/);assert.match(src,/data-action="editSticker"/);assert.match(src,/<dialog id="stickerDialog"/);
+assert.match(src,/<div class="home-garden-hub">/);assert.doesNotMatch(src,/PlantStickers|editSticker|stickerDialog|plant-sticker|data-sticker-id/);
 const css=fs.readFileSync(path.join(__dirname,'../cute-theme.css'),'utf8');
 assert.match(css,/grid-template-rows:subgrid/);assert.match(css,/@supports not \(grid-template-rows:subgrid\)/);
 assert.match(css,/prefers-reduced-motion:reduce[^\n]*garden-pot/);
@@ -77,13 +77,13 @@ const worker=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
 assert.doesNotMatch(worker,/miniatures\//,'no invented images cached');
 assert.match(css,/greenhouse-filled::before/);
 assert.match(css,/greenhouse-lamp/);
-assert.match(css,/miniature-sway/);assert.match(css,/garden-miniature.photo-sticker/);
-assert.match(css,/garden-miniature.real-photo/);
+assert.doesNotMatch(css,/photo-sticker|stickerDialog|miniature-sway/);
+assert.match(css,/garden-miniature\.real-photo\{[^}]*object-fit:contain[^}]*animation:none/);
 for(const species of ['Epipremnum aureum','Chamaedorea elegans','Olea europaea (bonsai)','Ulmus parvifolia','Pachira aquatica','Maranta leuconeura','Chamaecyparis lawsoniana','Dracaena marginata','Monstera adansonii','Specie futura']){
  context.sample={id:'sample',name:'Nome personale',species,photo:'data:image/jpeg;base64,random'};
  const markup=vm.runInContext('gardenMiniature(sample)',context);
  assert.match(markup,/src="data:image\/jpeg;base64,random"/,species);
  assert.doesNotMatch(markup,/miniatures\/|portrait-/);
 }
-for(const file of ['plant-sticker-core.js','plant-stickers.js','plant-sticker-worker.js'])assert.ok(worker.includes("'"+file+"'"));
+for(const file of ['plant-sticker-core.js','plant-stickers.js','plant-sticker-worker.js'])assert.ok(!worker.includes("'"+file+"'"));
 console.log('OK: solo foto personali e segnaposto neutri, nessuna illustrazione inventata; serra con 0–14 piante, ordine, 2 colonne, ricerca, riordino, foto e azioni rapide');
