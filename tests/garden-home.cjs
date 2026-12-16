@@ -28,12 +28,12 @@ for(const action of ['zoomPlant','water','waterRecheck','carePlan'])assert.equal
 assert.equal(count(html,/data-action="detail"/g),18);
 assert.equal(count(html,/class="greenhouse-roof"/g),1);
 assert.equal(count(html,/class="greenhouse-lamp"/g),3);
-assert.equal(count(html,/class="garden-miniature illustrated-sticker"/g),9);
+assert.equal(count(html,/class="garden-miniature real-photo sticker-pending"/g),1);
+assert.equal(count(html,/class="garden-no-photo"/g),8);
 assert.equal(count(html,/data-sticker-id=/g),1);
-assert.match(html,/data-sticker-id="plant-0" src="miniatures\/leafy.webp"/);
+assert.match(html,/data-sticker-id="plant-0" src="data:image\/jpeg;base64,abc"/);
 assert.equal(count(html,/data-action="addPhoto"/g),0);
-assert.doesNotMatch(html,/personal-photo|data-reference=|data:image/);
-assert.match(html,/miniatures\/portrait-pothos.webp/);
+assert.doesNotMatch(html,/personal-photo|data-reference=|miniatures\//);
 assert.match(vm.runInContext('photo(state.plants[0])',context),/personal-photo/);
 assert.match(vm.runInContext('photo(state.plants[1])',context),/data-reference="0"/);
 assert.match(vm.runInContext('photo(state.plants[1])',context),/data-action="addPhoto"/);
@@ -73,28 +73,17 @@ assert.match(src,/<div class="home-garden-hub">/);assert.match(src,/data-action=
 const css=fs.readFileSync(path.join(__dirname,'../cute-theme.css'),'utf8');
 assert.match(css,/grid-template-rows:subgrid/);assert.match(css,/@supports not \(grid-template-rows:subgrid\)/);
 assert.match(css,/prefers-reduced-motion:reduce[^\n]*garden-pot/);
-const kinds={'Monstera adansonii':'adansonii','Monstera deliciosa':'monstera','Epipremnum aureum':'pothos','Maranta leuconeura':'maranta','Chamaedorea elegans':'palm','Dracaena marginata':'dracaena','Olea europaea (bonsai)':'olive','Ulmus parvifolia':'elm','Cupressus sempervirens':'cypress','Juniperus communis':'juniper','Echeveria':'succulent','Cactus':'cactus','Nephrolepis exaltata':'fern','Phalaenopsis':'orchid','Ficus elastica':'ficus','Specie sconosciuta':'leafy'};
 const worker=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
-for(const [species,kind] of Object.entries(kinds)){
- context.sample={id:'sample',name:'Nome personale',species};
- assert.equal(vm.runInContext('plantMiniKind(sample)',context),kind,species);
- const file='miniatures/'+kind+'.webp';
- const bytes=fs.readFileSync(path.join(__dirname,'..',file));
- assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.ok(bytes.length<30000);
- assert.ok(worker.includes("'"+file+"'"),'offline: '+file);
-}
+assert.doesNotMatch(worker,/miniatures\//,'no invented images cached');
 assert.match(css,/greenhouse-filled::before/);
 assert.match(css,/greenhouse-lamp/);
 assert.match(css,/miniature-sway/);assert.match(css,/garden-miniature.photo-sticker/);
-const portraits={'Epipremnum aureum':'pothos','Chamaedorea elegans':'palm','Olea europaea (bonsai)':'olive','Ulmus parvifolia':'elm','Pachira aquatica':'pachira','Maranta leuconeura':'maranta','Chamaecyparis lawsoniana':'cypress','Dracaena marginata':'dracaena','Monstera adansonii':'adansonii'};
-for(const [species,kind] of Object.entries(portraits)){
- context.sample={id:'sample',name:'Nome personale',species,photo:'data:image/jpeg;base64,abc'};
- assert.equal(vm.runInContext('plantMiniSrc(sample)',context),'miniatures/portrait-'+kind+'.webp',species);
- const file='miniatures/portrait-'+kind+'.webp',bytes=fs.readFileSync(path.join(__dirname,'..',file));
- assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.ok(bytes.length<30000);
- assert.ok(worker.includes("'"+file+"'"),'offline: '+file);
+assert.match(css,/garden-miniature.real-photo/);
+for(const species of ['Epipremnum aureum','Chamaedorea elegans','Olea europaea (bonsai)','Ulmus parvifolia','Pachira aquatica','Maranta leuconeura','Chamaecyparis lawsoniana','Dracaena marginata','Monstera adansonii','Specie futura']){
+ context.sample={id:'sample',name:'Nome personale',species,photo:'data:image/jpeg;base64,random'};
+ const markup=vm.runInContext('gardenMiniature(sample)',context);
+ assert.match(markup,/src="data:image\/jpeg;base64,random"/,species);
+ assert.doesNotMatch(markup,/miniatures\/|portrait-/);
 }
-context.sample={id:'sample',name:'Nome personale',species:'Monstera deliciosa'};
-assert.equal(vm.runInContext('plantMiniSrc(sample)',context),'miniatures/monstera.webp');
 for(const file of ['plant-sticker-core.js','plant-stickers.js','plant-sticker-worker.js'])assert.ok(worker.includes("'"+file+"'"));
-console.log('OK: 9 ritratti illustrati, nessuna fotografia grezza nella serra; fallback specie/cache; serra con 0–14 piante, ordine, 2 colonne, ricerca, riordino, foto e azioni rapide');
+console.log('OK: solo foto personali e segnaposto neutri, nessuna illustrazione inventata; serra con 0–14 piante, ordine, 2 colonne, ricerca, riordino, foto e azioni rapide');

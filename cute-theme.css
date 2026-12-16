@@ -1002,12 +1002,18 @@ body{background-image:radial-gradient(ellipse at 2% 12%,color-mix(in srgb,var(--
 @keyframes miniature-sway{0%,79%,100%{transform:rotate(0)}85%{transform:rotate(-1.6deg)}93%{transform:rotate(1.3deg)}}
 @media(prefers-reduced-motion:reduce){#home .garden-pot .garden-miniature,#home .garden-pot .garden-pot-actions .cute-icon{animation:none!important}}
 
-/* v70: curated 3D portraits and explicitly selected photo stickers.
+/* v71: exclusively real photographs and their alpha-only cutouts.
    Keep the same size, light, touch target and staggered motion as v67. */
 #home .garden-miniature.photo-sticker{filter:drop-shadow(0 1px 0 #f4e3bf9c) drop-shadow(0 3px 2px #30201250) drop-shadow(1px 4px 5px #30201225)}
 #home .garden-pot.care-due .garden-miniature.photo-sticker{filter:drop-shadow(0 1px 0 #f2dbb77a) drop-shadow(0 3px 2px #30201245) drop-shadow(0 0 5px color-mix(in srgb,var(--care-accent) 40%,transparent))}
-#home .garden-miniature.illustrated-sticker{filter:drop-shadow(0 3px 2px #30201250) drop-shadow(1px 5px 5px #30201220)}
-#home .garden-pot.care-due .garden-miniature.illustrated-sticker{filter:drop-shadow(0 3px 2px #30201245) drop-shadow(0 0 5px color-mix(in srgb,var(--care-accent) 40%,transparent))}
+#home .garden-miniature.real-photo{
+ width:auto;max-width:96%;height:clamp(92px,28vw,142px);object-fit:contain;object-position:center bottom;border-radius:12px;
+ filter:drop-shadow(0 3px 4px #30201250);animation:none
+}
+#home #plants.compact-grid .garden-miniature.real-photo{height:clamp(63px,23vw,110px)}
+#home .garden-no-photo{display:grid;place-items:center;width:100%;height:clamp(92px,28vw,142px);color:var(--mut);font-size:30px}
+#home #plants.compact-grid .garden-no-photo{height:clamp(63px,23vw,110px)}
+#home .garden-no-photo>.cute-icon{width:37px;height:37px;opacity:.65}
 #photoDialog .sticker-open-button{margin-top:7px;min-height:44px;width:100%}
 #stickerDialog .sticker-editor{display:flex;flex-direction:column;gap:8px}
 #stickerDialog .sticker-stage{position:relative;display:grid;place-items:center;min-height:80px;overflow:hidden;padding:7px;border-radius:16px;border:1px solid var(--line);background-color:var(--paper);background-image:conic-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 25%,transparent 0 50%,color-mix(in srgb,var(--ink) 9%,transparent) 0 75%,transparent 0);background-size:18px 18px}

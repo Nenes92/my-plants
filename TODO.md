@@ -49,4 +49,6 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 
 - [ ] v69 — Provare le foto personali effettive su Android e tablet: ritaglio per piante con sfondo complesso o foglie sottili, correzione/salvataggio dalla fotocamera, persistenza, sostituzione della foto, eliminazione profilo/pianta e uso offline. Le correzioni manuali sono locali; algoritmo verificato su immagini sintetiche; l’utente ha confermato risultati insoddisfacenti sulle proprie foto. Dalla v70 il ritaglio è solo facoltativo.
 
-- [ ] v70 — Confermare su Android i nove ritratti 3D (forme, colori dei vasi, leggibilità), apertura foto, uso volontario del ritaglio e ripristino dell’illustrazione. Verificare anche specie nuove e cache offline. Test Node e ispezione visiva degli asset superati.
+- [ ] v70 — L’utente ha rifiutato i ritratti 3D perché non erano fotografici. Dalla v71 le illustrazioni sono escluse dalla serra; test precedenti sugli asset non confermano accettazione utente.
+
+- [ ] v71 — Verificare sul POCO: download iniziale runtime WASM/peso U²-NetP, tempi di inferenza, qualità dei nove sticker reali (foglie sottili/forate, vaso e tronco autentici), fallback della foto originale se maschera incerta o offline, editor/foto intera e nuova foto, cache e profilo. Contratto worker ONNX simulato e regressioni Node superati; inferenza reale non eseguita nel workspace.

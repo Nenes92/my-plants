@@ -137,5 +137,58 @@ function eraseRegion(mask,rgba,w,h,x,y,tolerance=37){
  }
  return b;
 }
-const api={segment,bounds,coverage,brush,eraseRegion};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PlantStickerCore=api;
+/* U2-NetP uses RGB ImageNet normalization at 320×320. Only the
+   saliency mask is inferred; RGB always comes from the original photo. */
+function modelInput(rgba,w=320,h=320){
+ const n=w*h;if(w!==320||h!==320||rgba.length!==n*4)throw Error('Dimensione modello non valida');
+ const out=new Float32Array(n*3),mean=[.485,.456,.406],std=[.229,.224,.225];let max=1;
+ for(let i=0;i<n;i++)for(let c=0;c<3;c++)max=Math.max(max,rgba[i*4+c]);
+ for(let c=0;c<3;c++)for(let i=0;i<n;i++)out[c*n+i]=(rgba[i*4+c]/max-mean[c])/std[c];
+ return out;
+}
+function saliencyMask(scores,w,h){
+ const n=w*h;if(scores.length!==n)throw Error('Maschera modello non valida');
+ let lo=Infinity,hi=-Infinity;
+ for(const v of scores){if(!Number.isFinite(v))throw Error('Maschera modello non valida');lo=Math.min(lo,v);hi=Math.max(hi,v)}
+ const mask=new Uint8Array(n),hard=new Uint8Array(n);
+ if(hi-lo<.23||hi<.40)return {mask,accepted:false,reason:'incerto'};
+ let foreground=0,background=0,uncertain=0,edges=0,edgeOn=0;
+ for(let i=0;i<n;i++){
+  const q=(scores[i]-lo)/(hi-lo),t=Math.max(0,Math.min(1,(q-.15)/.70));
+  mask[i]=Math.round(255*t*t*(3-2*t));hard[i]=q>.54?255:0;
+  if(q>.78)foreground++;else if(q<.22)background++;else uncertain++;
+  const x=i%w,y=Math.floor(i/w);
+  if(x===0||x===w-1||y===0||y===h-1){edges++;if(q>.45)edgeOn++}
+ }
+ // Avoid scattered islands, but preserve genuine disconnected leaf details.
+ const seen=new Uint8Array(n),queue=new Int32Array(n),sizes=[],support=new Uint8Array(n);let total=0;
+ for(let i=0;i<n;i++){
+  if(!hard[i]||seen[i])continue;
+  let a=0,b=1;queue[0]=i;seen[i]=1;
+  while(a<b){
+   const v=queue[a++],x=v%w;
+   for(const j of [x?v-1:-1,x<w-1?v+1:-1,v-w,v+w])if(j>=0&&j<n&&hard[j]&&!seen[j]){seen[j]=1;queue[b++]=j}
+  }
+  sizes.push(b);total+=b;
+  if(b>=Math.max(10,Math.round(n*.0006)))for(let k=0;k<b;k++)support[queue[k]]=1;
+ }
+ const largest=sizes.reduce((a,b)=>Math.max(a,b),0);
+ // Suppress isolated weak haze and tiny islands, without hardening the
+ // natural soft edge. A rejected mask is never displayed automatically.
+ let reach=support;
+ for(let pass=0;pass<4;pass++){
+  const next=reach.slice();
+  for(let i=0;i<n;i++)if(!reach[i]){
+   const x=i%w;
+   if((x&&reach[i-1])||(x<w-1&&reach[i+1])||(i>=w&&reach[i-w])||(i+w<n&&reach[i+w]))next[i]=1;
+  }
+  reach=next;
+ }
+ let mass=0,removed=0;
+ for(let i=0;i<n;i++){mass+=mask[i];if(!reach[i]){removed+=mask[i];mask[i]=0}}
+ const unsupported=removed/Math.max(1,mass);
+ const accepted=foreground/n>.035&&foreground/n<.84&&background/n>.11&&uncertain/n<.30&&edgeOn/Math.max(1,edges)<.30&&largest/Math.max(1,total)>.56&&unsupported<.13;
+ return {mask,accepted,reason:accepted?'':'incerto',metrics:{foreground:foreground/n,background:background/n,uncertain:uncertain/n,border:edgeOn/Math.max(1,edges),connected:largest/Math.max(1,total),unsupported}};
+}
+const api={segment,bounds,coverage,brush,eraseRegion,modelInput,saliencyMask};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PlantStickerCore=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

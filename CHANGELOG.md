@@ -1,4 +1,9 @@
 # Registro modifiche
+## 2026-12-16 — Soltanto fotografie autentiche (v71)
+- L’utente ha rifiutato i ritratti illustrati v70. Rimosso ogni ritratto inventato dalla Home e dalla cache; foto personale realmente archiviata o segnaposto neutro se manca.
+- Segmentazione del soggetto U²-NetP/ONNX Runtime Web nel worker, file originali intatti, maschera alpha e ombra tridimensionale. Peso verificato SHA-256, nessuna trasmissione delle foto. Foto reale visibile subito, conservata se rete/modello o qualità maschera insufficienti. Editor e scelta foto intera disponibili; bozze automatiche cromatiche v1 ignorate.
+- Cache v71, test Node del rendering, maschere, soglie, cache, regressioni e contratto worker simulato superati. Non verificata l’inferenza reale su Android o la qualità sulle fotografie dell’utente.
+
 ## 2026-12-16 — Ritratti 3D della serra (v70)
 - L’utente ha segnalato ritagli automatici v69 di scarsa qualità su foto reali. Realizzati nove ritratti botanici 3D originali, ispirati a forme e colori dei vasi del suo screenshot: pothos bianco, palma in terracotta, olivo in ciotola gialla, olmo crema, pachira blu, maranta bianca, falso cipresso, dracena e Monstera adansonii. WebP trasparenti 192 px, ottimizzati e in cache.
 - Il ritratto illustrato è predefinito; non applicare bozze automatiche. Ritaglio fotografico disponibile su scelta e salvataggio espliciti, ripristino del ritratto 3D dall’editor. Altre specie usano le miniature esistenti. Serra, layout, navigazione e foto originali invariati.

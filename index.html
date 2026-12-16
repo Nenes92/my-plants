@@ -1034,63 +1034,12 @@ function wateringOrder(plants,query='',draft=null){
 let homePlantFilter='';
 /* The shelves are a presentation of the existing ordered/filtered list.
    Never store fictitious positions or hardcode the current nine plants. */
-/* Species miniatures are decorative illustrations, never estimates of health or
-   photos of the individual plant. Use the catalog identity before free-form names. */
-function plantMiniKind(p){
- const c=catalogForPlant(p);
- const key=String(c?[c[0],c[1],c[8]||''].join(' '):(p.species||p.name||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const rules=[
-  [/monstera adansonii|monkey mask/, 'adansonii'],
-  [/monstera/, 'monstera'],
-  [/epipremnum|pothos|scindapsus|filodendro|philodendron/, 'pothos'],
-  [/maranta|calathea|ctenanthe|stromanthe/, 'maranta'],
-  [/chamaedorea|areca|kentia|howea|palma|dypsis/, 'palm'],
-  [/dracaena|dracena|cordyline|yucca|sansevieria|tronchetto/, 'dracaena'],
-  [/olea|olivo|ulivo/, 'olive'],
-  [/ulmus|olmo|zelkova/, 'elm'],
-  [/cupress|cipresso|chamaecyparis|thuja/, 'cypress'],
-  [/juniper|ginepro/, 'juniper'],
-  [/cactus|cactace|opuntia|mammillaria|cereus|echinocactus/, 'cactus'],
-  [/nephrolepis|felce|asplenium|adiantum|pteris/, 'fern'],
-  [/orchidea|orchid|phalaenopsis|dendrobium|cymbidium/, 'orchid'],
-  [/ficus|fico/, 'ficus'],
-  [/echeveria|aloe|crassula|haworthia|sedum|succulent|agave|kalanchoe/, 'succulent']
- ];
- const match=rules.find(([re])=>re.test(key));
- if(match)return match[1];
- if(/bonsai/.test(key)||(c&&c[7]==='Bonsai'))return 'elm';
- if(c&&c[7]==='Succulente')return 'succulent';
- return 'leafy';
-}
-/* Curated 3D portraits reinterpret the reference shapes and pots, not the
-   imperfect automatic photo cutout. Match species (not account, ID or order). */
-function plantPortraitKind(p){
- const c=catalogForPlant(p);
- const key=String(c?[c[0],c[1],c[8]||''].join(' '):(p.species||p.name||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const rules=[
-  [/epipremnum|pothos/,'pothos'],
-  [/chamaedorea elegans|chamaedorea/,'palm'],
-  [/olea europaea|bonsai.*(?:ulivo|olivo)|(?:ulivo|olivo).*bonsai/,'olive'],
-  [/ulmus parvifolia|ulmus|olmo|zelkova/,'elm'],
-  [/pachira aquatica|pachira/,'pachira'],
-  [/maranta leuconeura|maranta/,'maranta'],
-  [/chamaecyparis|falso cipresso|cupressus/,'cypress'],
-  [/dracaena marginata|dracena/,'dracaena'],
-  [/monstera adansonii|monkey mask/,'adansonii']
- ];
- const match=rules.find(([re])=>re.test(key));
- if(match)return match[1];
- // A short, uncatalogued common name still has a useful portrait.
- const label=String(p.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
- if((!c&&/^monstera$/.test(key.trim()))||(label==='monstera'&&/monstera/.test(key)))return 'adansonii';
- if((!c&&/^dracaena$/.test(key.trim()))||(/^dracena$/.test(label)&&/dracaena/.test(key)&&!/trifasciata/.test(key)))return 'dracaena';
- return null;
-}
-function plantMiniSrc(p){const portrait=plantPortraitKind(p);return portrait?'miniatures/portrait-'+portrait+'.webp':'miniatures/'+plantMiniKind(p)+'.webp'}
+/* Only the owner's actual image is ever a plant portrait. If local
+   background segmentation is uncertain, keep the genuine photo in view. */
 function gardenMiniature(p){
- const id=esc(p.id),name=esc(p.name),own=validPersonal(p.photo),src=plantMiniSrc(p);
- const image='<img class="garden-miniature illustrated-sticker" '+(own?'data-sticker-id="'+id+'" ':'')+'src="'+src+'" width="192" height="192" alt="" decoding="async" draggable="false" title="Ritratto illustrato della pianta">';
- return '<button type="button" class="garden-miniature-button" data-action="detail" data-id="'+id+'" aria-label="Apri scheda di '+name+'">'+image+'</button><button type="button" class="garden-photo-link" data-action="zoomPlant" data-id="'+id+'" aria-label="'+(own?'Foto e sticker di ':'Aggiungi la foto di ')+name+'" title="'+(own?'Foto e sticker':'Aggiungi foto')+'"><span aria-hidden="true">📷</span></button>';
+ const id=esc(p.id),name=esc(p.name),own=validPersonal(p.photo);
+ const visual=own?'<img class="garden-miniature real-photo sticker-pending" data-sticker-id="'+id+'" src="'+esc(p.photo)+'" width="192" height="192" alt="" decoding="async" draggable="false" title="Fotografia originale">':'<span class="garden-no-photo" aria-hidden="true">📷</span>';
+ return '<button type="button" class="garden-miniature-button" data-action="detail" data-id="'+id+'" aria-label="Apri scheda di '+name+'">'+visual+'</button><button type="button" class="garden-photo-link" data-action="zoomPlant" data-id="'+id+'" aria-label="'+(own?'Foto e sticker di ':'Aggiungi la foto di ')+name+'" title="'+(own?'Foto e sticker':'Aggiungi foto')+'"><span aria-hidden="true">📷</span></button>';
 }
 function gardenShelfMarkup(items,columns,renderPot){
  const width=columns===2?2:3;

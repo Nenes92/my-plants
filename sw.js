@@ -1,7 +1,7 @@
 /* My Plants share target: Amara-style IndexedDB inbox, isolated from garden data. */
-const CACHE='myplants-v70';
+const CACHE='myplants-v71';
 const BASE=new URL('./',self.location.href);
-const ASSETS=['./','index.html','cloud-sync.js','plant-notifications.js','profiles-v21.js','archive.js','share-photos.js','plant-sticker-core.js','plant-stickers.js','plant-sticker-worker.js','cute-theme.css','cute-icons.js','disease-guide.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png','notification-badge.png','miniatures/adansonii.webp','miniatures/monstera.webp','miniatures/pothos.webp','miniatures/maranta.webp','miniatures/palm.webp','miniatures/dracaena.webp','miniatures/olive.webp','miniatures/elm.webp','miniatures/cypress.webp','miniatures/juniper.webp','miniatures/succulent.webp','miniatures/cactus.webp','miniatures/fern.webp','miniatures/orchid.webp','miniatures/ficus.webp','miniatures/leafy.webp','miniatures/portrait-pothos.webp','miniatures/portrait-palm.webp','miniatures/portrait-olive.webp','miniatures/portrait-elm.webp','miniatures/portrait-pachira.webp','miniatures/portrait-maranta.webp','miniatures/portrait-cypress.webp','miniatures/portrait-dracaena.webp','miniatures/portrait-adansonii.webp'].map(p=>new URL(p,BASE).href);
+const ASSETS=['./','index.html','cloud-sync.js','plant-notifications.js','profiles-v21.js','archive.js','share-photos.js','plant-sticker-core.js','plant-stickers.js','plant-sticker-worker.js','cute-theme.css','cute-icons.js','disease-guide.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png','notification-badge.png'].map(p=>new URL(p,BASE).href);
 const SHARE_DB='myplants-share-inbox-v1';
 function saveSharedFiles(row){
  return new Promise((resolve,reject)=>{
