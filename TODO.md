@@ -47,4 +47,6 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 
 - [ ] v67 — Verificare su Android la serra illuminata in entrambi i temi e a 320 px/tablet: miniature per le specie salvate, foto/zoom e carica foto dalla fotocamera, controllo acqua/terriccio, ricerca, 2/3 colonne, riordino e offline. Test di rendering markup e cache asset superati; non verificato layout su browser reale.
 
-- [ ] v69 — Provare le foto personali effettive su Android e tablet: ritaglio per piante con sfondo complesso o foglie sottili, correzione/salvataggio dalla fotocamera, persistenza, sostituzione della foto, eliminazione profilo/pianta e uso offline. Le correzioni manuali sono locali; algoritmo verificato su immagini sintetiche, non sulle foto private dell’utente.
+- [ ] v69 — Provare le foto personali effettive su Android e tablet: ritaglio per piante con sfondo complesso o foglie sottili, correzione/salvataggio dalla fotocamera, persistenza, sostituzione della foto, eliminazione profilo/pianta e uso offline. Le correzioni manuali sono locali; algoritmo verificato su immagini sintetiche; l’utente ha confermato risultati insoddisfacenti sulle proprie foto. Dalla v70 il ritaglio è solo facoltativo.
+
+- [ ] v70 — Confermare su Android i nove ritratti 3D (forme, colori dei vasi, leggibilità), apertura foto, uso volontario del ritaglio e ripristino dell’illustrazione. Verificare anche specie nuove e cache offline. Test Node e ispezione visiva degli asset superati.

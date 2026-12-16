@@ -648,7 +648,7 @@ function attachPhotoPinch(stage,im){
  for(const type of ['touchend','touchcancel'])stage.addEventListener(type,()=>{pinch=pan=null},{passive:true});
  im.addEventListener('load',reset);return {reset,zoomed:()=>scale>1};
 }
-function showPhoto(title,personal,c,plantId=null){const d=$('photoDialog'),token=++zoomRequest;d.innerHTML='<button class="ghost close" data-close="photoDialog" aria-label="Chiudi">✕</button><h2>'+esc(title)+'</h2><div id="zoomContent"></div><p id="zoomCaption" class="muted"></p>'+(plantId?'<button class="secondary" data-action="addPhoto" data-id="'+esc(plantId)+'">📷 '+(personal?'Sostituisci la tua foto':'Carica la tua foto')+'</button>':'')+(plantId&&validPersonal(personal)?'<button type="button" class="secondary sticker-open-button" data-action="editSticker" data-id="'+esc(plantId)+'">✂️ Modifica sticker della serra</button>':'');if(!d.open)showAppModal(d);const content=$('zoomContent'),caption=$('zoomCaption');function image(url,alt,fallback){content.innerHTML='';const im=document.createElement('img');im.className='zoom-image';im.alt=alt;im.referrerPolicy='no-referrer';im.onerror=()=>{if(fallback&&im.src!==fallback){im.src=fallback;fallback=null}else content.textContent='Immagine non disponibile.'};content.append(im);attachPhotoPinch(content,im);im.src=url}if(validPersonal(personal)){image(personal,title);caption.textContent='La tua foto personale · salvata sul dispositivo';return}content.innerHTML='<div class="photo-placeholder" style="height:210px;border-radius:16px">'+plantEmoji(c)+'</div>';caption.textContent=c?'Caricamento della foto di riferimento…':'Nessuna foto personale o specie identificata.';if(c)reference(c).then(r=>{if(token!==zoomRequest||!d.open)return;if(!r){caption.textContent='Foto di riferimento non disponibile. Aggiungi la tua foto per personalizzare la pianta.';return}image(r.large,c[0],r.original||r.thumb);caption.textContent='Foto di esempio della specie (non della tua pianta o necessariamente della sua forma bonsai). '+r.artist+' · '+r.license+' · ';let link=document.createElement('a');link.href=r.source;link.target='_blank';link.rel='noopener';link.textContent='Fonte '+(r.provider||'Wikimedia Commons');caption.append(link)})}
+function showPhoto(title,personal,c,plantId=null){const d=$('photoDialog'),token=++zoomRequest;d.innerHTML='<button class="ghost close" data-close="photoDialog" aria-label="Chiudi">✕</button><h2>'+esc(title)+'</h2><div id="zoomContent"></div><p id="zoomCaption" class="muted"></p>'+(plantId?'<button class="secondary" data-action="addPhoto" data-id="'+esc(plantId)+'">📷 '+(personal?'Sostituisci la tua foto':'Carica la tua foto')+'</button>':'')+(plantId&&validPersonal(personal)?'<button type="button" class="secondary sticker-open-button" data-action="editSticker" data-id="'+esc(plantId)+'">✂️ Personalizza sticker della serra</button>':'');if(!d.open)showAppModal(d);const content=$('zoomContent'),caption=$('zoomCaption');function image(url,alt,fallback){content.innerHTML='';const im=document.createElement('img');im.className='zoom-image';im.alt=alt;im.referrerPolicy='no-referrer';im.onerror=()=>{if(fallback&&im.src!==fallback){im.src=fallback;fallback=null}else content.textContent='Immagine non disponibile.'};content.append(im);attachPhotoPinch(content,im);im.src=url}if(validPersonal(personal)){image(personal,title);caption.textContent='La tua foto personale · salvata sul dispositivo';return}content.innerHTML='<div class="photo-placeholder" style="height:210px;border-radius:16px">'+plantEmoji(c)+'</div>';caption.textContent=c?'Caricamento della foto di riferimento…':'Nessuna foto personale o specie identificata.';if(c)reference(c).then(r=>{if(token!==zoomRequest||!d.open)return;if(!r){caption.textContent='Foto di riferimento non disponibile. Aggiungi la tua foto per personalizzare la pianta.';return}image(r.large,c[0],r.original||r.thumb);caption.textContent='Foto di esempio della specie (non della tua pianta o necessariamente della sua forma bonsai). '+r.artist+' · '+r.license+' · ';let link=document.createElement('a');link.href=r.source;link.target='_blank';link.rel='noopener';link.textContent='Fonte '+(r.provider||'Wikimedia Commons');caption.append(link)})}
 function openCatalogDetail(c){if(!c)return;let d=$('catalogDialog');d.innerHTML='<button class="ghost close" data-close="catalogDialog" aria-label="Chiudi">✕</button><div class="catalog-top detail-photo">'+catalogPhoto(c)+'<div><h2>'+esc(c[1])+'</h2><small>'+esc(c[0])+'</small><p><span class="pill">'+esc(category(c))+'</span></p></div></div>'+sheet(c)+'<button data-action="fromCat" data-id="'+catalog.indexOf(c)+'">＋ Aggiungi alle mie piante</button>';if(!d.open)showAppModal(d);hydratePhotos(d)}
 
 let summaryTopic='';
@@ -1062,9 +1062,34 @@ function plantMiniKind(p){
  if(c&&c[7]==='Succulente')return 'succulent';
  return 'leafy';
 }
+/* Curated 3D portraits reinterpret the reference shapes and pots, not the
+   imperfect automatic photo cutout. Match species (not account, ID or order). */
+function plantPortraitKind(p){
+ const c=catalogForPlant(p);
+ const key=String(c?[c[0],c[1],c[8]||''].join(' '):(p.species||p.name||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const rules=[
+  [/epipremnum|pothos/,'pothos'],
+  [/chamaedorea elegans|chamaedorea/,'palm'],
+  [/olea europaea|bonsai.*(?:ulivo|olivo)|(?:ulivo|olivo).*bonsai/,'olive'],
+  [/ulmus parvifolia|ulmus|olmo|zelkova/,'elm'],
+  [/pachira aquatica|pachira/,'pachira'],
+  [/maranta leuconeura|maranta/,'maranta'],
+  [/chamaecyparis|falso cipresso|cupressus/,'cypress'],
+  [/dracaena marginata|dracena/,'dracaena'],
+  [/monstera adansonii|monkey mask/,'adansonii']
+ ];
+ const match=rules.find(([re])=>re.test(key));
+ if(match)return match[1];
+ // A short, uncatalogued common name still has a useful portrait.
+ const label=String(p.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+ if((!c&&/^monstera$/.test(key.trim()))||(label==='monstera'&&/monstera/.test(key)))return 'adansonii';
+ if((!c&&/^dracaena$/.test(key.trim()))||(/^dracena$/.test(label)&&/dracaena/.test(key)&&!/trifasciata/.test(key)))return 'dracaena';
+ return null;
+}
+function plantMiniSrc(p){const portrait=plantPortraitKind(p);return portrait?'miniatures/portrait-'+portrait+'.webp':'miniatures/'+plantMiniKind(p)+'.webp'}
 function gardenMiniature(p){
- const id=esc(p.id),name=esc(p.name),own=validPersonal(p.photo),kind=plantMiniKind(p);
- const image=own?'<img class="garden-miniature sticker-pending" data-sticker-id="'+id+'" src="'+esc(p.photo)+'" width="160" height="160" alt="" decoding="async" draggable="false">':'<img class="garden-miniature" src="miniatures/'+kind+'.webp" width="160" height="160" alt="" decoding="async" draggable="false" title="Illustrazione provvisoria: aggiungi la tua foto">';
+ const id=esc(p.id),name=esc(p.name),own=validPersonal(p.photo),src=plantMiniSrc(p);
+ const image='<img class="garden-miniature illustrated-sticker" '+(own?'data-sticker-id="'+id+'" ':'')+'src="'+src+'" width="192" height="192" alt="" decoding="async" draggable="false" title="Ritratto illustrato della pianta">';
  return '<button type="button" class="garden-miniature-button" data-action="detail" data-id="'+id+'" aria-label="Apri scheda di '+name+'">'+image+'</button><button type="button" class="garden-photo-link" data-action="zoomPlant" data-id="'+id+'" aria-label="'+(own?'Foto e sticker di ':'Aggiungi la foto di ')+name+'" title="'+(own?'Foto e sticker':'Aggiungi foto')+'"><span aria-hidden="true">📷</span></button>';
 }
 function gardenShelfMarkup(items,columns,renderPot){

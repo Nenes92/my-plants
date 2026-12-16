@@ -44,7 +44,7 @@ console.log('OK: cutout locale, foglia forata, vaso, fondo, trasparenza, pennell
  const hash=x=>createHash('sha256').update(x).digest('hex');
  const records=new Map(),photo1='data:image/jpeg;base64,AAAA',photo2='data:image/jpeg;base64,BBBB';
  const A={id:'same',photo:photo1},B={id:'same',photo:photo2};
- const make=(owner,p,tag)=>({id:'sticker:'+owner+':'+p.id,version:1,w:2,h:2,mask:new Uint8Array([0,255,255,0]),hash:hash(p.photo),sticker:'data:image/webp;base64,'+tag});
+ const make=(owner,p,tag)=>({id:'sticker:'+owner+':'+p.id,version:1,w:2,h:2,mask:new Uint8Array([0,255,255,0]),hash:hash(p.photo),sticker:'data:image/webp;base64,'+tag,manual:true});
  for(const r of [make('A',A,'A001'),make('B',B,'B001')])records.set(r.id,r);
  const context=vm.createContext({activeAccount:{id:'A'},state:{plants:[A]},crypto:webcrypto,TextEncoder,Uint8Array,
    plantReq:async(method,op,key)=>{assert.equal(method,'settings');assert.equal(op,'get');return records.get(key)},setTimeout,clearTimeout});
@@ -58,5 +58,13 @@ console.log('OK: cutout locale, foglia forata, vaso, fondo, trasparenza, pennell
  const updated={id:'same',photo:'data:image/jpeg;base64,CCCC'};const row=make('B',updated,'B002');records.set(row.id,row);
  img=el();hydrate(img,'B',updated);await new Promise(r=>setTimeout(r,25));assert.match(img.src,/B002$/);
  assert.equal(img.classList.contains('photo-sticker'),true);
- console.log('OK: cache sticker distinta per account e impronta foto, sostituzione foto, nessuna applicazione di risultati obsoleti');
+ // Old automatically cut drafts must not replace the quality illustrated portrait.
+ const auto={id:'auto',photo:photo1};const draft=make('B',auto,'AUTO');draft.manual=false;records.set(draft.id,draft);
+ img=el();img.dataset.stickerId='auto';img.src='miniatures/portrait-pothos.webp';
+ hydrate(img,'B',auto);await new Promise(r=>setTimeout(r,25));
+ assert.equal(img.src,'miniatures/portrait-pothos.webp');
+ assert.equal(img.classList.contains('photo-sticker'),false);
+ assert.match(client,/manualOnly\(owner,p\)\.then/);
+ assert.match(client,/data-sticker-illustration/);
+ console.log('OK: cache sticker distinta per account e impronta foto, sostituzione foto, nessuna applicazione di risultati obsoleti; bozze automatiche ignorate');
 })().catch(err=>{console.error(err);process.exitCode=1});

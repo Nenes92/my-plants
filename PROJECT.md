@@ -35,3 +35,5 @@ Questa mappa deriva da file e commit osservati, non da test funzionali. Consulta
 ## Sticker fotografici della serra (v69)
 - plant-sticker-core.js: segmentazione deterministica per modelli di colore e contorni, senza rete o generazione di immagini; plant-sticker-worker.js esegue il ritaglio fuori dal thread UI, plant-stickers.js cura anteprima, maschera e modifiche. Sorgente: foto personale di profilo; fallback per foto assente o ritaglio non valido.
 - Cache derivata nella store settings di IndexedDB (prefisso sticker: + account + pianta), verificata tramite impronta del file. Il ritaglio si rigenera se cambia foto; si rimuove al cancellare pianta/foto o profilo. Nessuna modifica alle foto originali, alle entità cloud, al formato del backup o alle notifiche. Le correzioni manuali restano sul dispositivo, il backup originale permette di ricreare automaticamente lo sticker.
+
+- v70: il caricamento Home non esegue più segmentazione automatica; ritratto 3D curato per specie e vasi, con fallback illustrato, e solo maschere salvate esplicitamente (manual=true, impronta valida) possono sostituirlo. Editor locale e pulizia dati derivati invariati.

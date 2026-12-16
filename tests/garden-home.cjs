@@ -28,12 +28,12 @@ for(const action of ['zoomPlant','water','waterRecheck','carePlan'])assert.equal
 assert.equal(count(html,/data-action="detail"/g),18);
 assert.equal(count(html,/class="greenhouse-roof"/g),1);
 assert.equal(count(html,/class="greenhouse-lamp"/g),3);
-assert.equal(count(html,/class="garden-miniature(?: sticker-pending)?"/g),9);
+assert.equal(count(html,/class="garden-miniature illustrated-sticker"/g),9);
 assert.equal(count(html,/data-sticker-id=/g),1);
-assert.match(html,/data-sticker-id="plant-0" src="data:image\/jpeg;base64,abc"/);
+assert.match(html,/data-sticker-id="plant-0" src="miniatures\/leafy.webp"/);
 assert.equal(count(html,/data-action="addPhoto"/g),0);
-assert.doesNotMatch(html,/personal-photo|data-reference=/);
-assert.match(html,/miniatures\/pothos.webp/);
+assert.doesNotMatch(html,/personal-photo|data-reference=|data:image/);
+assert.match(html,/miniatures\/portrait-pothos.webp/);
 assert.match(vm.runInContext('photo(state.plants[0])',context),/personal-photo/);
 assert.match(vm.runInContext('photo(state.plants[1])',context),/data-reference="0"/);
 assert.match(vm.runInContext('photo(state.plants[1])',context),/data-action="addPhoto"/);
@@ -86,5 +86,15 @@ for(const [species,kind] of Object.entries(kinds)){
 assert.match(css,/greenhouse-filled::before/);
 assert.match(css,/greenhouse-lamp/);
 assert.match(css,/miniature-sway/);assert.match(css,/garden-miniature.photo-sticker/);
+const portraits={'Epipremnum aureum':'pothos','Chamaedorea elegans':'palm','Olea europaea (bonsai)':'olive','Ulmus parvifolia':'elm','Pachira aquatica':'pachira','Maranta leuconeura':'maranta','Chamaecyparis lawsoniana':'cypress','Dracaena marginata':'dracaena','Monstera adansonii':'adansonii'};
+for(const [species,kind] of Object.entries(portraits)){
+ context.sample={id:'sample',name:'Nome personale',species,photo:'data:image/jpeg;base64,abc'};
+ assert.equal(vm.runInContext('plantMiniSrc(sample)',context),'miniatures/portrait-'+kind+'.webp',species);
+ const file='miniatures/portrait-'+kind+'.webp',bytes=fs.readFileSync(path.join(__dirname,'..',file));
+ assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.ok(bytes.length<30000);
+ assert.ok(worker.includes("'"+file+"'"),'offline: '+file);
+}
+context.sample={id:'sample',name:'Nome personale',species:'Monstera deliciosa'};
+assert.equal(vm.runInContext('plantMiniSrc(sample)',context),'miniatures/monstera.webp');
 for(const file of ['plant-sticker-core.js','plant-stickers.js','plant-sticker-worker.js'])assert.ok(worker.includes("'"+file+"'"));
-console.log('OK: foto personali come sorgente sticker; fallback specie/cache; serra con 0–14 piante, ordine, 2 colonne, ricerca, riordino, foto e azioni rapide');
+console.log('OK: 9 ritratti illustrati, nessuna fotografia grezza nella serra; fallback specie/cache; serra con 0–14 piante, ordine, 2 colonne, ricerca, riordino, foto e azioni rapide');

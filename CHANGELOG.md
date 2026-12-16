@@ -1,4 +1,9 @@
 # Registro modifiche
+## 2026-12-16 — Ritratti 3D della serra (v70)
+- L’utente ha segnalato ritagli automatici v69 di scarsa qualità su foto reali. Realizzati nove ritratti botanici 3D originali, ispirati a forme e colori dei vasi del suo screenshot: pothos bianco, palma in terracotta, olivo in ciotola gialla, olmo crema, pachira blu, maranta bianca, falso cipresso, dracena e Monstera adansonii. WebP trasparenti 192 px, ottimizzati e in cache.
+- Il ritratto illustrato è predefinito; non applicare bozze automatiche. Ritaglio fotografico disponibile su scelta e salvataggio espliciti, ripristino del ritratto 3D dall’editor. Altre specie usano le miniature esistenti. Serra, layout, navigazione e foto originali invariati.
+- Test Node e ispezione degli asset completati; resa finale Android da confermare.
+
 ## 2026-12-16 — Sticker fotografici della serra (v69)
 - La serra v67 resta invariata; il vasetto generico diventa uno sticker trasparente ricavato dalla foto di profilo reale, con ombre leggere e oscillazione. Miniatura provvisoria solo in assenza di foto personale. Se il ritaglio non è valido, resta visibile la foto.
 - Ritaglio stimato localmente (worker e algoritmo colore/contorni, nessun invio o generazione); editor dalla fotocamera: tocco per sfondo simile, pennello togli/ripristina, annulla, anteprima, salvataggio. Cache per account, pianta e impronta; nessuna modifica alle foto, al backup o al cloud.

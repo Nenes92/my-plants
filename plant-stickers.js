@@ -4,7 +4,7 @@
 const PlantStickers=(()=>{
  'use strict';
  const VERSION=1,MAX_SOURCE=320,MAX_SEGMENT=176;
- const entries=new Map();let ownerNow='',listKey='',queue=Promise.resolve(),worker=null,workerId=0;
+ const entries=new Map(),manualEntries=new Map();let ownerNow='',listKey='',queue=Promise.resolve(),worker=null,workerId=0;
  const valid=value=>typeof value==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(value);
  const prefix=owner=>'sticker:'+encodeURIComponent(owner)+':';
  const key=(owner,id)=>prefix(owner)+encodeURIComponent(id);
@@ -90,17 +90,28 @@ const PlantStickers=(()=>{
   queue=job.promise.then(()=>{},()=>{});
   return job.promise;
  }
+ // The home never runs a cutout job: automatic drafts were visibly unreliable
+ // on complex real backgrounds. Only an explicitly saved manual choice wins
+ // over the carefully illustrated portrait.
+ function manualOnly(owner,p){
+  const id=key(owner,p.id),entry=manualEntries.get(id);
+  if(entry&&entry.photo===p.photo)return entry.promise;
+  const job={photo:p.photo,promise:null};manualEntries.set(id,job);
+  job.promise=(async()=>{
+   try{const hash=await digest(p.photo),row=await plantReq('settings','get',id);return isCached(row,hash)&&row.manual===true&&row.sticker?row:null}catch(e){return null}
+  })();
+  return job.promise;
+ }
  function apply(img,row){
-  if(!img.isConnected)return;
-  img.classList.remove('sticker-pending');
-  if(row?.sticker){img.src=row.sticker;img.classList.add('photo-sticker');img.classList.remove('sticker-photo-fallback')}
-  else img.classList.add('sticker-photo-fallback');
+  if(!img.isConnected||!row?.manual||!row.sticker)return;
+  img.src=row.sticker;img.classList.add('photo-sticker');img.classList.remove('illustrated-sticker');
+  img.title='Sticker fotografico personalizzato';
  }
  // Cache keys are scoped to the logged-in profile. Delete derived data when
  // a plant/photo disappears; leave other profiles' data completely alone.
  function prune(owner,plants){
   const ids=new Set(plants.filter(p=>valid(p.photo)).map(p=>key(owner,p.id)));
-  for(const id of entries.keys())if(id.startsWith(prefix(owner))&&!ids.has(id))entries.delete(id);
+  for(const map of [entries,manualEntries])for(const id of map.keys())if(id.startsWith(prefix(owner))&&!ids.has(id))map.delete(id);
   const signature=JSON.stringify([...ids].sort());if(ownerNow===owner&&listKey===signature)return;
   ownerNow=owner;listKey=signature;
   try{
@@ -109,23 +120,23 @@ const PlantStickers=(()=>{
   }catch(e){}
  }
  function deleteInTransaction(tx,owner){
-  for(const id of entries.keys())if(id.startsWith(prefix(owner)))entries.delete(id);
+  for(const map of [entries,manualEntries])for(const id of map.keys())if(id.startsWith(prefix(owner)))map.delete(id);
   const os=tx.objectStore('settings'),req=os.openKeyCursor(IDBKeyRange.bound(prefix(owner),prefix(owner)+'\uffff'));
   req.onsuccess=()=>{const cursor=req.result;if(cursor){os.delete(cursor.primaryKey);cursor.continue()}};
  }
  function hydrate(root,plants,owner){
   if(!owner)return;
-  if(owner!==ownerNow){entries.clear();listKey=''}
+  if(owner!==ownerNow){entries.clear();manualEntries.clear();listKey=''}
   prune(owner,plants);
   const byId=new Map(plants.map(p=>[p.id,p]));
   for(const img of root.querySelectorAll('img[data-sticker-id]')){
    const p=byId.get(img.dataset.stickerId);if(!p||!valid(p.photo))continue;
-   ensure(owner,p).then(row=>{if(current(owner,p)&&img.isConnected)apply(img,row)});
+   manualOnly(owner,p).then(row=>{if(current(owner,p)&&img.isConnected)apply(img,row)});
   }
  }
  async function edit(p,owner,d){
   if(!valid(p.photo)||!current(owner,p))return;
-  d.innerHTML='<button class="ghost close" data-close="stickerDialog" aria-label="Chiudi">✕</button><h2 id="stickerTitle">✂️ Sticker della serra</h2><p class="muted">Togli lo sfondo alla tua foto: la pianta originale resta intatta.</p><div class="sticker-editor" aria-busy="true"><p role="status">Preparo il ritaglio…</p></div>';
+  d.innerHTML='<button class="ghost close" data-close="stickerDialog" aria-label="Chiudi">✕</button><h2 id="stickerTitle">✂️ Sticker della serra</h2><p class="muted">La serra usa il ritratto 3D. Se preferisci un tuo ritaglio fotografico, puoi prepararlo qui senza modificare la foto originale.</p><div class="sticker-editor" aria-busy="true"><p role="status">Preparo il ritaglio…</p></div>';
   showAppModal(d);const panel=d.querySelector('.sticker-editor'),alive=()=>d.open&&d.contains(panel)&&current(owner,p);
   try{
    const row=await ensure(owner,p);if(!alive())return;
@@ -136,8 +147,8 @@ const PlantStickers=(()=>{
    if(PlantStickerCore.coverage(mask)<.02)mask.fill(255);
    const initial=new Uint8Array(mask),history=[],sourcePixels=source.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;let mode='region',last=null,busy=false;
    panel.setAttribute('aria-busy','false');
-   panel.innerHTML='<div class="sticker-stage"><canvas aria-label="Ritaglio della tua fotografia"></canvas></div><div class="sticker-tools" aria-label="Strumenti ritaglio"><button type="button" class="secondary" data-sticker-mode="region" aria-pressed="true">Sfondo</button><button type="button" class="secondary" data-sticker-mode="erase" aria-pressed="false">✂️ Togli</button><button type="button" class="secondary" data-sticker-mode="restore" aria-pressed="false">🌿 Ripristina</button><button type="button" class="ghost" data-sticker-undo>↶ Annulla</button></div><label class="sticker-size">Pennello <input type="range" min="3" max="35" value="10" aria-label="Dimensione pennello"></label><label class="sticker-preview-switch"><input type="checkbox"> Solo sticker</label><small class="muted">Tocca lo sfondo per rimuovere un’area simile. Usa il pennello per togliere o ripristinare i dettagli.</small><div class="sticker-tools"><button type="button" class="ghost" data-sticker-reset>Ripristina ritaglio</button><button type="button" class="ghost" data-sticker-full>Foto intera</button></div><p class="sticker-status" role="status"></p><button type="button" data-sticker-save>Salva sticker</button>';
-   const view=panel.querySelector('canvas'),ctx=view.getContext('2d'),range=panel.querySelector('input[type=range]'),preview=panel.querySelector('input[type=checkbox]'),status=panel.querySelector('.sticker-status'),save=panel.querySelector('[data-sticker-save]'),undo=panel.querySelector('[data-sticker-undo]');
+   panel.innerHTML='<div class="sticker-stage"><canvas aria-label="Ritaglio della tua fotografia"></canvas></div><div class="sticker-tools" aria-label="Strumenti ritaglio"><button type="button" class="secondary" data-sticker-mode="region" aria-pressed="true">Sfondo</button><button type="button" class="secondary" data-sticker-mode="erase" aria-pressed="false">✂️ Togli</button><button type="button" class="secondary" data-sticker-mode="restore" aria-pressed="false">🌿 Ripristina</button><button type="button" class="ghost" data-sticker-undo>↶ Annulla</button></div><label class="sticker-size">Pennello <input type="range" min="3" max="35" value="10" aria-label="Dimensione pennello"></label><label class="sticker-preview-switch"><input type="checkbox"> Solo sticker</label><small class="muted">Tocca lo sfondo per rimuovere un’area simile. Usa il pennello per togliere o ripristinare i dettagli.</small><div class="sticker-tools"><button type="button" class="ghost" data-sticker-reset>Ripristina ritaglio</button><button type="button" class="ghost" data-sticker-full>Foto intera</button></div><p class="sticker-status" role="status"></p><button type="button" data-sticker-save>Usa il mio ritaglio</button><button type="button" class="secondary" data-sticker-illustration>Usa il ritratto 3D</button>';
+   const view=panel.querySelector('canvas'),ctx=view.getContext('2d'),range=panel.querySelector('input[type=range]'),preview=panel.querySelector('input[type=checkbox]'),status=panel.querySelector('.sticker-status'),save=panel.querySelector('[data-sticker-save]'),undo=panel.querySelector('[data-sticker-undo]'),illustration=panel.querySelector('[data-sticker-illustration]');
    view.width=w;view.height=h;
    function paint(){
     ctx.clearRect(0,0,w,h);if(!preview.checked){ctx.globalAlpha=.22;ctx.drawImage(source,0,0);ctx.globalAlpha=1}
@@ -154,19 +165,21 @@ const PlantStickers=(()=>{
    undo.onclick=()=>{if(history.length&&!busy){mask=history.pop();paint()}};
    panel.querySelector('[data-sticker-reset]').onclick=()=>{if(!busy){snapshot();mask=new Uint8Array(initial);paint()}};
    panel.querySelector('[data-sticker-full]').onclick=()=>{if(!busy){snapshot();mask.fill(255);paint()}};
-   save.onclick=async()=>{
+   async function choose(usePhoto){
     if(busy||!alive())return;
-    if(PlantStickerCore.coverage(mask)<.008){status.textContent='Ripristina almeno una parte della pianta.';return}
-    busy=true;save.disabled=true;paint();
+    if(usePhoto&&PlantStickerCore.coverage(mask)<.008){status.textContent='Ripristina almeno una parte della pianta.';return}
+    busy=true;save.disabled=true;illustration.disabled=true;paint();
     try{
      const hash=await digest(p.photo);if(!alive())return;
-     const record={id:key(owner,p.id),version:VERSION,hash,w,h,mask:new Uint8Array(mask),sticker:makeSticker(source,mask),manual:true};
+     const record={id:key(owner,p.id),version:VERSION,hash,w,h,mask:new Uint8Array(mask),sticker:makeSticker(source,mask),manual:usePhoto};
      await plantReq('settings','put',record);if(!alive())return;
      entries.set(record.id,{photo:p.photo,promise:Promise.resolve(record)});
-     renderPlants();closeAppModal(d);toast('Sticker salvato');
+     manualEntries.set(record.id,{photo:p.photo,promise:Promise.resolve(usePhoto?record:null)});
+     renderPlants();closeAppModal(d);toast(usePhoto?'Sticker salvato':'Ritratto 3D ripristinato');
     }catch(error){if(alive())status.textContent='Non sono riuscito a salvare lo sticker. Riprova.'}
-    finally{busy=false;save.disabled=false;paint()}
-   };
+    finally{busy=false;save.disabled=false;illustration.disabled=false;paint()}
+   }
+   save.onclick=()=>choose(true);illustration.onclick=()=>choose(false);
    paint();
   }catch(e){if(alive()){panel.setAttribute('aria-busy','false');panel.innerHTML='<p role="status">Non riesco ad aprire questa foto. La foto originale è al sicuro.</p>'}}
  }
