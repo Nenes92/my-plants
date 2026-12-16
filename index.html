@@ -1534,16 +1534,26 @@ const mainNavigation=document.querySelector('body > nav');
 const dialogNavigation=mainNavigation.cloneNode(true);
 dialogNavigation.classList.add('dialog-navigation');
 dialogNavigation.setAttribute('popover','manual');
-let navigationStep=0,exitTimer,exitUntil=0,closePending=false,closedView=null;
-const exitNotice='Tocca di nuovo Indietro per tornare a My Home';
+let navigationStep=0,navigationInitialized=false,closePending=false,closedView=null,rootTab=null,standaloneExit=false;
+// Internal history is hosted in My Home when embedded; summary frames never touch real history.
+function createAppNavigationHistory(){
+ if(new URLSearchParams(location.search).get('myhome-summary')==='1'&&parent!==window){
+   let states=[null],position=0;
+   return {get state(){return states[position]},replaceState(s){states[position]=s},pushState(s){states.splice(++position,Infinity,s)},go(delta){const n=position+delta;if(n>=0&&n<states.length){position=n;queueMicrotask(()=>window.dispatchEvent(new PopStateEvent('popstate',{state:states[position]}))) }},back(){this.go(-1)},forward(){this.go(1)}};
+ }
+ try{const host=myHomeParent();const bridge=host?.myHomeBranchHistory?.connect(window);if(bridge)return bridge}catch{}
+ return history;
+}
+const navHistory=createAppNavigationHistory();
+
 const MY_HOME_URL='https://nenes92.github.io/my-home/';
 function myHomeParent(){
  try{return window.parent!==window&&window.parent.location.origin===location.origin&&/^\/my-home(?:\/|$)/.test(window.parent.location.pathname)?window.parent:null}catch{return null}
 }
 function returnToMyHome(){
- clearExitNotice();
  const host=myHomeParent();
- if(host){host.postMessage({type:'myhome-exit-confirmed'},location.origin);return}
+ if(host){host.postMessage({type:'myhome-exit-confirmed',steps:navigationStep},location.origin);return}
+ if(navigationStep>0){standaloneExit=true;navHistory.go(-navigationStep);return}
  location.replace(MY_HOME_URL);
 }
 window.addEventListener('click',event=>{
@@ -1582,25 +1592,14 @@ function captureNavigation(){
 }
 function writeNavigation(step,replace=false){
  const method=replace?'replaceState':'pushState';
- history[method]({...history.state,myPlantsNavigation:navigationSession,step},'');
-}
-function clearExitNotice(){
- clearTimeout(exitTimer);exitUntil=0;
- if($('toast').textContent===exitNotice)$('toast').style.display='none';
+ navHistory[method]({myPlantsNavigation:navigationSession,step},'');
 }
 function ensureNavigation(){
- if(navigationStep){
-  if(history.state?.myPlantsNavigation===navigationSession&&!history.state.step){
-   clearExitNotice();
-   writeNavigation(1);
-   navigationStep=1;
-  }
-  return;
- }
+ if(navigationInitialized)return;
+ navigationInitialized=true;
  history.scrollRestoration='manual';
+ navigationStep=0;
  writeNavigation(0,true);
- writeNavigation(1);
- navigationStep=1;
 }
 function rememberNavigation(){
  ensureNavigation();
@@ -1636,16 +1635,17 @@ function resetTab(tab){
  }
 }
 function changeTab(tab){
- if(closePending)return;
+ if(closePending||rootTab!==null||standaloneExit)return;
  if(orderDraft&&!confirm('Annullare il riordino non salvato?'))return;
  if(orderDraft){orderDraft=null;orderMode(false);renderPlants()}
+ if(navigationStep>0){rootTab=tab;navHistory.go(-navigationStep);return}
  rememberNavigation();
  hideNavigationDialogs();
  displayTab(tab);
  resetTab(tab);
  window.scrollTo({top:0,behavior:'instant'});
  hydratePhotos($(tab));
- pushNavigation();
+ if(tab==='home'){navigationFrames.clear();navigationFrames.set(0,captureNavigation());writeNavigation(0,true);releaseUnusedDialogPreviews()}else pushNavigation();
 }
 function restoreNavigation(frame){
  // Reuse the common prefix so underlying dialogs keep their live controls.
@@ -1702,31 +1702,29 @@ function closeAppModal(dialog){
  queueMicrotask(()=>{
   const view=captureNavigation();
   let step=navigationStep-1;
-  while(step>1){
+  while(step>0){
    const previous=navigationFrames.get(step);
    if(previous?.tab===view.tab&&previous.dialogs.length===view.dialogs.length&&
       previous.dialogs.every(({dialog},i)=>dialog===view.dialogs[i].dialog))break;
    step--;
   }
   closedView={step,view};
-  history.go(step-navigationStep);
+  navHistory.go(step-navigationStep);
  });
 }
 
-document.addEventListener('click',()=>{if(activeAccount){clearExitNotice();ensureNavigation()}},true);
+document.addEventListener('click',()=>{if(activeAccount)ensureNavigation()},true);
 window.addEventListener('popstate',()=>{
- const entry=history.state;
+ const entry=navHistory.state;
  if(entry?.myPlantsNavigation!==navigationSession)return;
- if(entry.step===0){
-  if(Date.now()<exitUntil){returnToMyHome();return}
-  exitUntil=Date.now()+2500;
-  myHomeParent()?.postMessage({type:'myhome-exit-warning'},location.origin);
-  toast(exitNotice);
-  writeNavigation(1);navigationStep=1;
-  clearTimeout(exitTimer);exitTimer=setTimeout(clearExitNotice,2500);
-  return;
+ if(entry.step===0&&(rootTab!==null||standaloneExit)){
+  const tab=rootTab;rootTab=null;navigationStep=0;closePending=false;closedView=null;
+  hideNavigationDialogs();syncDetailSelection();
+  const root=navigationFrames.get(0);if(root)restoreNavigation(root);
+  navigationFrames.clear();releaseUnusedDialogPreviews();
+  if(standaloneExit){standaloneExit=false;location.replace(MY_HOME_URL);return}
+  changeTab(tab);return;
  }
- clearExitNotice();
  const frame=closedView?.step===entry.step?closedView.view:navigationFrames.get(entry.step);
  if(entry.step!==navigationStep&&!closePending)navigationFrames.set(navigationStep,captureNavigation());
  navigationStep=entry.step;
@@ -1780,7 +1778,7 @@ document.addEventListener('wheel',stopBackgroundModalScroll,{capture:true,passiv
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!e.defaultPrevented&&topModal()&&!closePending){
   e.preventDefault();
-  history.back();
+  navHistory.back();
  }
 });
 const modalObserver=new MutationObserver(syncModalScroll);
@@ -1791,7 +1789,7 @@ document.querySelectorAll('dialog').forEach(d=>{
   d.addEventListener('cancel',e=>{
     if(e.cancelable){
       e.preventDefault();
-      if(d===topModal()&&!closePending)history.back();
+      if(d===topModal()&&!closePending)navHistory.back();
     }
   });
 });

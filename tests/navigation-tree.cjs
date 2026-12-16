@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+const code=html.slice(html.indexOf('function changeTab(tab)'),html.indexOf('function restoreNavigation(frame)'));
+assert(code.startsWith('function changeTab('));
+const calls=[];const state={closePending:false,rootTab:null,standaloneExit:false,orderDraft:null,navigationStep:3,navHistory:{go:n=>calls.push(['go',n])},rememberNavigation(){},hideNavigationDialogs(){},displayTab:t=>calls.push(['tab',t]),resetTab(){},window:{scrollTo(){}},hydratePhotos(){},$:x=>x,navigationFrames:new Map(),captureNavigation:()=>({}),writeNavigation:(step,replace)=>calls.push(['write',step,replace]),releaseUnusedDialogPreviews(){},pushNavigation:()=>calls.push(['push'])};
+vm.createContext(state);vm.runInContext(code,state);
+vm.runInContext("changeTab('home')",state);assert.deepEqual(calls,[['go',-3]]);assert.equal(state.rootTab,'home');
+state.rootTab=null;state.navigationStep=0;calls.length=0;vm.runInContext("changeTab('home')",state);assert.deepEqual(calls,[['tab','home'],['write',0,true]]);
+calls.length=0;vm.runInContext("changeTab('stats')",state);assert.deepEqual(calls,[['tab','stats'],['push']]);
+state.navigationStep=1;calls.length=0;vm.runInContext("changeTab('catalog')",state);assert.deepEqual(calls,[['go',-1]]);
+assert(html.includes('if(entry.step===0&&(rootTab!==null||standaloneExit))'));
+assert(!html.includes("Tocca di nuovo Indietro per tornare a My Home"));
+console.log('OK: Home is zero, new tab one step, sibling rewinds, no duplicate exit guard.');

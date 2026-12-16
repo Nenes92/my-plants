@@ -1,4 +1,8 @@
 # Registro modifiche
+## 2026-12-16 — Navigazione ad albero (v68)
+- La Home è la radice della cronologia; i cambi di scheda riavvolgono il ramo, preservando la navigazione dei dialoghi e i dati. Quando aperta da My Home, delega i soli stati di navigazione al contenitore same-origin; rimosso il doppio Indietro di uscita. I frame di riepilogo usano una cronologia in memoria.
+- Sintassi e test mirati Node sui cambi di scheda e sul reset della radice superati; prova reale Android da confermare.
+
 ## 2026-12-16 — Serra illuminata e miniature 3D (v67)
 - Serra con tetto, montanti, vetri discreti e una lampada calda su ogni ripiano. Piante su miniature 3D stilizzate in vaso, 16 soggetti botanici originali (WebP trasparenti), ordinate come prima; piccoli dondolii e rispetto del movimento ridotto.
 - Riconoscimento da specie/catalogo, analogie per famiglie e fallback generico; miniatura e nome aprono la scheda, fotocamera apre foto originale, zoom e caricamento. Foto personali, diario, archivio, priorità e azioni rapide invariati.

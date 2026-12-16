@@ -1,6 +1,7 @@
 # Attività e verifiche
 Nessuna nuova funzionalità autorizzata da questo documento. Le verifiche sono aperte, non bug accertati.
 ## Da verificare sul dispositivo
+- [ ] v68 / My Home v145: verificare Home → sezione → dettaglio → Home (freccia e tasto Indietro) → altra sezione → Home → uscita, in PWA autonoma e da My Home. Test Node mirati superati; dispositivo reale ancora da verificare.
 - [ ] v64 — Verificare su PWA Android/iOS e tablet la resa di albero, rosetta, rami e foglie a 320–430 px, palette Bosco/Sottobosco in chiaro e scuro, tap su ogni foglia, accordion aperti e filtri. Bilanciamento lessicale CSS, contrasto base, sintassi JS e regressioni Node verificati; prova visiva su dispositivo reale da fare.
 - [ ] v63 — Restyling botanico: verificare su PWA Android/iOS le quattro stagioni, i fumetti (chiusura esterna/Indietro), vaso e selezione delle percentuali, tappe scheda, filtri statistiche, impostazioni, creazione/modifica pianta, nuova attività, promemoria, foto e zoom. Provare 320–430 px, tablet, tema chiaro/scuro, palette e movimento ridotto; verificare anche cache offline e aggiornamento da v62. Test Node di markup per 99 specie e selezione superati; prova browser reale non eseguita.
 - [ ] Verificare indicatore peso backup.

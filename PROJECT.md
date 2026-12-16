@@ -28,3 +28,6 @@ Questa mappa deriva da file e commit osservati, non da test funzionali. Consulta
 
 ## Standard zoom My Home (08/12/2026)
 - Pinch globale disabilitato; zoom interno 1–4× delle foto personali, di riferimento e diario, con trascinamento a scala ingrandita e swipe tra foto a scala normale. Reset al cambio foto. Future app seguono lo standard My Home; verifica reale Android/iOS richiesta.
+
+## Navigazione ad albero (v68)
+- La Home è la radice della cronologia; i cambi di scheda riavvolgono il ramo, preservando la navigazione dei dialoghi e i dati. Quando aperta da My Home, delega i soli stati di navigazione al contenitore same-origin; rimosso il doppio Indietro di uscita. I frame di riepilogo usano una cronologia in memoria. La radice non genera un livello fittizio; l’uscita autonoma segue la normale cronologia. Il contenitore con versione precedente continua a ricevere il messaggio di uscita esplicita, ma l’aggiornamento coordinato alla v145 è richiesto. Collaudo Android ancora aperto.
