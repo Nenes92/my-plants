@@ -1,4 +1,9 @@
 # Registro modifiche
+## 2026-12-16 — Piccola serra (v66)
+- Home con mascotte e riepiloghi uniti, strumenti illustrati, ripiani in legno e vasi di terracotta/sabbia dalle forme e tonalità variate. Foto personali e di riferimento come chiome, aloni di scadenza reali, cartellino del nome e stato, foglie con azioni rapide; animazione lieve e rispettosa del movimento ridotto.
+- Vista serra a tre colonne (nove piante su tre ripiani), vista dettagliata a due; layout dinamico per piante aggiunte, rimosse e filtrate. Conservati ordine per acqua e riordino, foto/zoom/attribuzioni, ultima acqua/prossimo controllo, scadenze, annaffiatura e rinvio su terreno umido. Nessuna modifica ad archivi e servizi.
+- Aggiornati DESIGN.md e cache v66. Test Node: ordine, ripiani da 0 a 14 piante, ricerca, riordino, entrambe le viste e azioni, regressioni catalogo e notifiche, sintassi. Resa fisica Android non verificata; binario Chromium non presente.
+
 ## 2026-12-16 — Rami tematici e sabbia (v65)
 - Bosco e Sottobosco con superfici sabbia, crema e corteccia, accenti muschio; tema scuro caldo, identificatori delle palette, altre palette e colori delle scadenze preservati.
 - Scheda con quattro rami ramificati e aloni tematici: acqua/terriccio prioritari, cure/salute, diario/ricordi, botanica/gestione; nove destinazioni e azioni conservate. Piantina parlante compatta, spiegazioni e dettagli di annaffiatura a richiesta, avvisi essenziali visibili.

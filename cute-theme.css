@@ -840,3 +840,179 @@ body{background-image:radial-gradient(ellipse at 2% 12%,color-mix(in srgb,var(--
 .botanical-clusters .botany-topic b{font-size:11px;line-height:1.2;overflow-wrap:anywhere;max-width:100%}
 @media(prefers-reduced-motion:no-preference){.botanical-clusters .botany-topic .cute-icon{animation:botanical-breathe 12s ease-in-out infinite;transform-origin:50% 80%}.botanical-clusters .botany-topic:nth-child(2) .cute-icon{animation-delay:3s}.botanical-clusters .botany-topic:nth-child(3) .cute-icon{animation-delay:6s}}
 @media(prefers-reduced-motion:reduce){.botanical-clusters .cute-icon{animation:none!important}}
+
+/* v66 · Una piccola serra: shared wooden shelves, actual photos as crowns
+   and clay pots with name tags. No rectangular plant cards in normal mode. */
+#home .home-garden-hub{
+ position:relative;isolation:isolate;margin:0 0 11px;padding:3px 4px 1px;
+ border-radius:38% 25% 15% 23% / 15% 12% 9% 12%;
+ background:radial-gradient(ellipse at 9% 17%,color-mix(in srgb,var(--botanic-bark-light) 14%,transparent),transparent 52%),radial-gradient(ellipse at 98% 43%,color-mix(in srgb,var(--botanic-moss) 14%,transparent),transparent 43%);
+}
+#home .home-garden-hub::before,#home .home-garden-hub::after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;width:69px;height:29px;
+ border-radius:12% 81% 15% 83%;background:linear-gradient(38deg,transparent 48%,var(--botanic-vein) 50%,transparent 52%),color-mix(in srgb,var(--botanic-moss) 14%,transparent);
+ transform:rotate(-21deg);left:-4px;top:3px;
+}
+#home .home-garden-hub::after{left:auto;right:-2px;top:14px;width:51px;height:23px;transform:rotate(22deg) scaleX(-1)}
+#home .home-garden-hub .garden-hero{margin:0;padding:2px 6px 6px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+#home .home-garden-hub .garden-vignette{grid-template-columns:clamp(72px,24%,104px) minmax(0,1fr);gap:8px}
+#home .home-garden-hub .garden-speech{border-radius:24px 24px 20px 6px;background:var(--paper);box-shadow:0 3px 7px #0000000c}
+#home .home-garden-hub .garden-meter{height:5px;margin:6px 2px 4px}
+#home .home-garden-hub .garden-meter-labels{font-size:10px}
+#home .home-garden-hub .garden-priorities>summary{background:transparent;border:0;box-shadow:none;color:var(--green);min-height:32px;padding:3px 7px}
+#home .home-garden-hub #summary{margin:2px 0 4px;padding-top:1px;gap:4px}
+#home .home-garden-hub #summary::before{top:43px;left:9%;right:9%;height:13px;border-bottom:3px solid var(--botanic-bark-light);transform:rotate(-2deg)}
+#home .home-garden-hub #summary .summary-tile{min-height:74px;padding:1px 2px 3px}
+#home .home-garden-hub #summary .summary-tile .summary-top{min-height:54px;padding:5px 7px;box-shadow:0 0 13px color-mix(in srgb,var(--botanic-moss) 12%,transparent)}
+#home .home-garden-hub #summary .summary-tile:nth-child(2) .summary-top{min-height:60px;border-radius:48% 60% 48% 65%;box-shadow:0 0 15px color-mix(in srgb,var(--branch-care) 22%,transparent)}
+#home .home-garden-hub #summary .summary-tile:nth-child(3){margin-top:5px}
+#home .home-garden-hub #summary .summary-label{background:transparent}
+#home .home-garden-hub #summary .summary-art{max-width:37px;max-height:37px}
+#home .home-heading{margin-top:6px;margin-bottom:10px;align-items:center}
+#home .home-actions button.home-tool{background:transparent;box-shadow:none;border:0;border-radius:45% 45% 40% 43%;padding:3px 5px;min-width:44px;min-height:44px}
+#home .home-actions .home-tool>span,#home .home-actions .home-tool-art{width:29px;height:29px}
+#home .home-actions .home-tool>span>.cute-icon{width:29px;height:29px}
+#home .home-actions .home-tool[aria-expanded="true"],#home .home-actions .home-tool.search-active{background:var(--light);outline:1px solid var(--green)}
+#home .home-actions .home-tool.home-add{background:radial-gradient(ellipse,var(--botanic-leaf-light),transparent 72%)}
+#home .home-tool-panel{border-color:var(--line)}
+#home #plants.living-garden,#home #plants.living-garden.compact-grid{
+ display:flex;flex-direction:column;gap:18px;position:relative;isolation:isolate;margin:0 auto 10px;padding:3px 0 6px;
+}
+#home .garden-shelf{
+ --shelf-wood:#b38962;--shelf-edge:#795438;--shelf-glint:#d3ad80;
+ display:grid;grid-template-columns:repeat(var(--shelf-cols,3),minmax(0,1fr));column-gap:7px;row-gap:0;
+ grid-template-rows:auto auto 12px auto auto;position:relative;isolation:isolate;align-items:stretch;
+}
+:root[data-theme="dark"] #home .garden-shelf{--shelf-wood:#79563d;--shelf-edge:#473125;--shelf-glint:#b28a61}
+#home .garden-shelf::before{
+ content:"";grid-row:3;grid-column:1/-1;align-self:stretch;z-index:0;pointer-events:none;position:relative;
+ border-radius:50% 35% 12% 12% / 28% 30% 32% 38%;border:1px solid var(--shelf-edge);
+ background:repeating-linear-gradient(5deg,transparent 0 5px,#62442625 6px 7px,transparent 8px 13px),linear-gradient(180deg,var(--shelf-glint) 0%,var(--shelf-wood) 40%,var(--shelf-edge) 100%);
+ box-shadow:0 5px 8px #32201424;
+}
+#home .garden-shelf:nth-child(even)::before{border-radius:35% 50% 13% 11% / 25% 25% 35% 40%}
+#home .garden-shelf::after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 3% 26%;border-radius:50% 65% 30% 22%;
+ background:radial-gradient(ellipse at 36% 34%,color-mix(in srgb,var(--botanic-bark-light) 11%,transparent),transparent 73%);
+}
+#home .garden-shelf>.garden-pot{--pot-clay:#c68d65;--pot-rim:#d9ab84;--pot-shade:#a86f4a}
+#home #plants.living-garden .garden-shelf>.garden-pot{
+ grid-column:var(--pot-col);grid-row:1/6;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;gap:0;position:relative;z-index:1;align-items:stretch;
+ min-width:0;margin:0;padding:0 1px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;text-align:center;
+}
+#home .garden-shelf>.garden-pot:nth-child(3n+2){--pot-clay:#c2a073;--pot-rim:#dfbf91;--pot-shade:#90704c}
+#home .garden-shelf>.garden-pot:nth-child(3n+3){--pot-clay:#bc907e;--pot-rim:#d8b3a0;--pot-shade:#946c5c}
+:root[data-theme="dark"] #home .garden-shelf>.garden-pot{--pot-clay:#a56f50;--pot-rim:#c39775;--pot-shade:#68452f}
+:root[data-theme="dark"] #home .garden-shelf>.garden-pot:nth-child(3n+2){--pot-clay:#9c7e59;--pot-rim:#c3a97b;--pot-shade:#654c32}
+:root[data-theme="dark"] #home .garden-shelf>.garden-pot:nth-child(3n+3){--pot-clay:#9e7261;--pot-rim:#c39b87;--pot-shade:#614537}
+#home .garden-pot .garden-canopy{position:relative;isolation:isolate;min-width:0;align-self:end;padding:5px 3px 0;max-width:195px;width:100%;margin-inline:auto}
+#home .garden-pot .garden-canopy::before,#home .garden-pot .garden-canopy::after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;bottom:-4px;width:34%;height:23%;border-radius:15% 82% 18% 83%;
+ border:1px solid var(--botanic-leaf-edge);background:linear-gradient(43deg,transparent 48%,var(--botanic-vein) 49%,transparent 52%),var(--botanic-leaf-light);
+ transform:rotate(19deg);left:0;
+}
+#home .garden-pot .garden-canopy::after{left:auto;right:0;transform:rotate(-19deg) scaleX(-1);bottom:1px;width:31%;height:20%;background-color:var(--botanic-leaf)}
+#home .garden-pot .photo-box{width:100%;min-width:0;margin:0}
+#home #plants.living-garden .garden-pot .plant-card-photo{position:relative;max-width:100%;margin:0 auto;isolation:isolate}
+#home #plants.living-garden .garden-pot .photo-button{
+ width:100%;height:auto;aspect-ratio:1/1;min-width:0;
+ border:2px solid color-mix(in srgb,var(--care-accent) 70%,var(--paper));border-radius:48% 52% 43% 46% / 52% 52% 43% 45%;
+ background:var(--light)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--care-accent) 11%,transparent),0 0 14px color-mix(in srgb,var(--care-accent) 21%,transparent);
+}
+#home #plants.living-garden .garden-pot:nth-child(3n+2) .photo-button{width:91%;margin-inline:auto;aspect-ratio:4/4.5;border-radius:53% 46% 41% 47% / 50% 48% 46% 50%}
+#home #plants.living-garden .garden-pot:nth-child(3n+3) .photo-button{width:96%;margin-inline:auto;aspect-ratio:1/1;border-radius:44% 56% 49% 42% / 52% 46% 48% 43%}
+#home #plants.living-garden .garden-pot .photo-button img{border-radius:inherit}
+#home .garden-pot .plant-card-photo>.zoom-mark{
+ position:absolute;right:-3px;bottom:-2px;top:auto;width:35px;height:35px;display:grid;place-items:center;
+ border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);box-shadow:0 2px 5px #0002;font-size:19px;
+}
+#home .garden-pot .photo-caption,#home .garden-pot .photo-credit{display:block;max-width:100%;font-size:9px;line-height:1.2;overflow-wrap:anywhere;margin:2px 0}
+#home .garden-pot .photo-credit[hidden],#home .garden-pot .personal-photo .photo-caption{display:none!important}
+#home .garden-pot .photo-add{padding:4px 2px;font-size:10px;min-height:38px;line-height:1.2;border-radius:12px;max-width:100%;overflow-wrap:anywhere}
+#home .garden-pot .photo-placeholder{font-size:40px}
+#home .garden-pot .garden-planter{
+ position:relative;isolation:isolate;min-width:0;max-width:170px;width:100%;margin:0 auto;display:flex;align-items:center;justify-content:center;padding:11px 6px 7px;
+}
+#home .garden-pot .garden-planter::before{
+ content:"";position:absolute;z-index:-1;inset:4px 7% 0;
+ background:repeating-linear-gradient(98deg,transparent 0 12px,#70452d13 13px 15px,transparent 16px 21px),linear-gradient(105deg,var(--pot-shade),var(--pot-clay) 22%,var(--pot-rim) 54%,var(--pot-clay) 77%,var(--pot-shade));
+ clip-path:polygon(0 0,100% 0,84% 90%,73% 100%,24% 100%,14% 91%);border-radius:4px 4px 16px 16px;pointer-events:none;
+}
+#home .garden-pot .garden-planter::after{content:"";position:absolute;z-index:-1;left:2%;right:2%;top:1px;height:12px;border:1px solid var(--pot-shade);border-radius:45% 45% 22% 22% / 38% 38% 28% 25%;background:linear-gradient(var(--pot-shade),var(--pot-rim) 32%,var(--pot-clay) 85%,var(--pot-shade));pointer-events:none}
+#home .garden-pot .garden-planter h3{margin:0;font-size:13px;line-height:1.16;min-width:0;width:100%}
+#home .garden-pot .garden-planter .plant-name{
+ display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;padding:4px 3px!important;background:var(--paper)!important;
+ color:var(--ink)!important;text-align:center;font-size:inherit;font-weight:750;border:1px solid color-mix(in srgb,var(--pot-shade) 55%,var(--line));border-radius:11px 8px 12px 9px;
+ text-decoration:none;overflow-wrap:anywhere;box-shadow:0 1px 2px #4f2e1833;
+}
+#home .garden-pot .garden-shelf-slot{height:12px;pointer-events:none}
+#home .garden-pot .garden-pot-info{min-width:0;padding:4px 2px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+#home #plants.living-garden .garden-pot .care-status{
+ display:inline-flex;align-items:center;justify-content:center;gap:2px;min-height:40px;width:100%;max-width:172px;padding:3px 3px;font-size:10px;line-height:1.2;border-radius:6px 14px 14px 11px;
+ border:1px solid color-mix(in srgb,var(--care-accent) 60%,var(--line));background:var(--care-tint);color:var(--care-accent);text-align:center;white-space:normal;
+}
+#home .garden-pot .care-status>.cute-icon{width:19px;height:19px;flex-shrink:0}
+#home #plants.living-garden .garden-pot .plant-quick-dates{width:100%;max-width:180px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:0;line-height:1.2}
+#home #plants.living-garden .garden-pot .plant-quick-dates small{display:block;font-size:9px;line-height:1.18;color:var(--mut)}
+#home #plants.living-garden .garden-pot .plant-quick-dates b{display:block;font-size:10px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
+#home .garden-pot .plant-quick-dates>div+div{border-left:1px solid var(--line)}
+#home .garden-pot .garden-pot-more{display:flex;flex-direction:column;gap:3px;text-align:left;overflow-wrap:anywhere;width:100%;margin-top:5px}
+#home .garden-pot .garden-pot-more small{font-size:11px}
+#home #plants.living-garden .garden-pot .garden-pot-actions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start;gap:3px;width:100%;max-width:180px;margin:0 auto;padding:4px 0 0;grid-column:auto;
+}
+#home #plants.living-garden .garden-pot .garden-pot-actions button{
+ min-height:47px;padding:3px 1px 4px;font-size:9px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ color:var(--ink);background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--branch-water) 35%,var(--paper)),transparent 75%);box-shadow:none;border:0;border-radius:60% 35% 45% 45%;
+ white-space:normal;overflow-wrap:anywhere;min-width:0;
+}
+#home #plants.living-garden .garden-pot .garden-pot-actions button.secondary{background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--branch-soil) 35%,var(--paper)),transparent 75%);border-radius:35% 60% 45% 45%}
+#home .garden-pot .garden-pot-actions .cute-icon{width:26px;height:26px}
+#home .garden-pot .garden-pot-actions button span:not(.cute-icon):not(.cute-icon-original){font-size:inherit}
+#home .garden-pot .photo-button:focus-visible,#home .garden-pot button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#home .garden-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 12px;background:transparent;border:0;box-shadow:none;text-align:center}
+#home .garden-empty .garden-empty-art{display:grid;place-items:center;width:76px;height:76px;font-size:50px;background:radial-gradient(circle,var(--light),transparent 73%)}
+#home .garden-empty-art>.cute-icon{width:66px;height:66px}
+#home .garden-empty p{margin:6px 0 12px}
+#home .garden-empty button{max-width:100%}
+@supports not (grid-template-rows:subgrid){
+ #home .garden-shelf{grid-template-rows:auto}
+ #home .garden-shelf::before{display:none}
+ #home #plants.living-garden .garden-shelf>.garden-pot{grid-row:1;grid-template-rows:auto auto 12px 1fr auto}
+ #home .garden-pot .garden-shelf-slot{background:linear-gradient(var(--shelf-glint),var(--shelf-wood),var(--shelf-edge));margin-inline:-4px}
+}
+@media(min-width:700px){
+ #home #plants.living-garden{gap:23px}
+ #home .garden-shelf{column-gap:18px;grid-template-rows:auto auto 15px auto auto}
+ #home .garden-pot .garden-planter h3{font-size:16px}
+ #home .garden-pot .garden-planter .plant-name{min-height:43px}
+ #home #plants.living-garden .garden-pot .care-status{font-size:12px}
+ #home #plants.living-garden .garden-pot .plant-quick-dates small{font-size:11px}
+ #home #plants.living-garden .garden-pot .plant-quick-dates b{font-size:12px}
+ #home #plants.living-garden .garden-pot .garden-pot-actions button{font-size:11px}
+ #home .garden-pot .garden-shelf-slot{height:15px}
+}
+@media(max-width:350px){
+ #home .garden-shelf{column-gap:3px}
+ #home .garden-pot .garden-canopy{padding-inline:1px}
+ #home .garden-pot .garden-planter{padding-inline:4px}
+ #home .garden-pot .garden-planter h3{font-size:12px}
+ #home #plants.living-garden .garden-pot .care-status{font-size:9px}
+ #home #plants.living-garden .garden-pot .plant-quick-dates small{font-size:8px}
+ #home #plants.living-garden .garden-pot .garden-pot-actions{gap:1px}
+ #home .garden-pot .plant-card-photo>.zoom-mark{width:34px;height:34px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #home .garden-pot .garden-canopy::after{transform-origin:10% 70%;animation:greenhouse-leaf 11s ease-in-out infinite}
+ #home .garden-pot:nth-child(3n+2) .garden-canopy::after{animation-delay:3s}
+ #home .garden-pot:nth-child(3n+3) .garden-canopy::after{animation-delay:6s}
+ #home .garden-shelf:nth-child(even) .garden-canopy::after{animation-delay:8s}
+ #home .garden-pot.care-due .photo-button{animation:greenhouse-care-glow 8s ease-in-out infinite}
+ #home .garden-pot .garden-pot-actions .cute-icon{animation:botanical-breathe 14s ease-in-out infinite}
+ #home .garden-pot .garden-pot-actions .secondary .cute-icon{animation-delay:6s}
+ #home .garden-pot:nth-child(3n+2) .garden-pot-actions .cute-icon{animation-delay:3s}
+ #home .garden-pot:nth-child(3n+3) .garden-pot-actions .cute-icon{animation-delay:8s}
+}
+@keyframes greenhouse-leaf{0%,78%,100%{transform:rotate(-19deg) scaleX(-1)}84%{transform:rotate(-27deg) scaleX(-1)}91%{transform:rotate(-13deg) scaleX(-1)}}
+@keyframes greenhouse-care-glow{0%,80%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--care-accent) 11%,transparent),0 0 14px color-mix(in srgb,var(--care-accent) 21%,transparent)}90%{box-shadow:0 0 0 3px color-mix(in srgb,var(--care-accent) 18%,transparent),0 0 19px color-mix(in srgb,var(--care-accent) 35%,transparent)}}
+@media(prefers-reduced-motion:reduce){#home .garden-pot .garden-canopy::after,#home .garden-pot.care-due .photo-button,#home .garden-pot .garden-pot-actions .cute-icon{animation:none!important}}
