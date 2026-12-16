@@ -1,4 +1,9 @@
 # Registro modifiche
+## 2026-12-16 — Sticker fotografici della serra (v69)
+- La serra v67 resta invariata; il vasetto generico diventa uno sticker trasparente ricavato dalla foto di profilo reale, con ombre leggere e oscillazione. Miniatura provvisoria solo in assenza di foto personale. Se il ritaglio non è valido, resta visibile la foto.
+- Ritaglio stimato localmente (worker e algoritmo colore/contorni, nessun invio o generazione); editor dalla fotocamera: tocco per sfondo simile, pennello togli/ripristina, annulla, anteprima, salvataggio. Cache per account, pianta e impronta; nessuna modifica alle foto, al backup o al cloud.
+- Cache offline v69, linee guida aggiornate. Test Node: segmentazione su forme e sfondi sintetici, trasparenza, fori, pennello, cache/isolamento e tutte le regressioni. Foto reali dell’utente e resa su Android da verificare.
+
 ## 2026-12-16 — Navigazione ad albero (v68)
 - La Home è la radice della cronologia; i cambi di scheda riavvolgono il ramo, preservando la navigazione dei dialoghi e i dati. Quando aperta da My Home, delega i soli stati di navigazione al contenitore same-origin; rimosso il doppio Indietro di uscita. I frame di riepilogo usano una cronologia in memoria.
 - Sintassi e test mirati Node sui cambi di scheda e sul reset della radice superati; prova reale Android da confermare.

@@ -28,9 +28,11 @@ for(const action of ['zoomPlant','water','waterRecheck','carePlan'])assert.equal
 assert.equal(count(html,/data-action="detail"/g),18);
 assert.equal(count(html,/class="greenhouse-roof"/g),1);
 assert.equal(count(html,/class="greenhouse-lamp"/g),3);
-assert.equal(count(html,/class="garden-miniature"/g),9);
+assert.equal(count(html,/class="garden-miniature(?: sticker-pending)?"/g),9);
+assert.equal(count(html,/data-sticker-id=/g),1);
+assert.match(html,/data-sticker-id="plant-0" src="data:image\/jpeg;base64,abc"/);
 assert.equal(count(html,/data-action="addPhoto"/g),0);
-assert.doesNotMatch(html,/personal-photo|data-reference=|data:image/);
+assert.doesNotMatch(html,/personal-photo|data-reference=/);
 assert.match(html,/miniatures\/pothos.webp/);
 assert.match(vm.runInContext('photo(state.plants[0])',context),/personal-photo/);
 assert.match(vm.runInContext('photo(state.plants[1])',context),/data-reference="0"/);
@@ -67,7 +69,7 @@ for(const n of [0,1,2,3,4,10,14]){
  assert.equal(count(html,/class="garden-shelf"/g),Math.ceil(n/3));assert.equal(count(html,/class="greenhouse-lamp"/g),Math.ceil(n/3));assert.equal(grid.classes.has('greenhouse-filled'),n>0);
  if(!n)assert.match(html,/data-home-add="true"/);
 }
-assert.match(src,/<div class="home-garden-hub">/);
+assert.match(src,/<div class="home-garden-hub">/);assert.match(src,/data-action="editSticker"/);assert.match(src,/<dialog id="stickerDialog"/);
 const css=fs.readFileSync(path.join(__dirname,'../cute-theme.css'),'utf8');
 assert.match(css,/grid-template-rows:subgrid/);assert.match(css,/@supports not \(grid-template-rows:subgrid\)/);
 assert.match(css,/prefers-reduced-motion:reduce[^\n]*garden-pot/);
@@ -83,5 +85,6 @@ for(const [species,kind] of Object.entries(kinds)){
 }
 assert.match(css,/greenhouse-filled::before/);
 assert.match(css,/greenhouse-lamp/);
-assert.match(css,/miniature-sway/);
-console.log('OK: 16 miniature distinte/cache; serra con 0–14 piante, ordine, 2 colonne, ricerca, riordino, foto e azioni rapide');
+assert.match(css,/miniature-sway/);assert.match(css,/garden-miniature.photo-sticker/);
+for(const file of ['plant-sticker-core.js','plant-stickers.js','plant-sticker-worker.js'])assert.ok(worker.includes("'"+file+"'"));
+console.log('OK: foto personali come sorgente sticker; fallback specie/cache; serra con 0–14 piante, ordine, 2 colonne, ricerca, riordino, foto e azioni rapide');

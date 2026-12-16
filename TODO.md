@@ -46,3 +46,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] v66 — Verificare su Android la serra con le nove piante, larghezza 320 px e tablet, tema scuro/chiaro, foto personali/di riferimento, nomi lunghi, apertura schede, zoom, azioni rapide, ricerca, cambio vista, riordino e movimento ridotto. Test Node con 0–14 piante superati; resa fisica non verificata.
 
 - [ ] v67 — Verificare su Android la serra illuminata in entrambi i temi e a 320 px/tablet: miniature per le specie salvate, foto/zoom e carica foto dalla fotocamera, controllo acqua/terriccio, ricerca, 2/3 colonne, riordino e offline. Test di rendering markup e cache asset superati; non verificato layout su browser reale.
+
+- [ ] v69 — Provare le foto personali effettive su Android e tablet: ritaglio per piante con sfondo complesso o foglie sottili, correzione/salvataggio dalla fotocamera, persistenza, sostituzione della foto, eliminazione profilo/pianta e uso offline. Le correzioni manuali sono locali; algoritmo verificato su immagini sintetiche, non sulle foto private dell’utente.

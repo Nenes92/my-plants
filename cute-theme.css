@@ -1001,3 +1001,25 @@ body{background-image:radial-gradient(ellipse at 2% 12%,color-mix(in srgb,var(--
 }
 @keyframes miniature-sway{0%,79%,100%{transform:rotate(0)}85%{transform:rotate(-1.6deg)}93%{transform:rotate(1.3deg)}}
 @media(prefers-reduced-motion:reduce){#home .garden-pot .garden-miniature,#home .garden-pot .garden-pot-actions .cute-icon{animation:none!important}}
+
+/* v69: real photo stickers, with a dimensional edge and a shelf shadow.
+   Keep the same size, light, touch target and staggered motion as v67. */
+#home .garden-miniature.photo-sticker{filter:drop-shadow(0 1px 0 #f4e3bf9c) drop-shadow(0 3px 2px #30201250) drop-shadow(1px 4px 5px #30201225)}
+#home .garden-pot.care-due .garden-miniature.photo-sticker{filter:drop-shadow(0 1px 0 #f2dbb77a) drop-shadow(0 3px 2px #30201245) drop-shadow(0 0 5px color-mix(in srgb,var(--care-accent) 40%,transparent))}
+#home .garden-miniature.sticker-pending,#home .garden-miniature.sticker-photo-fallback{
+ width:88%;object-fit:cover;border-radius:43% 48% 37% 40% / 43% 45% 36% 38%;border:1px solid var(--house-line);filter:drop-shadow(0 2px 3px #30201238);
+}
+#home .garden-miniature.sticker-pending{opacity:.83;animation:none}
+#photoDialog .sticker-open-button{margin-top:7px;min-height:44px;width:100%}
+#stickerDialog .sticker-editor{display:flex;flex-direction:column;gap:8px}
+#stickerDialog .sticker-stage{position:relative;display:grid;place-items:center;min-height:80px;overflow:hidden;padding:7px;border-radius:16px;border:1px solid var(--line);background-color:var(--paper);background-image:conic-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 25%,transparent 0 50%,color-mix(in srgb,var(--ink) 9%,transparent) 0 75%,transparent 0);background-size:18px 18px}
+#stickerDialog canvas{display:block;width:auto;height:auto;max-width:100%;max-height:min(42vh,330px);touch-action:none;cursor:crosshair}
+#stickerDialog .sticker-tools{display:flex;flex-wrap:wrap;gap:5px}
+#stickerDialog .sticker-tools button{flex:1 1 auto;padding:7px 8px;min-height:42px;font-size:13px;border-radius:16px}
+#stickerDialog .sticker-tools button[aria-pressed=true]{background:var(--green);color:var(--paper);box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 25%,transparent)}
+#stickerDialog .sticker-size,#stickerDialog .sticker-preview-switch{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:650}
+#stickerDialog .sticker-size input{flex:1;min-width:0;margin:0;padding:0;accent-color:var(--green)}
+#stickerDialog .sticker-preview-switch input{width:18px;height:18px;margin:0;accent-color:var(--green)}
+#stickerDialog .sticker-status{margin:0;color:var(--mut);font-size:12px}
+#stickerDialog .sticker-status:empty{display:none}
+#stickerDialog [data-sticker-save]{min-height:44px}
