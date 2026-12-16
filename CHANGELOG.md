@@ -1,4 +1,9 @@
 # Registro modifiche
+## 2026-12-16 — Giardino illustrato (v63)
+- Filosofia Vita di Amara adattata al mondo botanico: tappe illustrate e sentieri, fumetti contestuali, aloni e microanimazioni rispettose del movimento ridotto. Home, catalogo, statistiche, impostazioni, schede, salute, storico, onboarding e moduli rivisti; attività e promemoria con selezioni illustrate e campi nativi.
+- Coltivazione con quattro stagioni interattive e stagione corrente, approfondimenti di luce/temperatura/acqua/concime al tocco. Terriccio con vaso a fasce proporzionali e legenda selezionabile, senza suggerire la stratificazione reale. Palette, dati, logica di cura, servizi e funzioni esistenti preservati; cache aggiornata.
+- DESIGN.md e AGENTS.md definiscono le regole permanenti. Sintassi, test Node del markup per 99 specie, interazioni selettive e suite notifiche verificati; Chromium locale non disponibile e browser cloud non raggiunge il server locale: verifica grafica, flussi completi e PWA Android/iOS ancora aperti.
+
 ## 2026-12-09 — Ritorno esplicito a My Home (v62)
 - Freccia e seconda pressione di Indietro confermano direttamente l’uscita al contenitore same-origin; in apertura autonoma navigano alla dashboard. Prima pressione con avviso di 2,5 s; ripresa della navigazione annulla la conferma. Pop-up, schede, dati e gesti invariati.
 - Sintassi e percorsi simulati superati; verifica Android reale e aggiornamento PWA aperti.
