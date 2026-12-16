@@ -70,7 +70,7 @@ console.log('OK: '+result.length+' specie; '+withMix+' miscele, '+withSeasons+' 
 
 // v64: each view has a recognizable botanical structure rather than a trail.
 const css=fs.readFileSync(path.join(__dirname,'../cute-theme.css'),'utf8');
-for(const selector of ['detail-menu botanical-tree','botany-topic-grid botanical-tree','section-care-grid botanical-tree','timeline-kinds botanical-tree','settings-folds botanical-settings','section-history-list botanical-vine','garden-creation-tree botanical-tree','garden-activity-picker botanical-tree']){
+for(const selector of ['detail-menu botanical-branches','botany-topic-grid botanical-clusters','section-care-grid botanical-tree','timeline-kinds botanical-tree','settings-folds botanical-settings','section-history-list botanical-vine','garden-creation-tree botanical-tree','garden-activity-picker botanical-tree']){
  assert.ok(src.includes(selector),selector);
 }
 for(const item of result){
@@ -102,3 +102,53 @@ assert.match(profile,/<option value="earth">Sottobosco/);
 assert.match(profile,/palette:'forest'/);
 assert.match(profile,/value="ocean"/);assert.match(profile,/value="flower"/);
 console.log('OK: strutture botaniche, markup per tutte le specie, bilanciamento CSS e contrasto delle palette Bosco/Sottobosco (chiaro/scuro)');
+
+// v65: group assignment, independent essential branch, one secondary at a time,
+// and all nine real detail destinations remain available.
+const detailCode=range('const plantBranches=','function openDetail(');
+vm.runInContext(detailCode,context);
+const keys=[...range('const sections=[',' const nextCare=').matchAll(/\{key:"([a-z]+)"/g)].map(m=>m[1]);
+assert.equal(keys.length,9);
+context.sectionFixtures=keys.map(key=>({key,title:key,icon:'🪴',tint:'#aabbcc'}));
+const branchHtml=vm.runInContext('detailBranchMarkup(sectionFixtures)',context);
+assert.equal([...branchHtml.matchAll(/data-detail-section="/g)].length,9);
+assert.equal([...branchHtml.matchAll(/data-detail-branch="/g)].length,4);
+assert.match(branchHtml,/data-detail-branch="roots" aria-expanded="true"/);
+assert.match(branchHtml,/data-branch-panel="care" hidden/);
+assert.match(branchHtml,/data-branch-panel="memories" hidden/);
+assert.match(branchHtml,/data-branch-panel="about" hidden/);
+const groups=JSON.parse(vm.runInContext('JSON.stringify(plantBranches.map(x=>[x.key,x.sections]))',context));
+assert.deepEqual([...groups.flatMap(x=>x[1])].sort(),keys.slice().sort());
+const branchButtons=groups.map(([k])=>Object.assign(attrs(),{dataset:{detailBranch:k}}));
+branchButtons[0].setAttribute('aria-expanded','true');
+const branchPanels=groups.map(([k],i)=>({dataset:{branchPanel:k},hidden:i!==0}));
+context.branchRoot={querySelectorAll:s=>s==='[data-detail-branch]'?branchButtons:branchPanels};
+vm.runInContext('setDetailBranch(branchRoot,"care",true)',context);
+assert.deepEqual(branchPanels.map(p=>p.hidden),[false,false,true,true]);
+vm.runInContext('setDetailBranch(branchRoot,"memories",true)',context);
+assert.deepEqual(branchPanels.map(p=>p.hidden),[false,true,false,true]);
+vm.runInContext('setDetailBranch(branchRoot,"roots",false)',context);
+assert.deepEqual(branchPanels.map(p=>p.hidden),[true,true,false,true]);
+vm.runInContext('setDetailBranch(branchRoot,"roots",true)',context);
+assert.deepEqual(branchPanels.map(p=>p.hidden),[false,true,false,true]);
+assert.match(src,/<details class="plant-voice voice-disclosure"/);
+assert.match(src,/<details class="voice-more"/);
+assert.match(src,/class="quick-care-reminder"/);
+for(const item of result){
+ assert.match(item.cultivation,/<details class="season-bud"/);
+ assert.match(item.cultivation,/data-node-tone="water"/);
+ assert.match(item.cultivation,/data-section-fold="moreWater"/);
+ assert.match(item.cultivation,/data-section-fold="moreFeed"/);
+}
+assert.match(css,/--bark-silhouette/);
+assert.match(css,/@keyframes botanical-breathe/);
+console.log('OK: 4 rami, 9 funzioni accessibili, priorità indipendente, espansione selettiva e approfondimenti per tutte le specie');
+context.careSource=()=> 'https://example.test';
+vm.runInContext(range('const guideTopics=','function guideArt(')+'\n'+range('function botanicalTopicMenu(','function sectionCareSummary('),context);
+const topicMenus=vm.runInContext('catalog.map((c,i)=>[category(c),botanicalTopicMenu(c,i)])',context);
+for(const [cat,html] of topicMenus){
+ const ids=[...html.matchAll(/data-topic="(\d+)"/g)].map(m=>Number(m[1])).sort((a,b)=>a-b);
+ assert.deepEqual(ids,cat==='Bonsai'?[0,1,2,3,4,5,6,7]:[0,1,2,3,4,5,6]);
+ assert.equal([...html.matchAll(/class="botany-cluster cluster-/g)].length,3);
+}
+console.log('OK: 99 schede botaniche, gruppi coerenti e argomenti originali conservati');

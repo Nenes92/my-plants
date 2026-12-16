@@ -1,4 +1,10 @@
 # Registro modifiche
+## 2026-12-16 — Rami tematici e sabbia (v65)
+- Bosco e Sottobosco con superfici sabbia, crema e corteccia, accenti muschio; tema scuro caldo, identificatori delle palette, altre palette e colori delle scadenze preservati.
+- Scheda con quattro rami ramificati e aloni tematici: acqua/terriccio prioritari, cure/salute, diario/ricordi, botanica/gestione; nove destinazioni e azioni conservate. Piantina parlante compatta, spiegazioni e dettagli di annaffiatura a richiesta, avvisi essenziali visibili.
+- Tronchi curvi e rastremati, disposizione sfalsata, foglie colorate; coltivazione con acqua in primo piano e approfondimenti contestuali, stagioni espandibili. Catalogo raggruppato per radici, ambiente e crescita. Animazioni leggere a pause sfalsate e supporto movimento ridotto.
+- Aggiornati DESIGN.md, cache v65. Test Node: 99 specie, 98 miscele, 99 stagioni, nove destinazioni, apertura dei rami e contrasto delle palette; suite promemoria e sintassi. Resa fisica Android non verificata; Chromium locale non dispone del binario richiesto.
+
 ## 2026-12-16 — Identità Bosco e albero di foglie (v64)
 - Sostituite le scie tratteggiate con fusti, rami curvi solidi, foglie interattive e nervature. Albero per scheda, catalogo, cure, statistiche, impostazioni, scelta attività e compilazione; rosetta per le quattro stagioni, ramo cronologico per lo storico e rametto per il riepilogo Home. Controlli, popup, dati e ordine di lettura conservati.
 - Bosco e Sottobosco (id precedente earth) ribilanciati verso muschio, salvia, verde foglia, legno chiaro e scuro; altri stili salvati, tema scuro e colori di scadenza preservati. Linee guida DESIGN.md aggiornate; cache v64.

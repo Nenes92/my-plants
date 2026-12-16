@@ -656,3 +656,187 @@ header::before{content:"";position:absolute;right:33px;bottom:-50px;width:103px;
  .botanical-tree>button>.detail-tile-icon,.botanical-tree>button>.section-info-icon,.botanical-tree>button>.garden-node-art,.botanical-rosette>button>.garden-node-art,.botanical-settings .settings-icon{transition:filter .18s ease,scale .18s ease}
  .botanical-tree>button:active>.detail-tile-icon,.botanical-tree>button:active>.section-info-icon,.botanical-tree>button:active>.garden-node-art,.botanical-rosette>button:active>.garden-node-art,.botanical-settings summary:active .settings-icon{scale:.93;filter:brightness(1.05)}
 }
+
+/* v65 — sand, bark and moss. Topic colors are independent of urgency.
+   The irregular, tapered stem is decorative and never a touch target. */
+:root{
+ --branch-water:#80b9cd;--branch-care:#d8aa69;--branch-memory:#c6a9dc;--branch-about:#a2b78a;--branch-soil:#d4a17c;
+ --bark-silhouette:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 400' preserveAspectRatio='none'%3E%3Cpath fill='black' d='M37 0C40 29 30 55 31 84S47 137 45 175 25 218 30 257 48 314 40 359Q40 382 62 397L44 392 34 385 24 399 27 384 7 396Q26 375 26 355C35 313 17 291 19 255S37 197 35 175 18 115 24 84 37 31 37 0Z'/%3E%3C/svg%3E");
+ --botanic-stem:color-mix(in srgb,var(--botanic-bark) 75%,var(--green));
+ --botanic-leaf:color-mix(in srgb,var(--botanic-moss) 23%,var(--paper));
+ --botanic-leaf-light:color-mix(in srgb,var(--botanic-sage) 24%,var(--paper));
+ --botanic-leaf-edge:color-mix(in srgb,var(--botanic-moss) 37%,var(--line));
+}
+:root[data-theme="dark"]{
+ --branch-water:#88c2dc;--branch-care:#e2b678;--branch-memory:#c6a7e4;--branch-about:#afca8e;--branch-soil:#d9a47e;
+ --botanic-leaf:color-mix(in srgb,var(--botanic-moss) 25%,var(--paper));
+ --botanic-leaf-light:color-mix(in srgb,var(--botanic-sage) 19%,var(--paper));
+ --botanic-leaf-edge:color-mix(in srgb,var(--botanic-moss) 42%,var(--line));
+}
+:root:not([data-palette]),:root[data-palette="forest"],:root[data-palette="earth"]{
+ --softpink:#f1e2d9;--softgold:#f3e5cd;--softblue:#e4edf0;--leaf:#526b3e;
+}
+:root:not([data-palette])[data-theme="dark"],:root[data-palette="forest"][data-theme="dark"],:root[data-palette="earth"][data-theme="dark"]{
+ --softpink:#49372e;--softgold:#51402d;--softblue:#35434a;--leaf:#bbd39c;
+}
+body{background-image:radial-gradient(ellipse at 2% 12%,color-mix(in srgb,var(--botanic-bark-light) 15%,transparent),transparent 40%),radial-gradient(ellipse at 97% 48%,color-mix(in srgb,var(--botanic-moss) 8%,transparent),transparent 33%)}
+#home .garden-hero,.plant-voice{background-image:radial-gradient(ellipse at 8% 40%,color-mix(in srgb,var(--botanic-bark-light) 14%,transparent),transparent 45%),radial-gradient(ellipse at 98% 0%,color-mix(in srgb,var(--botanic-moss) 9%,transparent),transparent 40%)}
+
+/* Main plant: four differently sized branches, not nine equivalent rows.
+   The essential branch can stay open while exploring a second branch. */
+#detail .detail-menu.botanical-branches{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;
+ position:relative;isolation:isolate;max-width:480px;margin:0 auto;padding:4px 2px 24px;
+}
+.botanical-branches::before,.botanical-tree::before,.botanical-settings::before{
+ content:"";position:absolute;left:50%;top:5px;bottom:2px;width:78px;border:0;border-radius:0;transform:translateX(-50%);z-index:-1;
+ background:repeating-linear-gradient(104deg,transparent 0 5px,#58391d22 6px 7px,transparent 9px 18px),linear-gradient(90deg,var(--botanic-bark),var(--botanic-bark-light) 38%,var(--botanic-bark) 53%,var(--botanic-bark-light) 66%,var(--botanic-bark));
+ -webkit-mask:var(--bark-silhouette) center/100% 100% no-repeat;mask:var(--bark-silhouette) center/100% 100% no-repeat;pointer-events:none;
+}
+.botanical-tree::after,.botanical-settings::after{display:none}
+.botanical-tree>button:nth-child(odd)::before,.botanical-settings>.settings-fold:not([open]):nth-of-type(odd)>summary::before{right:calc(-1 * var(--botanic-gap) / 2 - 13px);border-bottom-width:3px;border-radius:0 0 60% 0;transform:skewY(9deg)}
+.botanical-tree>button:nth-child(even)::before,.botanical-settings>.settings-fold:not([open]):nth-of-type(even)>summary::before{left:calc(-1 * var(--botanic-gap) / 2 - 12px);border-bottom-width:3px;border-radius:0 0 0 60%;transform:skewY(-7deg)}
+.botanical-tree>button:nth-child(4n+2){margin-top:24px}
+.botanical-tree>button:nth-child(4n+3){margin-top:5px}
+.detail-branch{position:relative;min-width:0;--branch-tone:var(--branch-about);--branch-fill:color-mix(in srgb,var(--branch-tone) 23%,var(--paper));--branch-edge:color-mix(in srgb,var(--branch-tone) 58%,var(--line));width:82%;justify-self:start}
+.branch-roots{--branch-tone:var(--branch-water);width:94%}
+.branch-care{--branch-tone:var(--branch-care);width:77%;justify-self:end}
+.branch-memories{--branch-tone:var(--branch-memory);width:88%;margin-left:3%}
+.branch-about{width:69%;justify-self:end}
+#detail .branch-control{position:relative;display:flex;align-items:center;gap:7px;isolation:isolate;min-height:57px;width:100%;padding:3px 4px;color:var(--ink);background:transparent;box-shadow:none;border:0;text-align:left;white-space:normal;border-radius:30px}
+#detail .branch-control::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:17px;right:13%;top:22px;height:26px;border-bottom:4px solid var(--botanic-bark-light);border-right:4px solid var(--botanic-bark);border-radius:0 0 95% 0;transform:rotate(8deg)}
+#detail .branch-care .branch-control::before,#detail .branch-about .branch-control::before{left:0;right:18px;border-right:0;border-left:4px solid var(--botanic-bark);border-radius:0 0 0 95%;transform:rotate(-9deg)}
+#detail .branch-care .branch-control,#detail .branch-about .branch-control{flex-direction:row-reverse;text-align:right}
+.branch-art{position:relative;flex:0 0 63px;height:51px;display:grid;place-items:center;border:1px solid var(--branch-edge);border-radius:74% 18% 70% 22%;background:radial-gradient(ellipse at 35% 36%,var(--branch-fill) 40%,color-mix(in srgb,var(--branch-tone) 37%,var(--paper)));box-shadow:0 0 16px color-mix(in srgb,var(--branch-tone) 28%,transparent);font-size:30px}
+.branch-art>.cute-icon{width:40px;height:40px}
+.branch-care .branch-art,.branch-about .branch-art{border-radius:18% 74% 22% 70%}
+.branch-roots .branch-art{flex-basis:76px;height:65px;background:radial-gradient(ellipse at 35% 36%,var(--branch-fill) 40%,color-mix(in srgb,var(--branch-tone) 45%,var(--paper)));box-shadow:0 0 22px color-mix(in srgb,var(--branch-tone) 38%,transparent)}
+.branch-roots .branch-art>.cute-icon{width:52px;height:52px}
+.branch-about .branch-art{flex-basis:50px;height:43px;box-shadow:none}
+.branch-about .branch-art>.cute-icon{width:32px;height:32px}
+.branch-name{display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0;padding:5px 8px;line-height:1.2;background:var(--paper);border-radius:16px 18px 10px 20px;overflow-wrap:anywhere}
+.branch-name b{font-size:14px;line-height:1.2}
+.branch-roots .branch-name b{font-size:16px}
+.branch-about .branch-name b{font-size:12px}
+.branch-name small,.voice-summary small[class^="care-"]{color:var(--care-accent);font-size:11px;line-height:1.2;font-weight:650;margin-top:3px}
+.branch-chevron{font-size:19px;color:var(--mut);flex:none;display:inline-grid;place-items:center;width:22px;height:25px;border-radius:50%;background:var(--paper)}
+[aria-expanded="true"]>.branch-chevron,details[open]>summary>.branch-chevron{transform:rotate(180deg)}
+.branch-control[aria-expanded="true"] .branch-art{outline:2px solid var(--branch-edge);outline-offset:2px}
+.branch-leaves{display:flex;justify-content:space-evenly;align-items:start;gap:3px;position:relative;isolation:isolate;padding:7px 2px 4px;margin:0 0 2px 8px;border-radius:45% 20% 30% 23%;background:radial-gradient(ellipse at 50% 24%,color-mix(in srgb,var(--branch-tone) 13%,var(--paper)),transparent 75%)}
+.branch-leaves[hidden]{display:none!important}
+.branch-leaves::before{content:"";position:absolute;pointer-events:none;left:10%;right:10%;top:14px;height:28px;border-top:3px solid var(--botanic-bark-light);border-left:2px solid var(--botanic-bark-light);border-radius:55% 85% 0 0;transform:rotate(-5deg);z-index:-1}
+.branch-care .branch-leaves::before,.branch-about .branch-leaves::before{transform:rotate(7deg);border-right:2px solid var(--botanic-bark-light);border-left:0}
+#detail .branch-leaves button.detail-tile{min-height:75px;flex:1 1 0;min-width:0;padding:4px 1px;justify-content:start;gap:3px;box-shadow:none}
+#detail .branch-leaves .detail-tile-icon{width:56px;height:48px;flex:0 0 auto;max-width:100%;border:1px solid var(--branch-edge);border-radius:18% 76% 21% 72%;transform:none;background:radial-gradient(circle at 38% 30%,var(--branch-fill),color-mix(in srgb,var(--branch-tone) 31%,var(--paper)));box-shadow:0 0 10px color-mix(in srgb,var(--branch-tone) 20%,transparent)}
+#detail .branch-leaves .detail-tile:nth-child(even) .detail-tile-icon{border-radius:76% 18% 72% 21%}
+#detail .branch-leaves .detail-tile-icon>.cute-icon{width:37px;height:37px}
+#detail .branch-roots .detail-tile-icon{height:59px;width:74px}
+#detail .branch-roots .detail-tile-icon>.cute-icon{width:46px;height:46px}
+#detail .branch-roots [data-detail-section="soil"] .detail-tile-icon{background:radial-gradient(circle,color-mix(in srgb,var(--branch-soil) 43%,var(--paper)),color-mix(in srgb,var(--branch-soil) 24%,var(--paper)));border-color:var(--branch-soil);box-shadow:0 0 12px color-mix(in srgb,var(--branch-soil) 28%,transparent)}
+#detail .branch-leaves .detail-tile-title{font-size:12px;line-height:1.2;background:var(--paper);border-radius:9px;padding:2px 3px;overflow-wrap:anywhere}
+#detail .branch-leaves button.detail-tile.selected .detail-tile-icon{outline:2px solid var(--branch-tone);outline-offset:1px}
+#detail .detail-menu-heading.garden-heading{border:0;margin-top:12px;padding:0}
+
+/* Concise talking plant with a real, expandable speech bubble. */
+#detail .voice-disclosure{margin:8px 0;padding:3px 7px;border:0;box-shadow:none;background-color:transparent;border-radius:22px}
+.voice-disclosure>summary,.season-bud>summary{list-style:none;cursor:pointer;min-height:52px}
+.voice-disclosure>summary::-webkit-details-marker,.season-bud>summary::-webkit-details-marker{display:none}
+#detail .voice-disclosure>summary{display:flex;align-items:center;gap:6px;padding:4px 0}
+#detail .voice-disclosure .voice-avatar{width:52px;height:52px;flex-basis:52px;border:0;border-radius:45% 50% 40% 50%;background:radial-gradient(circle,var(--light) 25%,transparent 73%);box-shadow:none}
+#detail .voice-disclosure .voice-avatar>.cute-icon{width:48px;height:48px}
+.voice-summary{flex:1;min-width:0;background:var(--light);border:1px solid var(--line);border-radius:18px 18px 18px 5px;padding:6px 9px;overflow-wrap:anywhere}
+.voice-summary b{font-size:14px}
+.voice-ask{flex:0 0 25px;display:grid;place-items:center}
+.voice-ask>.cute-icon{width:27px;height:27px}
+#detail .voice-disclosure[open]{background:var(--paper);border:1px solid var(--line)}
+#detail .voice-disclosure .plant-voice-topics{margin:7px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#detail .plant-voice-topics button{min-height:55px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;font-size:11px;padding:3px 1px;border-radius:17px;background:transparent;white-space:normal}
+#detail .plant-voice-topics button .cute-icon{width:28px;height:28px}
+#detail .plant-voice-topics button[aria-pressed="true"]{background:var(--light);color:var(--ink);border-color:var(--green)}
+#detail .voice-more summary{cursor:pointer;font-size:12px;font-weight:650;color:var(--green);padding:4px 0}
+#detail .voice-more .voice-context{margin-top:5px}
+#detail .voice-water-details{margin:6px 0;padding:5px 8px}
+.detail-quick-care{display:grid;grid-template-columns:1.15fr 1fr;gap:5px;align-items:stretch}
+.detail-quick-care>button{min-height:44px;padding:6px 5px;white-space:normal;font-size:12px;line-height:1.25}
+.detail-quick-care>button>.cute-icon{width:24px;height:24px}
+.detail-quick-care>.detail-activity{grid-column:1/-1;justify-self:start;min-height:34px;padding:5px 10px;background:transparent;color:var(--green);border:1px solid var(--line);box-shadow:none}
+.quick-care-reminder{grid-column:2;grid-row:2;margin:0;font-size:10px;line-height:1.25;align-self:center;color:var(--mut)}
+
+/* Cultivation: water has visual priority, the other leaves identify themselves
+   by color; associated technical text lives inside the corresponding bubble. */
+[data-node-tone="water"]{--node-tone:var(--branch-water)}
+[data-node-tone="sun"]{--node-tone:#e4bf70}
+[data-node-tone="warm"]{--node-tone:#e0a6a4}
+[data-node-tone="soil"]{--node-tone:var(--branch-soil)}
+[data-node-tone="spring"]{--node-tone:var(--branch-memory)}
+[data-node-tone="leaf"]{--node-tone:var(--branch-about)}
+[data-garden-explorer] .garden-node[data-node-tone]>.garden-node-art{
+ background:radial-gradient(ellipse at 36% 35%,color-mix(in srgb,var(--node-tone) 38%,var(--paper)),color-mix(in srgb,var(--node-tone) 18%,var(--paper)));
+ border-color:color-mix(in srgb,var(--node-tone) 50%,var(--line));box-shadow:0 0 15px color-mix(in srgb,var(--node-tone) 26%,transparent);
+}
+[data-garden-explorer="conditions"] .garden-explorer-nodes.botanical-tree{gap:0 25px;padding-top:1px;padding-bottom:14px}
+[data-garden-explorer="conditions"] .botanical-tree .garden-node{min-height:83px}
+[data-garden-explorer="conditions"] .botanical-tree .garden-node[data-node-tone="water"]>.garden-node-art{width:105px;height:76px}
+[data-garden-explorer="conditions"] .botanical-tree .garden-node[data-node-tone="water"]>.garden-node-art>.cute-icon{width:59px;height:59px}
+[data-garden-explorer="conditions"] .botanical-tree .garden-node[data-node-tone="sun"]{margin-top:20px}
+[data-garden-explorer="conditions"] .botanical-tree .garden-node[data-node-tone="soil"]{margin-top:6px}
+.cultivation-greeting{margin-bottom:5px;padding:0}
+.cultivation-greeting>span{width:44px;height:44px;flex-basis:44px}
+.cultivation-greeting>span>.cute-icon{width:40px;height:40px}
+.cultivation-greeting>div{padding:5px 9px}
+.season-bud{margin:7px 0;border:0}
+.season-bud>summary{display:flex;align-items:center;gap:8px;padding:4px 6px;background:radial-gradient(ellipse at 19% 50%,color-mix(in srgb,var(--branch-soil) 23%,var(--paper)),transparent 75%);border-radius:35% 45% 22% 38%;color:var(--ink)}
+.season-bud>summary b{flex:1;font-size:14px}
+.season-bud-icon{width:50px;height:46px;display:grid;place-items:center;border-radius:76% 18% 72% 21%;background:color-mix(in srgb,var(--branch-soil) 23%,var(--paper));border:1px solid var(--line)}
+.season-bud-icon>.cute-icon{width:37px;height:37px}
+.season-bud .garden-explorer{margin:3px 0}
+.botanical-rosette::before{width:52px;height:100%;background:linear-gradient(100deg,var(--botanic-bark),var(--botanic-bark-light),var(--botanic-bark));-webkit-mask:var(--bark-silhouette) center/100% 100% no-repeat;mask:var(--bark-silhouette) center/100% 100% no-repeat}
+.botanical-rosette::after{display:none}
+.botanical-rosette>button:nth-child(2){margin-top:11px}
+.botanical-rosette>button:nth-child(3){margin-top:-6px}
+.botanical-rosette>button:nth-child(n)::before{border-color:var(--botanic-bark-light)}
+.section-history-list.botanical-vine::before{width:25px;left:4px;background:linear-gradient(100deg,var(--botanic-bark),var(--botanic-bark-light),var(--botanic-bark));-webkit-mask:var(--bark-silhouette) center/100% 100% no-repeat;mask:var(--bark-silhouette) center/100% 100% no-repeat}
+#home #summary .summary-tile:nth-child(1) .summary-top{background:color-mix(in srgb,var(--branch-about) 24%,var(--paper))}
+#home #summary .summary-tile:nth-child(2) .summary-top{background:color-mix(in srgb,var(--branch-care) 24%,var(--paper))}
+#home #summary .summary-tile:nth-child(3) .summary-top{background:color-mix(in srgb,var(--branch-water) 24%,var(--paper))}
+
+/* Idle motion has long pauses; only artwork moves, not the button hitbox. */
+@keyframes botanical-breathe{0%,76%,100%{transform:rotate(0) scale(1)}80%{transform:rotate(-5deg) scale(1.035)}84%{transform:rotate(4deg) scale(1.045)}88%{transform:rotate(-2deg)}92%{transform:rotate(0)}}
+@keyframes botanical-bloom{0%,80%,100%{filter:brightness(1)}88%{filter:brightness(1.12)}}
+@media(prefers-reduced-motion:no-preference){
+ .voice-avatar>.cute-icon,.garden-help-character>.cute-icon,.branch-art>.cute-icon,.botanical-tree>button .cute-icon,.botanical-rosette>button .cute-icon,.botanical-settings .settings-icon>.cute-icon,.summary-tile .summary-art>.cute-icon,.season-bud-icon>.cute-icon,.section-popup-icon>.cute-icon,.section-friendly>span>.cute-icon{animation:botanical-breathe 12s ease-in-out infinite;transform-origin:50% 80%}
+ .branch-care .branch-art>.cute-icon,.botanical-tree>button:nth-child(4n+2) .cute-icon,.botanical-settings .settings-fold:nth-of-type(even) .settings-icon>.cute-icon{animation-delay:2.4s}
+ .branch-memories .branch-art>.cute-icon,.botanical-tree>button:nth-child(4n+3) .cute-icon,.botanical-rosette>button:nth-child(3) .cute-icon{animation-delay:5.1s}
+ .branch-about .branch-art>.cute-icon,.botanical-tree>button:nth-child(4n+4) .cute-icon{animation-delay:7.8s}
+ .branch-roots .branch-art,.voice-ask{animation:botanical-bloom 8s ease-in-out infinite}
+ .branch-leaves:not([hidden]),.voice-disclosure[open] .voice-answer,.season-bud[open] .garden-explorer{animation:garden-pop .22s ease-out}
+}
+@media(prefers-reduced-motion:reduce){.branch-art,.branch-art>.cute-icon,.voice-avatar>.cute-icon,.voice-ask,.branch-leaves,.season-bud-icon>.cute-icon,.botanical-tree .cute-icon,.botanical-rosette .cute-icon,.botanical-settings .cute-icon,.summary-tile .cute-icon,.section-popup-icon .cute-icon,.section-friendly .cute-icon,.voice-disclosure .voice-answer{animation:none!important;transition:none!important}}
+@media(max-width:350px){
+ .detail-branch{width:92%}.branch-roots{width:100%}.branch-care{width:88%}.branch-about{width:78%}
+ .branch-roots .branch-art{flex-basis:64px;height:56px}.branch-roots .branch-art>.cute-icon{width:46px;height:46px}
+ .branch-name{padding:4px 5px}.branch-name b{font-size:13px}.branch-roots .branch-name b{font-size:14px}
+ #detail .branch-leaves .detail-tile-title{font-size:11px}
+ .voice-ask{display:none}
+ .quick-care-reminder{font-size:10px}
+}
+/* The catalog uses the same topic families, but all reference leaves are
+   visible: a species page is already a chosen level of detail. */
+.botany-topic-grid.botanical-clusters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;position:relative;max-width:480px;margin:auto;padding:2px 0 9px}
+.botany-cluster{--cluster-tone:var(--branch-about);min-width:0;position:relative;isolation:isolate;padding:7px 3px 4px;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--cluster-tone) 15%,var(--paper)),transparent 75%);border-radius:35% 20% 39% 20%}
+.botany-cluster.cluster-roots{--cluster-tone:var(--branch-water);grid-column:1/-1}
+.botany-cluster.cluster-ambient{--cluster-tone:var(--branch-care)}
+.botany-cluster.cluster-growth{--cluster-tone:var(--branch-about);margin-top:13px}
+.botany-cluster h3{margin:0 0 2px;text-align:center;font-size:13px;color:var(--ink)}
+.botany-cluster.cluster-roots h3{font-size:15px}
+.cluster-leaves{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;position:relative;isolation:isolate}
+.cluster-leaves::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:8%;right:8%;top:12px;height:20px;border-bottom:3px solid var(--botanic-bark-light);border-radius:0 0 70% 22%;transform:rotate(-5deg)}
+.botany-topic-grid.botanical-clusters button.botany-topic{min-height:75px;flex:1 1 43%;max-width:100%;padding:4px 1px;justify-content:start}
+.botany-topic-grid.botanical-clusters .cluster-roots button.botany-topic{flex:1 1 28%}
+.botanical-clusters .botany-topic .section-info-icon{width:63px;height:50px;flex:0 0 auto;max-width:100%;border-radius:18% 74% 21% 70%;border:1px solid color-mix(in srgb,var(--cluster-tone) 45%,var(--line));background:radial-gradient(circle,color-mix(in srgb,var(--cluster-tone) 40%,var(--paper)),color-mix(in srgb,var(--cluster-tone) 22%,var(--paper)));box-shadow:0 0 12px color-mix(in srgb,var(--cluster-tone) 25%,transparent);transform:none}
+.botanical-clusters .botany-topic:nth-child(even) .section-info-icon{border-radius:74% 18% 70% 21%}
+.botanical-clusters .botany-topic[data-topic="3"] .section-info-icon{background:color-mix(in srgb,var(--branch-soil) 34%,var(--paper));border-color:var(--branch-soil)}
+.botanical-clusters .botany-topic .section-info-icon>.cute-icon{width:40px;height:40px}
+.botanical-clusters .botany-topic b{font-size:11px;line-height:1.2;overflow-wrap:anywhere;max-width:100%}
+@media(prefers-reduced-motion:no-preference){.botanical-clusters .botany-topic .cute-icon{animation:botanical-breathe 12s ease-in-out infinite;transform-origin:50% 80%}.botanical-clusters .botany-topic:nth-child(2) .cute-icon{animation-delay:3s}.botanical-clusters .botany-topic:nth-child(3) .cute-icon{animation-delay:6s}}
+@media(prefers-reduced-motion:reduce){.botanical-clusters .cute-icon{animation:none!important}}

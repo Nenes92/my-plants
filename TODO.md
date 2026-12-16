@@ -39,3 +39,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] Push remoto: log del 08/12 confermano tentativi falliti; fix trasporto e diagnostica in Git. Distribuire sul Worker esistente conservando chiavi e DB; verificare esito HTTP e ricezione Android.
 
 - [ ] v61: provare pinch globale disabilitato, zoom e pan foto personali/riferimento/diario, swipe, reset al cambio foto, scroll dei popup e aggiornamento offline su Android/iOS.
+
+- [ ] v65 — Verificare su Android in tema chiaro e scuro: palette calda, rami e sottofoglie a 320 px e sul tablet, stato e fumetti della pianta, ritorno dai nove popup, stagioni e indicazioni, animazioni con movimento ridotto. Test Node su catalogo, gruppi e contrasto superati; resa grafica fisica non verificata.
