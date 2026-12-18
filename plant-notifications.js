@@ -14,9 +14,23 @@ function parseLink(value){
 }
 function storedLink(owner){try{return localStorage.getItem(linkKey(owner))||''}catch{return ''}}
 let panelOwner='';
-let busy=false,lastPayload='',lastSync=0,lastError='',pending=[],processing=false;
+let busy=false,lastPayload='',lastAttempt=0,lastConfirmed=0,lastError='',pending=[],processing=false,syncJob=null;
 function show(message){document.getElementById('plantPushStatus').textContent=message}
-function paint(){const p=pref(),owner=activeAccount?.id||'',on=!!p&&p.owner===owner&&!!storedLink(owner)&&Notification.permission==='granted';if(panelOwner!==owner){panelOwner=owner;$('plantPushLink').value=storedLink(owner)}$('plantPushLink').disabled=on;$('plantPushEnable').hidden=on;$('plantPushDisable').hidden=!on;$('plantPushTest').disabled=typeof Notification==='undefined';$('plantPushHour').value=p&&p.owner===activeAccount?.id?p.hour:8;if(!busy)show(lastError||(on?'🔔 Promemoria attivi su questo dispositivo.':'Notifiche non attive.'))}
+function paint(){
+ const p=pref(),owner=activeAccount?.id||'',on=!!p&&p.owner===owner&&!!storedLink(owner);
+ if(panelOwner!==owner){panelOwner=owner;$('plantPushLink').value=storedLink(owner);lastPayload='';lastAttempt=0;lastConfirmed=0;lastError=''}
+ $('plantPushLink').disabled=on;$('plantPushEnable').hidden=on;$('plantPushDisable').hidden=!on;
+ $('plantPushEnable').disabled=busy;$('plantPushDisable').disabled=busy;
+ $('plantPushTest').disabled=typeof Notification==='undefined';$('plantPushHour').value=p&&p.owner===owner?p.hour:8;
+ if(busy)return;
+ if(lastError){show(lastError);return}
+ if(!on){show('Notifiche non attive.');return}
+ if(Notification.permission!=='granted'){show('Notifiche non autorizzate sul telefono. Disattiva e riattiva dopo aver concesso il permesso.');return}
+ if(!navigator.onLine){show('Sei offline: collegamento al server da verificare.');return}
+ if(!lastConfirmed){show('Verifica del collegamento al server in corso…');return}
+ const time=new Intl.DateTimeFormat('it-IT',{hour:'2-digit',minute:'2-digit'}).format(lastConfirmed);
+ show('🔔 Calendario sincronizzato con il server alle '+time+'. La consegna sul telefono dipende dal servizio push.');
+}
 function tasks(){return state.plants.flatMap(p=>careDeadlines(p).tasks.filter(t=>t.date&&validCareDate(t.date)).map(t=>({id:p.id,name:String(p.name||'Pianta').slice(0,100),type:t.type,date:t.date}))).slice(0,400)}
 function timeZone(){return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Rome'}
 async function call(data,owner=activeAccount?.id){
@@ -26,17 +40,36 @@ async function call(data,owner=activeAccount?.id){
  if(!res.ok)throw Error(result.error||'Servizio gratuito non disponibile.');
  return result;
 }
-async function updateSchedule(force=false){
- const p=pref();if(busy||!p||!storedLink(p.owner)||p.owner!==activeAccount?.id||!navigator.onLine||Notification.permission!=='granted')return;
- const snapshot={owner:p.owner,hour:p.hour,zone:timeZone(),tasks:tasks()},encoded=JSON.stringify(snapshot);
- if(!force&&encoded===lastPayload&&Date.now()-lastSync<12*3600000)return;
- if(!force&&Date.now()-lastSync<60000)return;
- busy=true;lastSync=Date.now();
+function updateSchedule(force=false){
+ if(syncJob)return syncJob;
+ const job=syncSchedule(force);syncJob=job;
+ return job.finally(()=>{if(syncJob===job)syncJob=null});
+}
+async function syncSchedule(force){
+ const p=pref();if(busy||!p||!storedLink(p.owner)||p.owner!==activeAccount?.id)return;
+ if(!navigator.onLine||Notification.permission!=='granted'){paint();return}
+ if(!force&&Date.now()-lastAttempt<60000)return;
+ const current=()=>pref()?.device===p.device&&pref()?.owner===p.owner&&activeAccount?.id===p.owner;
+ let snapshot,encoded;
  try{
-  const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();
-  if(!s)throw Error('Iscrizione scaduta: disattiva e riattiva le notifiche.');
-  await call({op:'save',device:p.device,subscription:s.toJSON(),...snapshot});
-  lastPayload=encoded;lastError='';
+  snapshot={owner:p.owner,hour:p.hour,zone:timeZone(),tasks:tasks()};encoded=JSON.stringify(snapshot);
+  if(!force&&!lastError&&encoded===lastPayload&&Date.now()-lastConfirmed<12*3600000)return;
+  busy=true;lastAttempt=Date.now();show('Collegamento al server in corso…');paint();
+  const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
+  if(!current())return;
+  if(!s||s.expirationTime!=null&&s.expirationTime<=Date.now()){
+   const config=await call({op:'config'},p.owner);
+   if(!current())return;
+   if(s)await s.unsubscribe();
+   if(!current())return;
+   s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:publicKey(config.publicKey)});
+  }
+  if(!current())return;
+  const result=await call({op:'save',device:p.device,subscription:s.toJSON(),...snapshot},p.owner);
+  if(result.ok!==true)throw Error('Il server non ha confermato il calendario.');
+  if(!current())return;
+  await (await cache()).put(req('owner'),new Response(p.owner));
+  lastPayload=encoded;lastConfirmed=Date.now();lastError='';
  }catch(e){lastError='Promemoria non aggiornati: '+(e.message||'servizio non disponibile.')}
  finally{busy=false;paint()}
 }
@@ -59,9 +92,11 @@ async function activate(){
   if(subscription&&String(new Uint8Array(subscription.options.applicationServerKey||[]))!==String(k)){await subscription.unsubscribe();subscription=null}
   if(!subscription)subscription=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
   const p={owner,device:pref()?.owner===owner?pref().device:crypto.randomUUID(),hour:Number($('plantPushHour').value)};
-  await call({op:'save',device:p.device,subscription:subscription.toJSON(),owner,hour:p.hour,zone:timeZone(),tasks:tasks()});
+  const snapshot={owner,hour:p.hour,zone:timeZone(),tasks:tasks()};
+  const result=await call({op:'save',device:p.device,subscription:subscription.toJSON(),...snapshot},owner);
+  if(result.ok!==true)throw Error('Il server non ha confermato il calendario.');
   if(activeAccount?.id!==owner)throw Error('Profilo cambiato.');
-  await (await cache()).put(req('owner'),new Response(owner));store(p);lastPayload='';lastSync=Date.now();show('🔔 Notifiche attivate!');
+  await (await cache()).put(req('owner'),new Response(owner));store(p);lastPayload=JSON.stringify(snapshot);lastAttempt=lastConfirmed=Date.now();
  }catch(e){
   if(subscription&&!pref())await subscription.unsubscribe().catch(()=>{});
   lastError='Attivazione non riuscita: '+(e.message||'servizio non configurato.');
@@ -69,7 +104,9 @@ async function activate(){
 }
 async function disable(){
  const p=pref();if(!p)return;
- store(null);lastPayload='';lastError='';
+ store(null);lastPayload='';lastError='';lastAttempt=lastConfirmed=0;
+ // Let any already-started registration finish before removing it remotely.
+ if(syncJob)await syncJob.catch(()=>{});
  try{await (await cache()).delete(req('owner'))}catch{}
  try{const r=await navigator.serviceWorker.ready;const s=await r.pushManager.getSubscription();await s?.unsubscribe()}catch{}
  try{if(navigator.onLine)await Promise.race([call({op:'remove',device:p.device},p.owner),new Promise(resolve=>setTimeout(resolve,3000))])}catch{}
@@ -80,7 +117,7 @@ async function test(){
   if(!('Notification'in window)||await Notification.requestPermission()!=='granted')throw Error('Autorizza le notifiche sul telefono.');
   const r=await navigator.serviceWorker.ready;
   await r.showNotification('🌱 My Plants · prova',{body:'Il mio terriccio è ancora umido? Prova le azioni qui sotto.',icon:new URL('icon-192.png',base).href,badge:new URL('notification-badge.png',base).href,tag:'myplants-test',actions:[{action:'water',title:'💧 Annaffiata'},{action:'wet',title:'🪴 Terra ancora umida'}],data:{owner:activeAccount?.id,test:true}});
-  show('Notifica di prova inviata. Non modifica i dati.');
+  show('Prova locale inviata. Non verifica il server e non modifica i dati.');
  }catch(e){show(e.message||'Notifiche non disponibili.')}
 }
 async function processIntent(){
@@ -113,11 +150,11 @@ function start(){
  if(!('Notification'in window)){show('Notifiche non supportate da questo browser.');$('plantPushEnable').disabled=true;$('plantPushTest').disabled=true;return}
  const url=new URL(location.href),id=url.searchParams.get('plantReminder');if(id){url.searchParams.delete('plantReminder');history.replaceState(history.state,'',url);enqueue(id)}
  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='plant-reminder')enqueue(e.data.id)});
- $('plantPushEnable').onclick=activate;$('plantPushDisable').onclick=disable;$('plantPushTest').onclick=test;
+ $('plantPushEnable').onclick=activate;$('plantPushDisable').onclick=disable;$('plantPushTest').onclick=test;$('plantPushTest').textContent='Prova locale';
  $('plantPushHour').onchange=()=>{const p=pref();if(p&&p.owner===activeAccount?.id){p.hour=Number($('plantPushHour').value);store(p);void updateSchedule(true)}};
  window.addEventListener('online',()=>void updateSchedule(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden){void processIntent();void updateSchedule(true)}});
  setInterval(()=>{if(activeAccount){void processIntent();const p=pref();if(p&&(p.owner!==activeAccount.id||!storedLink(p.owner))){void disable();return}if(panelOwner!==activeAccount.id)paint();if(p)void updateSchedule();}},10000);
- paint();
+ paint();void updateSchedule(true);
 }
-window.MyPlantNotifications={start,disable,paint,refresh:()=>void updateSchedule(true)};
+window.MyPlantNotifications={start,disable,paint,refresh:()=>updateSchedule(true)};
 })();

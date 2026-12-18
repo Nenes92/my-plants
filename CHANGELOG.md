@@ -1,4 +1,9 @@
 # Registro modifiche
+## 2026-12-18 — Verifica registrazione dei promemoria (v73)
+- Il database remoto mostrava zero dispositivi registrati nonostante l'indicatore locale di attivazione; dopo una nuova attivazione è stata verificata la registrazione di un dispositivo con nove scadenze.
+- Il client sincronizza il calendario subito all'apertura, prova a ricreare l'iscrizione browser assente/scaduta, ripristina il marcatore locale di profilo e distingue la conferma del server da una prova soltanto locale. Errori espliciti in Impostazioni; modalità offline e disattivazione preservate.
+- Nessun cambio al worker Cloudflare, alle credenziali, ai dati delle piante o al piano gratuito. Test client/worker simulati; consegna push reale da verificare.
+
 ## 2026-12-16 — Foto originali nella serra (v72)
 - Su richiesta, rimosso completamente lo scontorno automatico/manuale: la Home visualizza soltanto le foto personali intere, senza ritagli né miniature generate. Segnaposto neutro se la foto manca.
 - Serra, lampade, ripiani, densità, stato, azioni, foto/zoom e cambio foto invariati. Eliminato l’editor sticker e le relative risorse e cache derivate, senza toccare alcuna foto originale.

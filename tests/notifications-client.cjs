@@ -13,5 +13,26 @@ await send({owner:'owner1',action:'wet',test:true});assert.equal(context.state.e
 await $('plantPushTest').onclick();assert.equal(notices.length,1);assert.deepEqual(JSON.parse(JSON.stringify(notices[0].options.actions)),[{action:'water',title:'💧 Annaffiata'},{action:'wet',title:'🪴 Terra ancora umida'}]);assert.equal(notices[0].options.badge,'https://example.com/my-plants/notification-badge.png');assert.equal(notices[0].options.data.test,true);
 const token='a'.repeat(43);$('plantPushLink').value='https://evil.example/#key='+token;await $('plantPushEnable').onclick();assert.equal(requests.length,0);
 $('plantPushLink').value='https://my-plants-reminders.test.workers.dev/#key='+token;await $('plantPushEnable').onclick();assert.equal(requests.length,2);assert.equal(requests[0][0],'https://my-plants-reminders.test.workers.dev/');assert.equal(requests[0][1].headers.Authorization,'Bearer '+token);assert.equal(JSON.parse(requests[1][1].body).op,'save');assert.equal(JSON.parse(storage.get('myplants:push-device')).owner,'owner1');await $('plantPushDisable').onclick();assert.equal(JSON.parse(requests.at(-1)[1].body).op,'remove');assert.equal(storage.has('myplants:push-device'),false);
-console.log('OK: azioni rapide, profilo, collegamento privato Cloudflare, registrazione e disattivazione');
+// A local opt-in can survive a missing/expired browser and server registration.
+// Reloading must check the backend immediately and recreate the subscription.
+storage.set('myplants:push-device',JSON.stringify({owner:'owner1',device:'restored-device',hour:8}));
+cached.delete('https://example.com/my-plants/notification-action/owner');
+requests=[];sub=null;
+vm.runInContext(fs.readFileSync('plant-notifications.js','utf8'),context);context.window.MyPlantNotifications.start();
+assert.match($('plantPushStatus').textContent,/Collegamento|Verifica/);
+await context.window.MyPlantNotifications.refresh();
+assert.deepEqual(requests.map(x=>JSON.parse(x[1].body).op),['config','save']);
+assert.equal(JSON.parse(requests[1][1].body).device,'restored-device');
+assert.equal(cached.get('https://example.com/my-plants/notification-action/owner'),'owner1');
+assert.match($('plantPushStatus').textContent,/Calendario sincronizzato/);
+// A backend failure must never be shown as a successful connection.
+const successFetch=context.fetch;context.fetch=async()=>Response.json({error:'Servizio non disponibile'},{status:503});
+await context.window.MyPlantNotifications.refresh();
+assert.match($('plantPushStatus').textContent,/Promemoria non aggiornati/);
+context.fetch=successFetch;await context.window.MyPlantNotifications.refresh();
+assert.match($('plantPushStatus').textContent,/Calendario sincronizzato/);
+await $('plantPushTest').onclick();assert.match($('plantPushStatus').textContent,/Non verifica il server/);
+await $('plantPushDisable').onclick();
+assert.equal(storage.has('myplants:push-device'),false);
+console.log('OK: azioni rapide, registrazione, ripristino automatico, stato server verificato e disattivazione');
 })().catch(e=>{console.error(e);process.exitCode=1});

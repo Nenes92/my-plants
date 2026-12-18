@@ -18,7 +18,7 @@ Lo script chiede conferma del piano gratuito, apre il login Cloudflare, crea/riu
 
 ## Telefono Android
 1. Aprire My Plants aggiornata → Impostazioni → Promemoria sul telefono. «Prova notifica» funziona anche senza backend e non modifica lo storico.
-2. Incollare il collegamento privato stampato dal Terminale, scegliere orario, premere Attiva promemoria e consentire le notifiche Android. Non è necessario collegare Firebase per i promemoria; Firebase continua a gestire solo la sincronizzazione esistente.
+2. Incollare il collegamento privato stampato dal Terminale, scegliere orario, premere Attiva promemoria e consentire le notifiche Android. Dalla v73 l'app sincronizza subito all'apertura, mostra l'ultima conferma del server e tenta il ripristino dell'iscrizione browser mancante; «Prova locale» non verifica la consegna push remota. Non è necessario collegare Firebase per i promemoria; Firebase continua a gestire solo la sincronizzazione esistente.
 3. Chiudere l’app. Quando una pianta ha cure in scadenza, espandere la notifica. «💧 Annaffiata» (prima azione) registra senza duplicati; «🪴 Terra ancora umida» (seconda azione) registra il controllo e riprogramma in base allo storico. Dalla v56 il badge richiama il germoglio dell’app; Android decide la resa dei pulsanti e delle icone. Il tocco apre/focalizza la PWA; se Android non espone azioni, toccare il corpo per aprire la pianta.
 4. Verificare promemoria, cronologia, scadenze, assenza duplicati, disattivazione e uscita. Ripetere per concime/potatura/rinvaso.
 
