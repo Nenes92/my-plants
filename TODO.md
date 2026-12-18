@@ -55,3 +55,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [x] v71 — Verificare sul POCO: download iniziale runtime WASM/peso U²-NetP, tempi di inferenza, qualità dei nove sticker reali (foglie sottili/forate, vaso e tronco autentici), fallback della foto originale se maschera incerta o offline, editor/foto intera e nuova foto, cache e profilo. Contratto worker ONNX simulato e regressioni Node superati; inferenza reale non eseguita nel workspace. Superata dalla v72: scontorno e ritratti rimossi su richiesta.
 
 - [ ] v72 — Verificare su Android le nove foto originali complete, la serra illuminata in entrambi i temi e nelle viste 2/3 colonne, zoom e sostituzione foto. Nessuno scontorno o immagine inventata; test Node di rendering e pulizia dei soli dati derivati, resa sul dispositivo da confermare.
+
+- [ ] v74: installazione backup NAS e collaudo su POCO/tablet; verificare completezza e ripristino delle copie.

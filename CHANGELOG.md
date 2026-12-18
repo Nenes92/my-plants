@@ -1,4 +1,8 @@
 # Registro modifiche
+
+## 2026-12-18 — Backup privato NAS (v74)
+- Copia JSON completa nel NAS, separata per app e archivio locale/dispositivo, una al giorno quando l’app è aperta, online e i dati disponibili. Conserva le copie precedenti; attivazione con chiave dedicata di sola scrittura. Nessun cambiamento a Firebase, archivi o recupero esistente. Installazione servizio e collaudo Android da completare.
+
 ## 2026-12-18 — Verifica registrazione dei promemoria (v73)
 - Il database remoto mostrava zero dispositivi registrati nonostante l'indicatore locale di attivazione; dopo una nuova attivazione è stata verificata la registrazione di un dispositivo con nove scadenze.
 - Il client sincronizza il calendario subito all'apertura, prova a ricreare l'iscrizione browser assente/scaduta, ripristina il marcatore locale di profilo e distingue la conferma del server da una prova soltanto locale. Errori espliciti in Impostazioni; modalità offline e disattivazione preservate.
