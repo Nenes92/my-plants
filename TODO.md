@@ -58,3 +58,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] v72 — Verificare su Android le nove foto originali complete, la serra illuminata in entrambi i temi e nelle viste 2/3 colonne, zoom e sostituzione foto. Nessuno scontorno o immagine inventata; test Node di rendering e pulizia dei soli dati derivati, resa sul dispositivo da confermare.
 
 - [ ] v74: installazione backup NAS e collaudo su POCO/tablet; verificare completezza e ripristino delle copie.
+
+- [ ] Verificare su telefono e tablet il backup NAS condiviso dopo aggiornamento del servizio (attuale/precedente, nessuna perdita di dati).

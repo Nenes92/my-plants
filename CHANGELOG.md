@@ -1,5 +1,8 @@
 # Registro modifiche
 
+## 2026-12-18 — Backup NAS condiviso (v76)
+- Una copia attuale e una precedente per app sul NAS, condivise tra dispositivi. Invio solo dopo una sincronizzazione completata; il NAS protegge i record mancanti e le scritture concorrenti.
+
 ## 2026-12-18 — Recupero del giardino su tablet (v75)
 - Sincronizzazione: importa configurazione e piante prima di eventi e foto; un singolo record in sospeso o un errore temporaneo non interrompe il recupero degli altri. Contatore della prima scansione non riparte in continuazione; numero e tipo dei record in attesa visibili, nuovo tentativo dopo 10 s. Controllo dell’identità durante le operazioni; regole di confronto, conflitti, dati e formato dei backup invariati.
 - Test simulato con eventi prima delle piante, foto in errore, recupero degli altri record e successivo tentativo riuscito. Verifica Firebase reale sul tablet ancora necessaria.
