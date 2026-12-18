@@ -29,7 +29,7 @@ function merge(base,local,remote){if(same(local,remote))return {value:local};if(
 function preserve(old,next){if(!old||!next||typeof old!=='object'||typeof next!=='object')return next;const result={...next};for(const [k,v] of Object.entries(old)){if(clean({[k]:v})[k]===undefined)result[k]=v;else if(v&&typeof v==='object'&&!Array.isArray(v)&&result[k]&&typeof result[k]==='object')result[k]=preserve(v,result[k]);}return result}
 function share(blob,name){const file=new File([blob],name,{type:'application/json'});if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file],title:name}).catch(e=>{if(e.name!=='AbortError')throw e});const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
 function setup(adapter){
- let api,auth,fs,user,unsub,busy=false,dirty=true,remote=null,owner='',status='Non collegato',last='',connected=false,resuming=false;
+ let api,auth,fs,user,unsub,busy=false,dirty=true,remote=null,owner='',status='Non collegato',last='',connected=false,resuming=false;let retryAt=0,attempted=false,connectionEpoch=0;
  const enabled=()=>localStorage.getItem('my-home:sync:'+adapter.name+':'+adapter.owner())==='yes';
  const pref=()=> 'my-home:sync:'+adapter.name+':'+adapter.owner();
  const baselineKey=()=>pref()+':'+user.uid+':baseline';
@@ -38,14 +38,77 @@ function setup(adapter){
  const paint=()=>{document.querySelectorAll('[data-cloud-status]').forEach(x=>x.textContent=status+(last?' · Ultima sincronizzazione: '+new Date(last).toLocaleString('it-IT'):''));document.querySelectorAll('[data-cloud-connect]').forEach(x=>x.hidden=connected);document.querySelectorAll('[data-cloud-now],[data-cloud-off]').forEach(x=>x.hidden=!connected);document.querySelectorAll('[data-cloud-local-only]').forEach(x=>x.hidden=connected||!!adapter.owner()&&enabled());document.querySelectorAll('[data-cloud-account]').forEach(x=>{x.hidden=!connected;x.textContent=connected?'Account collegato: '+(user?.email||'Google'):''})};
  const say=s=>{status=s;paint()};
  async function init(){if(api)return;const key=localStorage.getItem(KEY);if(!key)throw Error('Apri Connessione cloud in My Home e inserisci la chiave pubblica.');const [app,a,f]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(x=>import(sdk+x)));const fb=app.getApps().find(x=>x.name==='my-home-sync')||app.initializeApp({apiKey:key,authDomain:'my-home-bfc89.firebaseapp.com',projectId:'my-home-bfc89',appId:'1:239601783764:web:b725f94eb1a33ecdffbc41'},'my-home-sync');auth=a.getAuth(fb);await auth.authStateReady();fs=f.getFirestore(fb);api={...a,...f}}
- function stop(){unsub?.();unsub=null;connected=false;remote=null;owner='';paint()}
+ function stop(){connectionEpoch++;unsub?.();unsub=null;connected=false;remote=null;owner='';retryAt=0;attempted=false;last='';paint()}
  async function start(u){if(!u||!adapter.owner())throw Error('Accedi prima al profilo locale.');if(u.email?.toLowerCase()!==adapter.email()?.toLowerCase())throw Error('Usa lo stesso indirizzo Google del profilo locale.');stop();user=u;owner=adapter.owner();connected=true;const collection=api.collection(fs,'users',u.uid,adapter.name+'-records');unsub=api.onSnapshot(collection,{includeMetadataChanges:true},snap=>{if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;remote=new Map(snap.docs.map(d=>[d.id,d.data().value??null]));dirty=true;void sync()},e=>say('Cloud non disponibile: '+e.message));say('Connessione in corso…')}
- async function sync(){if(busy||!connected||!remote||owner!==adapter.owner()||auth.currentUser?.uid!==user.uid||!navigator.onLine)return;busy=true;dirty=false;try{const local=await adapter.read(),bk=baselineKey(),base=JSON.parse(localStorage.getItem(bk)||'{}'),next={...base};let conflicts=0,pending=0,changed=false,processed=0;const ids=new Set([...Object.keys(local),...remote.keys(),...Object.keys(base)].sort((a,b)=>Number(a.startsWith('photo:'))-Number(b.startsWith('photo:'))));for(const id of ids){if(++processed%10===0&&(!last||changed))say('Sincronizzazione in corso · '+processed+' / '+ids.size);if(owner!==adapter.owner()||!connected||auth.currentUser?.uid!==user.uid)break;const l=local[id]??null,r=remote.get(id)??null,b=base[id]??null;let m;if(!Object.hasOwn(base,id)){m=l!==null&&r!==null&&!same(l,r)?((id==='settings:profile'||id==='settings:theme')&&!Object.keys(local).some(k=>/^(events|plans|plants):/.test(k))?{value:r}:{conflict:true}):{value:l??r}}else m=merge(b,l,r);if(m.conflict){conflicts++;continue}const v=m.value??null;if(id==='settings:profile'&&v===null){conflicts++;continue}if(!same(l,v)){const ref=api.doc(fs,'users',user.uid,adapter.name+'-records',id);const check=await api.getDocFromServer(ref);if(!same(check.exists()?check.data().value:null,r)||!connected||owner!==adapter.owner()||!await adapter.apply(id,l,v)){pending++;continue}}if(!same(r,v)){const ref=api.doc(fs,'users',user.uid,adapter.name+'-records',id);try{await api.runTransaction(fs,async tx=>{const s=await tx.get(ref);if(!same(s.exists()?s.data().value:null,r))throw Error('CONFLICT');tx.set(ref,{value:v})});if(remote&&same(remote.get(id),r))remote.set(id,v)}catch(e){pending++;continue}}if(!Object.hasOwn(base,id)||!same(b,v)){changed=true;next[id]=v?.photoFingerprint?{photoFingerprint:v.photoFingerprint,...(v.meta?{meta:v.meta}:{})}:v;localStorage.setItem(bk,JSON.stringify(next))}}if(!connected||owner!==adapter.owner())return;if(!conflicts&&!pending){if(!last||changed)last=new Date().toISOString();say('✓ Dati sincronizzati')}else say(conflicts?'⚠️ '+conflicts+' conflitti: dati conservati, nessuna sovrascrittura':'Modifiche in attesa, riprovo automaticamente')}catch(e){say('Sincronizzazione in attesa: '+e.message)}finally{busy=false}}
+ async function sync(){
+  if(busy||!connected||!remote||owner!==adapter.owner()||auth.currentUser?.uid!==user.uid||!navigator.onLine||Date.now()<retryAt)return;
+  busy=true;dirty=false;
+  const epoch=connectionEpoch,uid=user.uid,localOwner=owner;
+  const current=()=>epoch===connectionEpoch&&connected&&owner===localOwner&&owner===adapter.owner()&&auth.currentUser?.uid===uid;
+  try{
+   const local=await adapter.read();if(!current())return;
+   const bk=baselineKey(),base=JSON.parse(localStorage.getItem(bk)||'{}'),next={...base};
+   let conflicts=0,pending=0,changed=false,processed=0;
+   const pendingKinds=new Map(),pendingCauses=new Set();
+   function wait(id,cause){pending++;const kind=id.startsWith('photo:')?'foto':id.startsWith('events:')?'eventi':id.startsWith('plants:')?'piante':'impostazioni';pendingKinds.set(kind,(pendingKinds.get(kind)||0)+1);if(cause)pendingCauses.add(cause)}
+   function errorCause(e){const c=String(e?.code||'');if(c.includes('resource-exhausted'))return 'limite cloud';if(c.includes('permission-denied'))return 'permessi cloud';if(c.includes('unavailable')||c.includes('deadline-exceeded'))return 'rete';return 'verifica dati'}
+   // A newly linked device must create the parent plants before importing events/photos.
+   const phase=id=>id.startsWith('settings:')?0:id.startsWith('plants:')?1:id.startsWith('events:')?2:id.startsWith('photo:')?3:4;
+   const ids=[...new Set([...Object.keys(local),...remote.keys(),...Object.keys(base)])].sort((a,b)=>phase(a)-phase(b));
+   const initialPass=!attempted;
+   for(const id of ids){
+    if(++processed%10===0&&initialPass)say('Sincronizzazione in corso · '+processed+' / '+ids.length);
+    if(!current())break;
+    const l=local[id]??null,r=remote.get(id)??null,b=base[id]??null;
+    let m;
+    if(!Object.hasOwn(base,id)){
+     m=l!==null&&r!==null&&!same(l,r)?((id==='settings:profile'||id==='settings:theme')&&!Object.keys(local).some(k=>/^(events|plans|plants):/.test(k))?{value:r}:{conflict:true}):{value:l??r};
+    }else m=merge(b,l,r);
+    if(m.conflict){conflicts++;continue}
+    const v=m.value??null;
+    if(id==='settings:profile'&&v===null){conflicts++;continue}
+    if(!same(l,v)){
+     try{
+      const ref=api.doc(fs,'users',user.uid,adapter.name+'-records',id),check=await api.getDocFromServer(ref);
+      if(!current())break;
+      if(!same(check.exists()?check.data().value:null,r)){wait(id,'dati aggiornati');continue}
+      if(!await adapter.apply(id,l,v)){wait(id,'verifica dati locali');continue}
+      if(!current())break;
+     }catch(e){wait(id,errorCause(e));continue}
+    }
+    if(!same(r,v)){
+     const ref=api.doc(fs,'users',user.uid,adapter.name+'-records',id);
+     try{
+      if(!current())break;
+      await api.runTransaction(fs,async tx=>{const snap=await tx.get(ref);if(!same(snap.exists()?snap.data().value:null,r))throw Error('CONFLICT');tx.set(ref,{value:v})});
+      if(!current())break;
+      if(remote&&same(remote.get(id),r))remote.set(id,v);
+     }catch(e){wait(id,errorCause(e));continue}
+    }
+    if(!Object.hasOwn(base,id)||!same(b,v)){
+     changed=true;next[id]=v?.photoFingerprint?{photoFingerprint:v.photoFingerprint,...(v.meta?{meta:v.meta}:{})}:v;
+     localStorage.setItem(bk,JSON.stringify(next));
+    }
+   }
+   if(!current())return;
+   attempted=true;
+   if(!conflicts&&!pending){retryAt=0;if(!last||changed)last=new Date().toISOString();say('✓ Dati sincronizzati')}
+   else{
+    retryAt=Date.now()+10000;
+    const detail=[...pendingKinds].map(([kind,n])=>n+' '+kind).join(', ');
+    const reason=[...pendingCauses].join(', ');
+    const warning=conflicts?'⚠️ '+conflicts+' conflitti: dati conservati, nessuna sovrascrittura':'';
+    const waiting=pending?pending+' in attesa ('+detail+')'+(reason?' · '+reason:'')+' · riprovo automaticamente':'';
+    say([warning,waiting].filter(Boolean).join(' · '));
+   }
+  }catch(e){if(current()){attempted=true;retryAt=Date.now()+10000;say('Sincronizzazione in attesa: '+String(e.message).slice(0,200))}}
+  finally{busy=false}
+ }
  async function connect(){try{await init();const u=(await api.signInWithPopup(auth,new api.GoogleAuthProvider())).user;if(u.email?.toLowerCase()!==adapter.email()?.toLowerCase())throw Error('L’indirizzo Google deve coincidere con il profilo locale.');localStorage.setItem(pref(),'yes');await start(u)}catch(e){say(e.message)}}
  async function resume(){if(resuming||!adapter.owner()||!enabled())return;resuming=true;try{await init();if(auth.currentUser)await start(auth.currentUser);else say('Accedi di nuovo con Google')}catch(e){say(e.message)}finally{resuming=false}}
- document.addEventListener('click',e=>{const b=e.target.closest('[data-cloud-connect],[data-cloud-now],[data-cloud-off],[data-cloud-share]');if(!b)return;e.preventDefault();if(b.hasAttribute('data-cloud-connect'))void connect();else if(b.hasAttribute('data-cloud-off')){localStorage.removeItem(pref());stop();say('Non collegato')}else if(b.hasAttribute('data-cloud-share'))adapter.share().catch(e=>say(e.message));else {dirty=true;void sync()}});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-cloud-connect],[data-cloud-now],[data-cloud-off],[data-cloud-share]');if(!b)return;e.preventDefault();if(b.hasAttribute('data-cloud-connect'))void connect();else if(b.hasAttribute('data-cloud-off')){localStorage.removeItem(pref());stop();say('Non collegato')}else if(b.hasAttribute('data-cloud-share'))adapter.share().catch(e=>say(e.message));else {dirty=true;retryAt=0;void sync()}});
  setInterval(()=>{if(connected&&(owner!==adapter.owner()||auth.currentUser?.uid!==user.uid))stop();if(connected){if(!navigator.onLine)say('Offline · dati conservati sul dispositivo');else void sync()}else if(adapter.owner()&&enabled()&&(!api||auth.currentUser&&auth.currentUser.email?.toLowerCase()===adapter.email()?.toLowerCase()))void resume();paint();paintBackupSize()},2500);
- window.addEventListener('online',()=>{dirty=true;void sync()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){dirty=true;void sync()}});
+ window.addEventListener('online',()=>{dirty=true;retryAt=0;void sync()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){dirty=true;void sync()}});
  return {resume,paint};
 }
 window.MyHomeCloud={setup,clean,preserve,same,share,merge,imageRecord,decodeImage,markup:'<div class="notice"><b>☁️ Sincronizzazione automatica</b><p data-cloud-status role="status">Non collegato</p><p class="muted" data-cloud-account hidden></p><p class="muted" data-cloud-backup-size role="status">💾 Calcolo peso backup…</p><button class="btn" type="button" data-cloud-connect>Accedi con Google</button></div>',advanced:''};

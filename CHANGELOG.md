@@ -1,5 +1,9 @@
 # Registro modifiche
 
+## 2026-12-18 — Recupero del giardino su tablet (v75)
+- Sincronizzazione: importa configurazione e piante prima di eventi e foto; un singolo record in sospeso o un errore temporaneo non interrompe il recupero degli altri. Contatore della prima scansione non riparte in continuazione; numero e tipo dei record in attesa visibili, nuovo tentativo dopo 10 s. Controllo dell’identità durante le operazioni; regole di confronto, conflitti, dati e formato dei backup invariati.
+- Test simulato con eventi prima delle piante, foto in errore, recupero degli altri record e successivo tentativo riuscito. Verifica Firebase reale sul tablet ancora necessaria.
+
 ## 2026-12-18 — Backup privato NAS (v74)
 - Copia JSON completa nel NAS, separata per app e archivio locale/dispositivo, una al giorno quando l’app è aperta, online e i dati disponibili. Conserva le copie precedenti; attivazione con chiave dedicata di sola scrittura. Nessun cambiamento a Firebase, archivi o recupero esistente. Installazione servizio e collaudo Android da completare.
 

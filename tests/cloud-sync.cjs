@@ -1,0 +1,32 @@
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const raw=fs.readFileSync(require.resolve('../cloud-sync.js'),'utf8');
+test('new device receives parents first, a single broken record does not interrupt the remaining download, retries only unresolved data',async()=>{
+ const rows=new Map([['events:e1',{id:'e1',plantId:'p1'}],['events:e2',{id:'e2',plantId:'p2'}],['photo:plants:p1:main',{photoFingerprint:'a',payload:'x'}],['photo:plants:p2:main',{photoFingerprint:'b',payload:'y'}],['plants:p2',{id:'p2'}],['plants:p1',{id:'p1'}],['settings:profile',{title:'Original'}]]);
+ const order=[],reads=[],statuses=[];
+ const local={'settings:profile':{title:'New'}},storage=new Map([['my-home:sync:my-plants:test-owner','yes']]);
+ const u={uid:'fake-user',email:'fake@example.invalid'};
+ let now=Date.now(),broken=true;
+ const status={set textContent(v){statuses.push(v)}};
+ const auth={currentUser:u};
+ const api={collection:()=>({}),doc:(...args)=>args.at(-1),onSnapshot:(_,__,fn)=>{setImmediate(()=>fn({metadata:{},docs:[...rows].map(([id,value])=>({id,data:()=>({value})}))}));return ()=>{}},getDocFromServer:async id=>{reads.push(id);return {exists:()=>rows.has(id),data:()=>({value:rows.get(id)})}},runTransaction:async(_,fn)=>fn({get:async id=>({exists:()=>rows.has(id),data:()=>({value:rows.get(id)})}),set:(id,x)=>rows.set(id,x.value)})};
+ const timers=[],window={addEventListener:()=>{}};
+ const ctx={window,document:{querySelectorAll:s=>s==='[data-cloud-status]'?[status]:[],addEventListener:()=>{}},navigator:{onLine:true},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setInterval:fn=>timers.push(fn),Date:class extends Date{static now(){return now}},stub:{api,auth},console};
+ const src=raw.replace(/ async function init\(\)\{[^\n]+\}/,' async function init(){api=stub.api;auth=stub.auth;fs={}}');
+ assert.notEqual(src,raw);
+ vm.runInNewContext(src,ctx);
+ const adapter={name:'my-plants',owner:()=>'test-owner',email:()=>u.email,read:async()=>structuredClone(local),apply:async(id,expected,value)=>{
+  order.push(id);
+  if(id.startsWith('events:')&&!local['plants:'+value.plantId])return false;
+  if(id==='photo:plants:p1:main'&&broken)throw Error('damaged picture');
+  local[id]=value;return true;
+ }};
+ const engine=window.MyHomeCloud.setup(adapter);await engine.resume();
+ const settle=()=>new Promise(r=>setImmediate(r));
+ await settle();await settle();
+ assert.deepEqual(order,['settings:profile','plants:p2','plants:p1','events:e1','events:e2','photo:plants:p1:main','photo:plants:p2:main']);
+ assert.equal(local['settings:profile'].title,'Original');assert.ok(local['events:e1']);assert.ok(local['photo:plants:p2:main']);
+ assert.match(statuses.at(-1),/1 in attesa \(1 foto\)/);
+ const n=reads.length;timers[0]();await settle();assert.equal(reads.length,n);
+ broken=false;now+=11000;timers[0]();await settle();await settle();
+ assert.equal(reads.length,n+1);assert.ok(local['photo:plants:p1:main']);assert.match(statuses.at(-1),/Dati sincronizzati/);
+});
