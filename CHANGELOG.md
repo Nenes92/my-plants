@@ -1,5 +1,8 @@
 # Registro modifiche
 
+## 2026-12-19 — Riepilogo My Home sincronizzato (v77)
+- L’anteprima in background sincronizza i record essenziali senza elaborare foto o video, mantenendo la riconciliazione conservativa esistente; invia lo stato confermato soltanto a sincronizzazione completata. Offline e profili non collegati riportano l’ultimo dato locale. Gli archivi e il formato dei backup restano invariati. Verifica Android su due dispositivi ancora necessaria.
+
 ## 2026-12-18 — Backup NAS condiviso (v76)
 - Una copia attuale e una precedente per app sul NAS, condivise tra dispositivi. Invio solo dopo una sincronizzazione completata; il NAS protegge i record mancanti e le scritture concorrenti.
 

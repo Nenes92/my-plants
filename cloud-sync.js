@@ -29,6 +29,11 @@ function merge(base,local,remote){if(same(local,remote))return {value:local};if(
 function preserve(old,next){if(!old||!next||typeof old!=='object'||typeof next!=='object')return next;const result={...next};for(const [k,v] of Object.entries(old)){if(clean({[k]:v})[k]===undefined)result[k]=v;else if(v&&typeof v==='object'&&!Array.isArray(v)&&result[k]&&typeof result[k]==='object')result[k]=preserve(v,result[k]);}return result}
 function share(blob,name){const file=new File([blob],name,{type:'application/json'});if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file],title:name}).catch(e=>{if(e.name!=='AbortError')throw e});const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
 function setup(adapter){
+ // Hidden My Home previews reconcile essential records only, then report completion.
+ const summaryOnly=(()=>{try{const ref=new URL(document.referrer);return window.parent!==window&&new URLSearchParams(location.search).get('myhome-summary')==='1'&&ref.origin===location.origin&&/^\/my-home(?:\/|$)/.test(ref.pathname)}catch{return false}})();
+ const summaryRecord=id=>!summaryOnly||! /^(photo|video):/.test(id)&&id!=='settings:theme';
+ const summaryReady=quality=>{if(summaryOnly&&adapter.owner())try{adapter.summaryReady?.(quality)}catch{}};
+
  let api,auth,fs,user,unsub,busy=false,dirty=true,remote=null,owner='',status='Non collegato',last='',connected=false,resuming=false;let retryAt=0,attempted=false,connectionEpoch=0;
  const enabled=()=>localStorage.getItem('my-home:sync:'+adapter.name+':'+adapter.owner())==='yes';
  const pref=()=> 'my-home:sync:'+adapter.name+':'+adapter.owner();
@@ -46,7 +51,7 @@ function setup(adapter){
   const epoch=connectionEpoch,uid=user.uid,localOwner=owner;
   const current=()=>epoch===connectionEpoch&&connected&&owner===localOwner&&owner===adapter.owner()&&auth.currentUser?.uid===uid;
   try{
-   const local=await adapter.read();if(!current())return;
+   const local=await adapter.read(summaryOnly);if(!current())return;
    const bk=baselineKey(),base=JSON.parse(localStorage.getItem(bk)||'{}'),next={...base};
    let conflicts=0,pending=0,changed=false,processed=0;
    const pendingKinds=new Map(),pendingCauses=new Set();
@@ -54,7 +59,7 @@ function setup(adapter){
    function errorCause(e){const c=String(e?.code||'');if(c.includes('resource-exhausted'))return 'limite cloud';if(c.includes('permission-denied'))return 'permessi cloud';if(c.includes('unavailable')||c.includes('deadline-exceeded'))return 'rete';return 'verifica dati'}
    // A newly linked device must create the parent plants before importing events/photos.
    const phase=id=>id.startsWith('settings:')?0:id.startsWith('plants:')?1:id.startsWith('events:')?2:id.startsWith('photo:')?3:4;
-   const ids=[...new Set([...Object.keys(local),...remote.keys(),...Object.keys(base)])].sort((a,b)=>phase(a)-phase(b));
+   const ids=[...new Set([...Object.keys(local),...remote.keys(),...Object.keys(base)])].filter(summaryRecord).sort((a,b)=>phase(a)-phase(b));
    const initialPass=!attempted;
    for(const id of ids){
     if(++processed%10===0&&initialPass)say('Sincronizzazione in corso · '+processed+' / '+ids.length);
@@ -92,7 +97,7 @@ function setup(adapter){
    }
    if(!current())return;
    attempted=true;
-   if(!conflicts&&!pending){retryAt=0;if(!last||changed)last=new Date().toISOString();say('✓ Dati sincronizzati')}
+   if(!conflicts&&!pending){retryAt=0;if(!last||changed)last=new Date().toISOString();say('✓ Dati sincronizzati');if(!dirty)summaryReady('cloud')}
    else{
     retryAt=Date.now()+10000;
     const detail=[...pendingKinds].map(([kind,n])=>n+' '+kind).join(', ');
@@ -107,7 +112,7 @@ function setup(adapter){
  async function connect(){try{await init();const u=(await api.signInWithPopup(auth,new api.GoogleAuthProvider())).user;if(u.email?.toLowerCase()!==adapter.email()?.toLowerCase())throw Error('L’indirizzo Google deve coincidere con il profilo locale.');localStorage.setItem(pref(),'yes');await start(u)}catch(e){say(e.message)}}
  async function resume(){if(resuming||!adapter.owner()||!enabled())return;resuming=true;try{await init();if(auth.currentUser)await start(auth.currentUser);else say('Accedi di nuovo con Google')}catch(e){say(e.message)}finally{resuming=false}}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-cloud-connect],[data-cloud-now],[data-cloud-off],[data-cloud-share]');if(!b)return;e.preventDefault();if(b.hasAttribute('data-cloud-connect'))void connect();else if(b.hasAttribute('data-cloud-off')){localStorage.removeItem(pref());stop();say('Non collegato')}else if(b.hasAttribute('data-cloud-share'))adapter.share().catch(e=>say(e.message));else {dirty=true;retryAt=0;void sync()}});
- setInterval(()=>{if(connected&&(owner!==adapter.owner()||auth.currentUser?.uid!==user.uid))stop();if(connected){if(!navigator.onLine)say('Offline · dati conservati sul dispositivo');else void sync()}else if(adapter.owner()&&enabled()&&(!api||auth.currentUser&&auth.currentUser.email?.toLowerCase()===adapter.email()?.toLowerCase()))void resume();paint();paintBackupSize()},2500);
+ setInterval(()=>{if(summaryOnly&&adapter.owner()&&(!enabled()||!navigator.onLine)){summaryReady('local');return}if(connected&&(owner!==adapter.owner()||auth.currentUser?.uid!==user.uid))stop();if(connected){if(!navigator.onLine)say('Offline · dati conservati sul dispositivo');else void sync()}else if(adapter.owner()&&enabled()&&(!api||auth.currentUser&&auth.currentUser.email?.toLowerCase()===adapter.email()?.toLowerCase()))void resume();paint();paintBackupSize()},2500);
  window.addEventListener('online',()=>{dirty=true;retryAt=0;void sync()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){dirty=true;void sync()}});
  async function prepareBackup(){if(busy||!connected||!remote||owner!==adapter.owner()||auth.currentUser?.uid!==user.uid||!navigator.onLine||Date.now()<retryAt)return false;const who=owner,uid=user.uid;const snap=await api.getDocsFromServer(api.collection(fs,'users',uid,adapter.name+'-records'));if(!connected||busy||owner!==who||adapter.owner()!==who||auth.currentUser?.uid!==uid||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return false;remote=new Map(snap.docs.map(d=>[d.id,d.data().value??null]));await sync();return connected&&!busy&&owner===who&&adapter.owner()===who&&auth.currentUser?.uid===uid&&status==='✓ Dati sincronizzati';}
  return {resume,paint,prepareBackup};
