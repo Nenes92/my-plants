@@ -46,3 +46,6 @@ Questa mappa deriva da file e commit osservati, non da test funzionali. Consulta
 - Copia JSON completa nel NAS, separata per app e archivio locale/dispositivo, una al giorno quando l’app è aperta, online e i dati disponibili. Conserva le copie precedenti; attivazione con chiave dedicata di sola scrittura. Nessun cambiamento a Firebase, archivi o recupero esistente. Installazione servizio e collaudo Android da completare.
 
 - Backup NAS condiviso v2: chiave locale esistente, una copia attuale e precedente per app; sincronizzazione cloud prima dell’invio, CAS lato NAS e protezione omissioni. Le vecchie copie v1 sono migrate in archivio iniziale.
+
+## Versione globale My Home (v210)
+Il footer confronta la build locale con il registro pubblico My Home e mostra il numero comune solo se la build coincide; offline segnala la verifica mancante. Nessuna modifica a dati, account, backup o notifiche. Vedi AGENTS.md.

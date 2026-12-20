@@ -1,5 +1,8 @@
 # Registro modifiche
 
+## 2026-12-20 — Versione comune My Home (v210)
+- Numero di rilascio condiviso nel footer, controllo build locale e fallback offline. Cache shell aggiornata per il nuovo client; dati, sincronizzazione, backup e notifiche invariati. Test del contratto centralizzato eseguiti; verifica su dispositivo da completare.
+
 ## 2026-12-19 — Riepilogo My Home sincronizzato (v77)
 - L’anteprima in background sincronizza i record essenziali senza elaborare foto o video, mantenendo la riconciliazione conservativa esistente; invia lo stato confermato soltanto a sincronizzazione completata. Offline e profili non collegati riportano l’ultimo dato locale. Gli archivi e il formato dei backup restano invariati. Verifica Android su due dispositivi ancora necessaria.
 
