@@ -13,7 +13,7 @@ const now=new Date('2026-12-06T07:00:00Z'),today='2026-12-06';
 const tasks=[{id:'olivo',name:'Olivo',date:today,type:'water'},{id:'olivo',name:'Olivo',date:today,type:'prune'},{id:'olmo',name:'Olmo',date:'2026-12-07',type:'water'},{id:'pothos',name:'Pothos',date:today,type:'fertilizer'}];
 function setup(){
  const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
- const prepare=(sql,...values)=>({bind(...next){return prepare(sql,...next)},async run(){return {meta:sqlite.prepare(sql).run(...values)}},async all(){return {results:sqlite.prepare(sql).all(...values)}}});
+ const prepare=(sql,...values)=>({bind(...next){return prepare(sql,...next)},async run(){return {meta:sqlite.prepare(sql).run(...values)}},async all(){return {results:sqlite.prepare(sql).all(...values)}},async first(){return sqlite.prepare(sql).get(...values)||null}});
  return {sqlite,env:{MY_PLANTS_PAIRING:pairing,VAPID_PUBLIC_KEY:keys.publicKey,VAPID_PRIVATE_KEY:keys.privateKey,DB:{prepare,async batch(q){return Promise.all(q.map(x=>x.run()))}}}};
 }
 const request=(env,body,key=pairing,origin='https://nenes92.github.io')=>worker.fetch(new Request('https://my-plants-reminders.test.workers.dev/',{method:'POST',headers:{Origin:origin,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)}),env);

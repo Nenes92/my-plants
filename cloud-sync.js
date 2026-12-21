@@ -31,7 +31,8 @@ function share(blob,name){const file=new File([blob],name,{type:'application/jso
 function setup(adapter){
  // Hidden My Home previews reconcile essential records only, then report completion.
  const summaryOnly=(()=>{try{const ref=new URL(document.referrer);return window.parent!==window&&new URLSearchParams(location.search).get('myhome-summary')==='1'&&ref.origin===location.origin&&/^\/my-home(?:\/|$)/.test(ref.pathname)}catch{return false}})();
- const summaryRecord=id=>!summaryOnly||! /^(photo|video):/.test(id)&&id!=='settings:theme';
+ const reminderRecord='settings:reminder-connection';
+ const summaryRecord=id=>(!adapter.calendarReady||id!==reminderRecord)&&(!summaryOnly||! /^(photo|video):/.test(id)&&id!=='settings:theme');
  const summaryReady=quality=>{if(summaryOnly&&adapter.owner())try{adapter.summaryReady?.(quality)}catch{}};
 
  let api,auth,fs,user,unsub,busy=false,dirty=true,remote=null,owner='',status='Non collegato',last='',connected=false,resuming=false;let retryAt=0,attempted=false,connectionEpoch=0;
@@ -53,9 +54,10 @@ function setup(adapter){
   try{
    const local=await adapter.read(summaryOnly);if(!current())return;
    const bk=baselineKey(),base=JSON.parse(localStorage.getItem(bk)||'{}'),next={...base};
-   let conflicts=0,pending=0,changed=false,processed=0;
+   let conflicts=0,pending=0,changed=false,processed=0,calendarBlocked=false;
+   const calendarSource=id=>/^(plants|events):/.test(id);
    const pendingKinds=new Map(),pendingCauses=new Set();
-   function wait(id,cause){pending++;const kind=id.startsWith('photo:')?'foto':id.startsWith('events:')?'eventi':id.startsWith('plants:')?'piante':'impostazioni';pendingKinds.set(kind,(pendingKinds.get(kind)||0)+1);if(cause)pendingCauses.add(cause)}
+   function wait(id,cause){pending++;if(calendarSource(id))calendarBlocked=true;const kind=id.startsWith('photo:')?'foto':id.startsWith('events:')?'eventi':id.startsWith('plants:')?'piante':'impostazioni';pendingKinds.set(kind,(pendingKinds.get(kind)||0)+1);if(cause)pendingCauses.add(cause)}
    function errorCause(e){const c=String(e?.code||'');if(c.includes('resource-exhausted'))return 'limite cloud';if(c.includes('permission-denied'))return 'permessi cloud';if(c.includes('unavailable')||c.includes('deadline-exceeded'))return 'rete';return 'verifica dati'}
    // A newly linked device must create the parent plants before importing events/photos.
    const phase=id=>id.startsWith('settings:')?0:id.startsWith('plants:')?1:id.startsWith('events:')?2:id.startsWith('photo:')?3:4;
@@ -69,7 +71,7 @@ function setup(adapter){
     if(!Object.hasOwn(base,id)){
      m=l!==null&&r!==null&&!same(l,r)?((id==='settings:profile'||id==='settings:theme')&&!Object.keys(local).some(k=>/^(events|plans|plants):/.test(k))?{value:r}:{conflict:true}):{value:l??r};
     }else m=merge(b,l,r);
-    if(m.conflict){conflicts++;continue}
+    if(m.conflict){conflicts++;if(calendarSource(id))calendarBlocked=true;continue}
     const v=m.value??null;
     if(id==='settings:profile'&&v===null){conflicts++;continue}
     if(!same(l,v)){
@@ -98,7 +100,14 @@ function setup(adapter){
    if(!current())return;
    attempted=true;
    if(!conflicts&&!pending){retryAt=0;if(!last||changed)last=new Date().toISOString();say('✓ Dati sincronizzati');if(!dirty)summaryReady('cloud')}
-   else{
+   if(!dirty&&!calendarBlocked&&adapter.calendarReady){
+    const gardenFrom=map=>({plants:[...map].filter(([k,v])=>k.startsWith('plants:')&&v).map(([,v])=>v).sort((a,b)=>a.id.localeCompare(b.id)),events:[...map].filter(([k,v])=>k.startsWith('events:')&&v).map(([,v])=>v).sort((a,b)=>a.id.localeCompare(b.id))});
+    const garden=gardenFrom(remote),config=remote.get(reminderRecord)||null,collection=api.collection(fs,'users',uid,adapter.name+'-records');
+    const verify=async()=>{if(!current())return false;const snap=await api.getDocsFromServer(collection);return current()&&!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&same(garden,gardenFrom(new Map(snap.docs.map(d=>[d.id,d.data().value??null]))))};
+    const createConfig=async value=>{if(!current())throw Error('Profilo cambiato.');const ref=api.doc(fs,'users',uid,adapter.name+'-records',reminderRecord);await api.runTransaction(fs,async tx=>{const snap=await tx.get(ref);if(!current())throw Error('Profilo cambiato.');if(!snap.exists()||!snap.data().value)tx.set(ref,{value})})};
+    void Promise.resolve(adapter.calendarReady({uid,garden,config,current,verify,createConfig})).catch(()=>{});
+   }
+   if(conflicts||pending){
     retryAt=Date.now()+10000;
     const detail=[...pendingKinds].map(([kind,n])=>n+' '+kind).join(', ');
     const reason=[...pendingCauses].join(', ');

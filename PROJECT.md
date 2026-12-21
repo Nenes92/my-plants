@@ -49,3 +49,8 @@ Questa mappa deriva da file e commit osservati, non da test funzionali. Consulta
 
 ## Versione globale My Home (v210)
 Il footer confronta la build locale con il registro pubblico My Home e mostra il numero comune solo se la build coincide; offline segnala la verifica mancante. Nessuna modifica a dati, account, backup o notifiche. Vedi AGENTS.md.
+
+## Calendario promemoria centralizzato (v214)
+- Un unico calendario del servizio personale D1, revisionato con CAS; registrazioni push indipendenti e compatibilità in lettura con iscrizioni già attive. Il cron usa il calendario centrale, non le copie per dispositivo; conserva deduplica e priorità Web Push alta.
+- Il client pubblica da record piante/eventi riconciliati e verificati nuovamente sul server Firebase, anche su un tablet senza iscrizione push. L’identità locale resta per le azioni rapide. Il link privato viene condiviso solo cifrato AES-GCM con chiave derivata dalla chiave NAS già configurata e autenticato dal UID; nessuna chiave NAS o token Google esce verso il Worker. I dispositivi recuperano il link dopo il ripristino NAS/cloud, ma richiedono il permesso Android individuale.
+- Migrazione additiva D1; fallback su vecchie iscrizioni finché non viene creato il calendario. Limiti: configurazione cloud/NAS raggiungibile, app aperta sul dispositivo che registra una cura fino alla conferma; la consegna push resta soggetta ad Android e rete.

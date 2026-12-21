@@ -13,7 +13,7 @@ function parseLink(value){
  return {url:url.origin+'/',code};
 }
 function storedLink(owner){try{return localStorage.getItem(linkKey(owner))||''}catch{return ''}}
-let panelOwner='';
+let panelOwner='',sharedHour=8;
 let busy=false,lastPayload='',lastAttempt=0,lastConfirmed=0,lastError='',pending=[],processing=false,syncJob=null;
 function show(message){document.getElementById('plantPushStatus').textContent=message}
 function paint(){
@@ -21,15 +21,16 @@ function paint(){
  if(panelOwner!==owner){panelOwner=owner;$('plantPushLink').value=storedLink(owner);lastPayload='';lastAttempt=0;lastConfirmed=0;lastError=''}
  $('plantPushLink').disabled=on;$('plantPushEnable').hidden=on;$('plantPushDisable').hidden=!on;
  $('plantPushEnable').disabled=busy;$('plantPushDisable').disabled=busy;
- $('plantPushTest').disabled=typeof Notification==='undefined';$('plantPushHour').value=p&&p.owner===owner?p.hour:8;
+ $('plantPushTest').disabled=typeof Notification==='undefined';$('plantPushHour').value=p&&p.owner===owner?p.hour:sharedHour;
  if(busy)return;
+ if(centralOwner===owner&&centralError){show(centralError);return}
  if(lastError){show(lastError);return}
- if(!on){show('Notifiche non attive.');return}
+ if(!on){show(storedLink(owner)?(centralOwner===owner&&centralConfirmed?'✓ Calendario condiviso aggiornato. Attiva le notifiche su questo dispositivo con un tocco.':'Collegamento recuperato. Tocca Attiva promemoria per questo dispositivo.'):'Notifiche non attive.');return}
  if(Notification.permission!=='granted'){show('Notifiche non autorizzate sul telefono. Disattiva e riattiva dopo aver concesso il permesso.');return}
  if(!navigator.onLine){show('Sei offline: collegamento al server da verificare.');return}
  if(!lastConfirmed){show('Verifica del collegamento al server in corso…');return}
  const time=new Intl.DateTimeFormat('it-IT',{hour:'2-digit',minute:'2-digit'}).format(lastConfirmed);
- show('🔔 Calendario sincronizzato con il server alle '+time+'. La consegna sul telefono dipende dal servizio push.');
+ show(centralOwner===owner&&centralConfirmed?'🔔 Calendario condiviso sincronizzato · notifiche attive su questo dispositivo.':'🔔 Calendario sincronizzato con il server alle '+time+'. La consegna sul telefono dipende dal servizio push.');
 }
 function tasks(){return state.plants.flatMap(p=>careDeadlines(p).tasks.filter(t=>t.date&&validCareDate(t.date)).map(t=>({id:p.id,name:String(p.name||'Pianta').slice(0,100),type:t.type,date:t.date}))).slice(0,400)}
 function timeZone(){return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Rome'}
@@ -73,6 +74,78 @@ async function syncSchedule(force){
  }catch(e){lastError='Promemoria non aggiornati: '+(e.message||'servizio non disponibile.')}
  finally{busy=false;paint()}
 }
+// Configuration is shared only as AES-GCM ciphertext under the existing private NAS backup key.
+// Never copy a browser subscription, device ID, Google token or NAS key to another service.
+const utf8=s=>new TextEncoder().encode(s);
+let calendarJob=null,centralOwner='',centralKey='',confirmedKey='',centralConfirmed=0,centralAttempt=0,centralError='',pendingHour=null;
+function nasSecret(){try{const x=JSON.parse(localStorage.getItem('my-home:backup-config-v1')||'null');return typeof x?.token==='string'&&x.token.length>=32?x.token:''}catch{return ''}}
+const b64=bytes=>btoa(String.fromCharCode(...bytes));
+const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+async function encryptionKey(secret){
+ return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',utf8('my-plants-reminders:v1:'+secret)),{name:'AES-GCM'},false,['encrypt','decrypt']);
+}
+async function sealLink(link,uid,secret){
+ const iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:utf8(uid)},await encryptionKey(secret),utf8(link));
+ return {version:1,iv:b64(iv),ciphertext:b64(new Uint8Array(data))};
+}
+async function unsealLink(record,uid,secret){
+ if(record?.version!==1||typeof record.iv!=='string'||typeof record.ciphertext!=='string'||record.ciphertext.length>2048)throw Error('Configurazione promemoria non valida.');
+ const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(record.iv),additionalData:utf8(uid)},await encryptionKey(secret),bytes(record.ciphertext));
+ const link=new TextDecoder().decode(raw);parseLink(link);return link;
+}
+function canonicalTasks(garden){
+ return garden.plants.flatMap(p=>{
+  const ev=garden.events.filter(e=>e.plantId===p.id).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  return careDeadlines(p,info(p,ev),ev).tasks.filter(t=>t.date&&validCareDate(t.date)).map(t=>({id:p.id,name:String(p.name||'Pianta').slice(0,100),type:t.type,date:t.date}));
+ }).sort((a,b)=>(a.id+':'+a.type).localeCompare(b.id+':'+b.type)).slice(0,400);
+}
+async function syncCalendar(ctx){
+ if(calendarJob||!ctx.current()||!navigator.onLine)return;
+ const owner=activeAccount?.id;if(!owner)return;
+ if(centralOwner!==owner){centralOwner=owner;centralKey='';confirmedKey='';centralConfirmed=0;centralAttempt=0;centralError='';pendingHour=null}
+ const secret=nasSecret(),saved=storedLink(owner),snapshot=canonicalTasks(ctx.garden);
+ const fingerprint=JSON.stringify([ctx.uid,snapshot,pendingHour,!!saved,!!ctx.config,!!secret]);
+ if(fingerprint===confirmedKey&&Date.now()-centralConfirmed<300000)return;
+ if(fingerprint===centralKey&&Date.now()-centralAttempt<15000)return;
+ if(!saved&&!ctx.config)return;
+ centralAttempt=Date.now();centralKey=fingerprint;
+ const work=async()=>{
+  try{
+   let link=saved,configWarning='';
+   if(ctx.config&&secret){
+    const recovered=await unsealLink(ctx.config,ctx.uid,secret);
+    if(link&&parseLink(link).code!==parseLink(recovered).code)throw Error('Il collegamento locale è diverso da quello condiviso.');
+    if(!ctx.current())return;
+    if(!link){localStorage.setItem(linkKey(owner),recovered);link=recovered;panelOwner=''}
+   }
+   if(!link){centralError='Ripristina la configurazione privata del NAS per recuperare automaticamente i promemoria.';return}
+   if(!ctx.config&&secret){
+    try{await ctx.createConfig(await sealLink(link,ctx.uid,secret))}catch{configWarning='Calendario disponibile; recupero automatico del collegamento in attesa.'}
+    if(!ctx.current())return;
+   }
+   const result=await call({op:'calendar-state'},owner);
+   if(!result.ok)throw Error('Calendario centrale non disponibile.');
+   const old=result.calendar,changeHour=pendingHour;
+   // Read the latest source records AFTER reading the server revision. Never publish from a cache.
+   if(!await ctx.verify()||!ctx.current())return;
+   let calendar=old;
+   if(!old||JSON.stringify(old.tasks)!==JSON.stringify(snapshot)||changeHour!==null){
+    const p=pref(),d={op:'calendar-write',revision:old?.revision||0,tasks:snapshot};
+    if(!old||changeHour!==null){d.hour=changeHour??(p?.owner===owner?p.hour:8);d.zone=timeZone()}
+    calendar=(await call(d,owner)).calendar;
+   }
+   if(!ctx.current()||!calendar||!Number.isInteger(calendar.hour))return;
+   if(pendingHour===changeHour)pendingHour=null;
+   const p=pref();if(p?.owner===owner&&p.hour!==calendar.hour){p.hour=calendar.hour;store(p)}
+   centralConfirmed=Date.now();centralError=configWarning;confirmedKey=JSON.stringify([ctx.uid,snapshot,pendingHour,true,!!ctx.config,!!nasSecret()]);
+   sharedHour=calendar.hour;paint();
+   if(p?.owner===owner)void updateSchedule();
+  }catch(e){if(ctx.current()){centralError='Calendario centrale in attesa: '+String(e.message).slice(0,150)}}
+  finally{if(ctx.current())paint()}
+ };
+ calendarJob=work();try{await calendarJob}finally{calendarJob=null}
+}
+
 function publicKey(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),x=>x.charCodeAt(0))}
 async function activate(){
  if(busy||!activeAccount)return;
@@ -151,10 +224,10 @@ function start(){
  const url=new URL(location.href),id=url.searchParams.get('plantReminder');if(id){url.searchParams.delete('plantReminder');history.replaceState(history.state,'',url);enqueue(id)}
  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='plant-reminder')enqueue(e.data.id)});
  $('plantPushEnable').onclick=activate;$('plantPushDisable').onclick=disable;$('plantPushTest').onclick=test;$('plantPushTest').textContent='Prova locale';
- $('plantPushHour').onchange=()=>{const p=pref();if(p&&p.owner===activeAccount?.id){p.hour=Number($('plantPushHour').value);store(p);void updateSchedule(true)}};
+ $('plantPushHour').onchange=()=>{const p=pref();if(activeAccount&&storedLink(activeAccount.id)){pendingHour=Number($('plantPushHour').value);sharedHour=pendingHour;if(p&&p.owner===activeAccount.id){p.hour=pendingHour;store(p);void updateSchedule(true)}}};
  window.addEventListener('online',()=>void updateSchedule(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden){void processIntent();void updateSchedule(true)}});
  setInterval(()=>{if(activeAccount){void processIntent();const p=pref();if(p&&(p.owner!==activeAccount.id||!storedLink(p.owner))){void disable();return}if(panelOwner!==activeAccount.id)paint();if(p)void updateSchedule();}},10000);
  paint();void updateSchedule(true);
 }
-window.MyPlantNotifications={start,disable,paint,refresh:()=>updateSchedule(true)};
+window.MyPlantNotifications={start,disable,paint,calendarReady:syncCalendar,refresh:()=>updateSchedule(true)};
 })();

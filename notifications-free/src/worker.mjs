@@ -71,7 +71,7 @@ async function api(request,env){
  }catch(e){if(e instanceof BadRequest)return reply({error:e.message},e.status);console.warn('Promemoria: errore API');return reply({error:'Servizio temporaneamente non disponibile'},503)}
 }
 export function buildPush(subscription,payload,env){
- return webpush.generateRequestDetails(subscription,JSON.stringify(payload),{TTL:3600,vapidDetails:{subject:ORIGIN+'/my-plants/',publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY}});
+ return webpush.generateRequestDetails(subscription,JSON.stringify(payload),{TTL:3600,urgency:'high',vapidDetails:{subject:ORIGIN+'/my-plants/',publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY}});
 }
 // Only fixed diagnostic labels and numeric HTTP statuses: never log endpoints, keys or response bodies.
 export async function deliverPush(subscription,payload,env,send=(...args)=>globalThis.fetch(...args)){
@@ -130,4 +130,63 @@ async function tick(env,now){
   }
  }
 }
-export default {fetch:api,scheduled(controller,env,ctx){ctx.waitUntil(tick(env,new Date(controller.scheduledTime)))}};
+// One calendar per personal service; subscriptions and notification action owners remain device-local.
+async function readCalendar(db){
+ const row=await db.prepare('SELECT revision,payload FROM reminder_calendar WHERE id=1').first();
+ return row?{revision:row.revision,...JSON.parse(row.payload)}:null;
+}
+async function centralApi(request,env){
+ if(request.method!=='POST'||new URL(request.url).pathname!=='/'||!configured(env)||!authorize(request,env)||request.headers.has('Origin')&&request.headers.get('Origin')!==ORIGIN)return api(request,env);
+ try{
+  if(Number(request.headers.get('Content-Length')||0)>130000)reject('Richiesta troppo grande',413);
+  const raw=await request.clone().text();if(raw.length>130000)reject('Richiesta troppo grande',413);
+  let d;try{d=JSON.parse(raw)}catch{return api(request,env)}
+  if(!['calendar-state','calendar-write'].includes(d?.op))return api(request,env);
+  const db=env.DB;
+  const previous=await readCalendar(db);
+  if(d.op==='calendar-state')return reply({ok:true,calendar:previous});
+  if(!Number.isSafeInteger(d.revision)||d.revision<0)reject('Revisione non valida');
+  if((previous?.revision||0)!==d.revision)return reply({error:'Calendario aggiornato da un altro dispositivo'},409);
+  const hour=d.hour??previous?.hour??8,zone=d.zone??previous?.zone??'Europe/Rome';
+  const checked=validateSchedule({device:'calendar',owner:'calendar',hour,zone,tasks:d.tasks,subscription:{endpoint:'https://fcm.googleapis.com/fcm/send/validation',keys:{p256dh:'a'.repeat(16),auth:'b'.repeat(16)}}});
+  const payload=JSON.stringify({hour:checked.hour,zone:checked.zone,tasks:checked.tasks});
+  if(previous&&payload===JSON.stringify({hour:previous.hour,zone:previous.zone,tasks:previous.tasks}))return reply({ok:true,calendar:previous});
+  const revision=d.revision+1;
+  const result=previous?await db.prepare('UPDATE reminder_calendar SET revision=?,payload=? WHERE id=1 AND revision=?').bind(revision,payload,d.revision).run():await db.prepare('INSERT OR IGNORE INTO reminder_calendar(id,revision,payload) VALUES(1,?,?)').bind(revision,payload).run();
+  if(!result.meta.changes)return reply({error:'Calendario aggiornato da un altro dispositivo'},409);
+  return reply({ok:true,calendar:{revision,...JSON.parse(payload)}});
+ }catch(e){if(e instanceof BadRequest)return reply({error:e.message},e.status);console.warn('Promemoria: errore calendario');return reply({error:'Calendario temporaneamente non disponibile'},503)}
+}
+async function centralTick(env,now){
+ if(!configured(env))return;
+ const db=env.DB,calendar=await readCalendar(db);
+ if(!calendar)return tick(env,now);
+ const timestamp=now.getTime(),clock=localClock(calendar.zone,now);
+ await db.batch([db.prepare('DELETE FROM devices WHERE updated<?').bind(timestamp-90*DAY),db.prepare('DELETE FROM sent WHERE at<? OR device NOT IN (SELECT id FROM devices)').bind(timestamp-7*DAY)]);
+ if(clock.hour<calendar.hour)return;
+ const {results}=await db.prepare('SELECT id,updated,payload FROM devices ORDER BY id LIMIT 5').all();
+ let attempts=0;
+ for(const row of results){
+  const d=JSON.parse(row.payload);
+  const {results:sent}=await db.prepare('SELECT plant FROM sent WHERE device=? AND day=?').bind(row.id,clock.date).all();
+  const already=new Set(sent.map(x=>x.plant));
+  for(const p of dueNotifications(calendar.tasks,clock.date)){
+   if(already.has(p.id))continue;
+   if(attempts>=3)return;
+   // A concurrent care update invalidates an older snapshot before a push is reserved.
+   const mark=await db.prepare('INSERT OR IGNORE INTO sent(device,plant,day,at) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM devices WHERE id=? AND updated=?) AND EXISTS(SELECT 1 FROM reminder_calendar WHERE id=1 AND revision=?)').bind(row.id,p.id,clock.date,timestamp,row.id,row.updated,calendar.revision).run();
+   if(!mark.meta.changes)continue;
+   attempts++;
+   try{
+    const result=await deliverPush(d.subscription,{...p,owner:d.owner},env);
+    if(result.status===404||result.status===410){console.warn('Promemoria: iscrizione scaduta',result.status);await removeDevice(db,row.id);break}
+    if(result.status>=200&&result.status<300){console.info('Promemoria: push accettato',result.status);continue}
+    console.warn('Promemoria: invio non riuscito',result);
+   }catch{console.warn('Promemoria: errore interno durante invio')}
+   await db.prepare('DELETE FROM sent WHERE device=? AND plant=? AND day=?').bind(row.id,p.id,clock.date).run();
+  }
+ }
+}
+
+export {readCalendar,centralTick};
+export default {fetch:centralApi,scheduled(controller,env,ctx){ctx.waitUntil(centralTick(env,new Date(controller.scheduledTime)))}};
