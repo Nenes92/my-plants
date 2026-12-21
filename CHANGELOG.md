@@ -1,5 +1,8 @@
 # Registro modifiche
 
+## 2026-12-21 — Centro notifiche My Home (v215)
+- Servizio push condiviso con Vita di Amara: calendario separato e notifiche generiche, supporto dichiarato solo dai nuovi client. Nessun cambiamento alle cure delle piante. Collaudo dei dispositivi da completare.
+
 ## 2026-12-21 — Calendario promemoria condiviso (v214)
 - Scadenze unificate lato Worker/D1 con revisioni CAS; dispositivo senza notifiche può aggiornarle dopo riconciliazione Firebase. Priorità push alta, registrazioni e deduplica preservate. Collegamento recuperabile da record cloud cifrato con chiave backup NAS, senza credenziali in chiaro; autorizzazione Android resta per dispositivo. Migrazione e deploy Worker effettuati; test locali del calendario, compatibilità, deduplica e client; prova fisica su POCO/tablet da confermare.
 

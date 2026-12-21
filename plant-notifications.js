@@ -66,7 +66,7 @@ async function syncSchedule(force){
    s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:publicKey(config.publicKey)});
   }
   if(!current())return;
-  const result=await call({op:'save',device:p.device,subscription:s.toJSON(),...snapshot},p.owner);
+  const result=await call({op:'save',device:p.device,supportsAmara:true,subscription:s.toJSON(),...snapshot},p.owner);
   if(result.ok!==true)throw Error('Il server non ha confermato il calendario.');
   if(!current())return;
   await (await cache()).put(req('owner'),new Response(p.owner));
@@ -166,7 +166,7 @@ async function activate(){
   if(!subscription)subscription=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
   const p={owner,device:pref()?.owner===owner?pref().device:crypto.randomUUID(),hour:Number($('plantPushHour').value)};
   const snapshot={owner,hour:p.hour,zone:timeZone(),tasks:tasks()};
-  const result=await call({op:'save',device:p.device,subscription:subscription.toJSON(),...snapshot},owner);
+  const result=await call({op:'save',device:p.device,supportsAmara:true,subscription:subscription.toJSON(),...snapshot},owner);
   if(result.ok!==true)throw Error('Il server non ha confermato il calendario.');
   if(activeAccount?.id!==owner)throw Error('Profilo cambiato.');
   await (await cache()).put(req('owner'),new Response(owner));store(p);lastPayload=JSON.stringify(snapshot);lastAttempt=lastConfirmed=Date.now();

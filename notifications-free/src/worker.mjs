@@ -30,7 +30,7 @@ export function validateSchedule(d){
   const k=t.id+':'+t.type;if(seen.has(k))reject('Scadenza duplicata');seen.add(k);
   return {id:t.id,name:t.name,type:t.type,date:t.date};
  });
- return {owner:d.owner,hour:d.hour,zone:d.zone,tasks,subscription};
+ return {owner:d.owner,hour:d.hour,zone:d.zone,tasks,subscription,supportsAmara:d.supportsAmara===true};
 }
 export function localClock(zone,now){
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
@@ -189,4 +189,56 @@ async function centralTick(env,now){
 }
 
 export {readCalendar,centralTick};
-export default {fetch:centralApi,scheduled(controller,env,ctx){ctx.waitUntil(centralTick(env,new Date(controller.scheduledTime)))}};
+const AMARA_KINDS={'care':'Una cura programmata è da controllare.','parasite':'Oggi controlla il promemoria antiparassitario.','parasite-tomorrow':'Domani è previsto il promemoria antiparassitario.','followup':'Oggi è previsto un controllo.','followup-tomorrow':'Domani è previsto un controllo.'};
+function validateAmaraTasks(tasks){
+ if(!Array.isArray(tasks)||tasks.length>200)reject('Calendario Amara non valido');
+ const seen=new Set();return tasks.map(t=>{
+  if(!t||typeof t.id!=='string'||!/^[-\w]{1,120}$/.test(t.id)||!Object.hasOwn(AMARA_KINDS,t.kind)||!Number.isSafeInteger(t.at)||!Number.isSafeInteger(t.expires)||t.at<946684800000||t.expires>4102444800000||t.expires<=t.at||t.expires-t.at>2*DAY)reject('Scadenza Amara non valida');
+  const k=t.id+':'+t.at;if(seen.has(k))reject('Scadenza duplicata');seen.add(k);return {id:t.id,kind:t.kind,at:t.at,expires:t.expires};
+ });
+}
+async function amaraCalendar(db){
+ const row=await db.prepare('SELECT revision,payload FROM amara_calendar WHERE id=1').first();
+ return row?{revision:row.revision,tasks:JSON.parse(row.payload)}:null;
+}
+async function amaraApi(request,env,fallback){
+ if(request.method!=='POST'||new URL(request.url).pathname!=='/'||!configured(env)||!authorize(request,env)||request.headers.has('Origin')&&request.headers.get('Origin')!==ORIGIN)return fallback(request,env);
+ try{
+  if(Number(request.headers.get('Content-Length')||0)>130000)reject('Richiesta troppo grande',413);
+  const raw=await request.clone().text();if(raw.length>130000)reject('Richiesta troppo grande',413);
+  let d;try{d=JSON.parse(raw)}catch{return fallback(request,env)}
+  if(!['amara-calendar-state','amara-calendar-write'].includes(d?.op))return fallback(request,env);
+  const db=env.DB,old=await amaraCalendar(db);if(d.op==='amara-calendar-state')return reply({ok:true,calendar:old});
+  if(!Number.isSafeInteger(d.revision)||d.revision<0)reject('Revisione non valida');
+  if((old?.revision||0)!==d.revision)return reply({error:'Calendario aggiornato da un altro dispositivo'},409);
+  const tasks=validateAmaraTasks(d.tasks),payload=JSON.stringify(tasks),revision=d.revision+1;
+  if(old&&payload===JSON.stringify(old.tasks))return reply({ok:true,calendar:old});
+  const result=old?await db.prepare('UPDATE amara_calendar SET revision=?,payload=? WHERE id=1 AND revision=?').bind(revision,payload,d.revision).run():await db.prepare('INSERT OR IGNORE INTO amara_calendar(id,revision,payload) VALUES(1,?,?)').bind(revision,payload).run();
+  if(!result.meta.changes)return reply({error:'Calendario aggiornato da un altro dispositivo'},409);
+  return reply({ok:true,calendar:{revision,tasks}});
+ }catch(e){if(e instanceof BadRequest)return reply({error:e.message},e.status);console.warn('Amara: errore calendario');return reply({error:'Calendario Amara non disponibile'},503)}
+}
+async function amaraTick(env,now){
+ if(!configured(env))return;
+ const db=env.DB,calendar=await amaraCalendar(db);if(!calendar)return;
+ const ts=now.getTime(),tasks=calendar.tasks.filter(t=>t.at<=ts&&ts<t.expires);if(!tasks.length)return;
+ await db.prepare('DELETE FROM amara_sent WHERE at<? OR device NOT IN (SELECT id FROM devices)').bind(ts-7*DAY).run();
+ const {results}=await db.prepare('SELECT id,updated,payload FROM devices ORDER BY id LIMIT 5').all();
+ let attempts=0;
+ for(const row of results){
+  const d=JSON.parse(row.payload);if(!d.supportsAmara)continue;
+  const {results:sent}=await db.prepare('SELECT task FROM amara_sent WHERE device=?').bind(row.id).all(),already=new Set(sent.map(x=>x.task));
+  for(const t of tasks){const task=t.id+':'+t.at;if(already.has(task))continue;if(attempts>=3)return;
+   const mark=await db.prepare('INSERT OR IGNORE INTO amara_sent(device,task,at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM devices WHERE id=? AND updated=?) AND EXISTS(SELECT 1 FROM amara_calendar WHERE id=1 AND revision=?)').bind(row.id,task,ts,row.id,row.updated,calendar.revision).run();if(!mark.meta.changes)continue;
+   attempts++;
+   try{const result=await deliverPush(d.subscription,{app:'amara',owner:d.owner,id:t.id,at:t.at,body:AMARA_KINDS[t.kind]},env);
+    if(result.status===404||result.status===410){await removeDevice(db,row.id);break}
+    if(result.status>=200&&result.status<300){console.info('Amara: push accettato',result.status);continue}
+    console.warn('Amara: invio non riuscito',result);
+   }catch{console.warn('Amara: errore invio')}
+   await db.prepare('DELETE FROM amara_sent WHERE device=? AND task=?').bind(row.id,task).run();
+  }
+ }
+}
+
+export default {fetch:(req,env)=>amaraApi(req,env,centralApi),scheduled(controller,env,ctx){ctx.waitUntil((async()=>{const now=new Date(controller.scheduledTime);await centralTick(env,now);try{await amaraTick(env,now)}catch{console.warn('Amara: calendario non disponibile')}})())}};

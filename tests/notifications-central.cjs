@@ -27,6 +27,16 @@ async function run(){
  await tick();await tick();
  assert.deepEqual(sent.map(s=>[s.id,s.owner]).sort(),[['olmo','phone-owner'],['olmo','tablet-owner']]);
  const value=await (await request({op:'calendar-state'})).json();assert.equal(value.calendar.hour,8);assert.equal(value.calendar.revision,2);
+ const amara=[{id:'dose-x',kind:'parasite',at:date.getTime(),expires:date.getTime()+86400000}];
+ assert.equal((await request({op:'amara-calendar-state'},'bad')).status,401);
+ assert.equal((await request({op:'amara-calendar-write',revision:0,tasks:amara})).status,200);
+ assert.equal((await request({op:'amara-calendar-write',revision:0,tasks:[]})).status,409);
+ await tick();assert.equal(sent.filter(s=>s.app==='amara').length,0);
+ assert.equal((await request({...initial,supportsAmara:true})).status,200);
+ await tick();await tick();
+ const amaraPushes=sent.filter(s=>s.app==='amara');assert.equal(amaraPushes.length,1);assert.equal(amaraPushes[0].owner,'phone-owner');assert.equal(amaraPushes[0].name,undefined);
+ assert.equal((await request({op:'amara-calendar-write',revision:1,tasks:[{...amara[0],kind:'unrecognized'}]})).status,400);
+ console.log('OK: Amara calendario isolato, CAS, ricevitore compatibile, deduplica');
  console.log('OK: calendario unico, modifica tablet senza push, CAS, vecchio client non sovrascrive, due destinatari, priorità alta e deduplica');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

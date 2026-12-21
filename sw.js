@@ -1,5 +1,5 @@
 /* My Plants share target: Amara-style IndexedDB inbox, isolated from garden data. */
-const CACHE='myplants-v214';
+const CACHE='myplants-v215';
 const BASE=new URL('./',self.location.href);
 const ASSETS=['myhome-release.js','./','index.html','cloud-sync.js','cloud-sync.js?v=214','nas-backup.js','plant-notifications.js','profiles-v21.js','archive.js','share-photos.js','cute-theme.css','cute-icons.js','disease-guide.js','manifest.json','manifest.json?v=28','icon-192.png','icon-512.png','notification-badge.png'].map(p=>new URL(p,BASE).href);
 const SHARE_DB='myplants-share-inbox-v1';
@@ -45,15 +45,18 @@ const ACTION_CACHE='plant-notification-actions-v1';
 const actionKey=id=>new URL('notification-action/'+id,BASE).href;
 self.addEventListener('push',e=>e.waitUntil((async()=>{
  let p;try{p=e.data?.json()}catch{return}
- if(!p||typeof p.owner!=='string'||typeof p.id!=='string'||typeof p.name!=='string'||typeof p.body!=='string')return;
+ if(!p||typeof p.owner!=='string'||typeof p.id!=='string'||typeof p.body!=='string')return;
  const c=await caches.open(ACTION_CACHE),owner=await c.match(actionKey('owner'));
  if(!owner||await owner.text()!==p.owner)return;
+ if(p.app==='amara'){if(!Number.isSafeInteger(p.at))return;await self.registration.showNotification('🐾 Vita di Amara',{body:p.body,icon:new URL('/amara/icon-192.svg?v=10',BASE).href,tag:'amara-care-'+p.id+'-'+p.at,data:{app:'amara',owner:p.owner}});return}
+ if(typeof p.name!=='string')return;
  await self.registration.showNotification('🌱 '+p.name,{body:p.body,icon:new URL('icon-192.png',BASE).href,badge:new URL('notification-badge.png',BASE).href,tag:'myplants-care-'+p.owner+'-'+p.id,actions:p.waterDate?[{action:'water',title:'💧 Annaffiata'},{action:'wet',title:'🪴 Terra ancora umida'}]:[{action:'open',title:'🌿 Apri la pianta'}],data:{owner:p.owner,id:p.id,waterDate:p.waterDate||''}});
 })()));
 self.addEventListener('notificationclick',e=>{
  e.notification.close();
  e.waitUntil((async()=>{
   const p=e.notification.data;if(!p?.owner)return;
+  if(p.app==='amara'){const target=new URL('/amara/',BASE);const list=await self.clients.matchAll({type:'window',includeUncontrolled:true}),existing=list.find(x=>x.url.startsWith(target.href));if(existing){try{await existing.focus();return}catch{}}await self.clients.openWindow(target.href);return}
   const c=await caches.open(ACTION_CACHE),id=crypto.randomUUID();
   // Expire abandoned intents; only the same-origin app can consume the random key.
   for(const key of await c.keys()){if(key.url===actionKey('owner'))continue;const r=await c.match(key);try{if(Date.now()-(await r.json()).at>86400000)await c.delete(key)}catch{await c.delete(key)}}

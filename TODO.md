@@ -65,3 +65,5 @@ Aggiungere solo richieste effettive dell'utente con priorità, stato, evidenza e
 - [ ] v210: verificare indicatore versione comune, aggiornamento incrociato e fallback offline su telefono e tablet.
 
 - [ ] v214: aprire My Plants aggiornato prima sul POCO (creazione calendario e segreto cifrato), poi sul tablet con NAS/cloud già configurati; verificare collegamento recuperato, autorizzare il push una volta, registrare una cura reale sul tablet e verificare la revisione centrale e la ricezione del promemoria successivo su entrambi.
+
+- [ ] v215: verifica autorizzazione centralizzata, ricezione Amara e piante separata su POCO e Teclast (nessuna modifica dei dati).
