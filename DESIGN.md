@@ -43,3 +43,6 @@ Riferimento autorizzato: **Vita di Amara**, repository Nenes92/amara, in partico
 4. Le informazioni non si sovrappongono, i bersagli non si spostano, i popup si chiudono come prima?
 5. Sono conservati account, dati, backup, notifiche, sincronizzazione, gestione offline e zoom contestuale?
 6. Testare sintassi, regressioni dei dati e interazioni coinvolte. Specificare i test non effettuati; verifica finale sulla PWA installata nei due temi.
+
+## Serra incantata (v240)
+- Stile originale di gioco botanico in legno e ceramica: cornici multilivello, piccoli bordi in rilievo, icone originali di cute-icons con smalto sfumato, fumetti bordati e finestre animate. Nessuna riproduzione di interfacce o risorse di altri giochi. Le finestre sottostanti rimangono riconoscibili, quelle attive usano la navigazione nativa esistente; non alterare scroll, hitbox, focus, back, zoom delle foto e significato dei dati. Rispettare tutte le palette e prefers-reduced-motion.

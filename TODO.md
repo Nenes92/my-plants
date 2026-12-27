@@ -1,6 +1,7 @@
 # Attività e verifiche
 Nessuna nuova funzionalità autorizzata da questo documento. Le verifiche sono aperte, non bug accertati.
 ## Da verificare sul dispositivo
+- [ ] v240 — Serra incantata: verificare su POCO e Teclast cornici, fumetti, icone sfumate, dialoghi sovrapposti, chiusura X/tocco fuori/Indietro, scrolling interno, temi chiaro/scuro e movimento ridotto; verificare foto originali, date e azioni rapide, aggiornamento cache e offline. Test automatici superati, non ancora confermata la resa visiva.
 - [ ] Verificare su telefono e tablet il riepilogo aggiornato in My Home senza aprire l’app, anche al ritorno in primo piano e dopo perdita/ripristino della rete.
 - [ ] v75: verificare su tablet il recupero dei 74 record, stato finale e contenuti; se rimangono record in attesa, leggere conteggio e categoria prima di qualsiasi intervento sui dati.
 - [ ] v73 — Verificare su Android il ripristino dell'iscrizione all'apertura, stato sincronizzazione ed eventuali errori, recapito push ad app chiusa e azioni rapide. Il 18/12 il database aveva zero dispositivi; dopo la riattivazione è stato verificato un dispositivo con nove scadenze. Il motivo originario della perdita di registrazione e la consegna reale non sono ancora confermati.

@@ -1,5 +1,9 @@
 # Registro modifiche
 
+## 2026-12-27 — Serra incantata (v240)
+- Restyling originale botanico: cornici in legno e ceramica, pulsanti in rilievo, icone illustrate con smalto sfumato, finestre sovrapposte e fumetti animati. Conservati struttura della serra, foto originali intere, palette, stato, navigazione nativa, dati e funzioni. Cache PWA aggiornata. Punto di ripristino: restore/pre-serra-illustrata-2026-12-27 (build 215).
+- Test automatici delle regressioni e sintassi superati. Verifica visiva e installazione PWA su telefono/tablet da confermare.
+
 ## 2026-12-21 — Centro notifiche My Home (v215)
 - Servizio push condiviso con Vita di Amara: calendario separato e notifiche generiche, supporto dichiarato solo dai nuovi client. Nessun cambiamento alle cure delle piante. Collaudo dei dispositivi da completare.
 

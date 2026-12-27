@@ -57,7 +57,30 @@ const map={'🍂':'autumn','🌱':'sprout','🪴':'plant','🌿':'leaf','🍃':'
 const iconPattern=new RegExp('('+Object.keys(map).join('|')+')\\uFE0F?','gu');
 const allowed='.garden-empty-art,.branch-art,.voice-ask,.season-bud-icon,.garden-node-art,.garden-help-character,.pot-plant>span,button,h2,h3,.section-popup-icon,.section-info-icon,.section-friendly>span,.section-fold summary,.section-mini-tip,.health-hero-icon,.health-result-art,.health-explain h4,.health-reference-heading,.catalog-intro>span,.health-limits summary,.timeline-legend summary,.auth-hero h1,#gardenTitle,.settings-icon,.settings-spark,.settings-group-title,.pn-icon,.voice-avatar,.voice-priority>span:first-child,.detail-tile-icon,.care-symbol,.timeline-kind-icon,.timeline-symbol,.timeline-entry-icon,.photo-placeholder,.plant-grid-toolbar small,.cultivation-mini>b,.cultivation-season b,.cultivation-lines b,.care-plan-row>b,.notice,.summary-bubble';
 const excluded='script,style,svg,.cute-icon,input,textarea,select,option,pre,code,[contenteditable],.plant-name,.detail-photo h2,.detail-photo small,#photoDialog h2,.detail-personal-notes,.voice-priority b,.summary-row,.summary-art,#gardenTagline,.photo-history';
-function artwork(kind){return '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'+art[kind]+'</svg>'}
+/* Glaze the original illustrations, without changing their shapes or names.
+   Gradient IDs are unique per rendered icon, including nested dialogs. */
+let glazeSerial=0;
+const glazeColors={
+ '#84c991':['#d0ef9d','#83bd66','#3d8557'],
+ '#b3dfa2':['#ecf6bd','#add778','#66a569'],
+ '#efb08b':['#ffdfaa','#eaa472','#bc7153'],
+ '#f5c5a0':['#fff0c8','#f4bd86','#d28a60'],
+ '#efb5c6':['#ffe1dc','#ed9fb5','#bd668a'],
+ '#9ad2e9':['#dff9f8','#80cbe9','#4597c3'],
+ '#f7d489':['#fff2b6','#f3c76e','#d39a43'],
+ '#c8b9eb':['#ede3ff','#c6afe5','#9179b9'],
+ '#fff8e9':['#fffdf3','#fff2d6','#e8d4af']
+};
+function artwork(kind){
+ const prefix='mp-glaze-'+(++glazeSerial)+'-',defs=[];
+ const glazed=art[kind].replace(/fill="(#[0-9a-f]{6})"/gi,(all,hex)=>{
+  const colors=glazeColors[hex.toLowerCase()];if(!colors)return all;
+  const id=prefix+defs.length;
+  defs.push('<linearGradient id="'+id+'" x1="0%" y1="0%" x2="70%" y2="100%"><stop offset="0%" stop-color="'+colors[0]+'"/><stop offset="46%" stop-color="'+colors[1]+'"/><stop offset="100%" stop-color="'+colors[2]+'"/></linearGradient>');
+  return 'fill="url(#'+id+')"';
+ });
+ return '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>'+defs.join('')+'</defs>'+glazed+'</svg>';
+}
 function decorate(node){
  const parent=node.parentElement;
  if(!parent||!parent.closest(allowed)||parent.closest(excluded))return;

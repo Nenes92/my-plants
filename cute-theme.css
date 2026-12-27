@@ -1006,3 +1006,172 @@ body{background-image:radial-gradient(ellipse at 2% 12%,color-mix(in srgb,var(--
 #home .garden-no-photo{display:grid;place-items:center;width:100%;height:clamp(92px,28vw,142px);color:var(--mut);font-size:30px}
 #home #plants.compact-grid .garden-no-photo{height:clamp(63px,23vw,110px)}
 #home .garden-no-photo>.cute-icon{width:37px;height:37px;opacity:.65}
+
+/* Serra incantata — an original botanical playroom. A presentation-only
+   layer: the garden, native controls, modal stack and status tokens stay intact. */
+:root{
+ --toy-frame:color-mix(in srgb,var(--gold) 61%,var(--line));
+ --toy-rim:color-mix(in srgb,var(--paper) 76%,var(--gold));
+ --toy-glaze:color-mix(in srgb,var(--paper) 91%,var(--gold));
+ --toy-deep:color-mix(in srgb,var(--gold) 70%,#2c201b);
+ --toy-soft-shadow:0 3px 0 color-mix(in srgb,var(--toy-frame) 55%,transparent),0 6px 12px #362c2214;
+ --toy-panel-shadow:inset 0 1px 0 color-mix(in srgb,var(--paper) 85%,white),0 4px 0 var(--toy-deep),0 10px 24px #291b2225;
+ --toy-highlight:color-mix(in srgb,var(--paper) 75%,white);
+}
+:root[data-theme="dark"]{
+ --toy-frame:color-mix(in srgb,var(--gold) 44%,var(--line));
+ --toy-rim:color-mix(in srgb,var(--paper) 64%,var(--line));
+ --toy-glaze:color-mix(in srgb,var(--paper) 90%,var(--gold));
+ --toy-deep:#211b18;
+ --toy-soft-shadow:0 3px 0 #16110f88,0 6px 12px #0003;
+ --toy-panel-shadow:inset 0 1px 0 #ffffff15,0 4px 0 #120f0b,0 10px 24px #0005;
+ --toy-highlight:color-mix(in srgb,var(--paper) 86%,var(--line));
+}
+body{
+ background-image:radial-gradient(ellipse at 15% 0%,color-mix(in srgb,var(--light) 65%,transparent),transparent 40%),
+ repeating-linear-gradient(90deg,transparent 0 35px,color-mix(in srgb,var(--line) 32%,transparent) 36px,transparent 37px 72px);
+}
+header,:root[data-palette] header,:root[data-palette="forest"][data-theme="dark"] header,.auth-hero{
+ background-color:var(--header-tone,#70563f);
+ background-image:radial-gradient(ellipse at 16% -45%,#ffffff36,transparent 70%),repeating-linear-gradient(174deg,transparent 0 18px,#1c130b0c 19px 21px,transparent 22px 58px),linear-gradient(180deg,#ffffff12,#0002);
+ border-bottom:3px solid var(--toy-frame);box-shadow:0 4px 0 var(--toy-deep),0 8px 18px #24171020;
+}
+header h1,.auth-hero h1{font-weight:850;text-shadow:0 2px 0 #241a1a64;letter-spacing:-.04em}
+.header-tools button,.header-tools .theme-toggle{background-image:linear-gradient(#ffffff23,transparent 70%);box-shadow:inset 0 1px 0 #ffffff36,0 3px 0 #22170c55}
+h2,h3{font-weight:800;letter-spacing:-.025em}
+.card,.stat,.settings-fold,.auto-backup-box,.pn-step,.pn-final{
+ border-color:var(--toy-rim);background-image:linear-gradient(150deg,var(--toy-highlight),transparent 35%);box-shadow:var(--toy-soft-shadow);
+}
+/* Small ceramic controls, kept within their former hit boxes. */
+button:not(:disabled):not(.secondary):not(.ghost):not(.danger):not(.plant-name):not(.photo-button):not(.timeline-point):not(.summary-row):not(.care-row):not(.voice-priority):not([aria-expanded]):not([aria-pressed]):not([data-tab]):not(.garden-miniature-button):not(.home-tool):not(.garden-photo-link):not(.garden-help):not(.zoom-button){
+ background-image:linear-gradient(180deg,#ffffff26 0%,transparent 48%,#0000001c 100%);
+}
+button.secondary:not(.photo-button):not(.garden-photo-link):not(.home-tool){
+ background-image:linear-gradient(150deg,var(--toy-highlight),transparent 80%);
+ box-shadow:inset 0 1px 0 var(--toy-highlight),var(--toy-soft-shadow);
+}
+button.danger{box-shadow:0 2px 0 color-mix(in srgb,var(--dangerink) 24%,transparent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+input:not([type=checkbox]),select,textarea{
+ box-shadow:inset 0 2px 4px #3426190b;border-color:var(--fieldline);
+}
+nav,nav.dialog-navigation{
+ background:linear-gradient(180deg,var(--toy-glaze),var(--paper));border:2px solid var(--toy-frame);border-bottom:0;
+ box-shadow:inset 0 2px 0 var(--toy-highlight),0 -4px 15px #23190f20;
+}
+nav button{font-weight:750;border:1px solid transparent;box-shadow:none;background:transparent}
+nav button.active{
+ background:linear-gradient(160deg,var(--toy-highlight),var(--light));
+ border-color:var(--toy-frame);box-shadow:inset 0 1px 0 var(--toy-highlight),0 3px 0 color-mix(in srgb,var(--toy-frame) 65%,transparent);
+}
+nav button>span>.cute-icon{filter:drop-shadow(0 3px 1px #34251d22)}
+/* Toolbox-like windows. Native dialogs keep their original size, scroll,
+   focus, light dismissal, keyboard/back handling and modal order. */
+dialog:not(#photoDialog){
+ border:3px solid var(--toy-frame);border-radius:24px;
+ background:var(--paper);
+ box-shadow:inset 0 0 0 2px var(--toy-rim),inset 0 4px 0 var(--toy-highlight),
+ 0 5px 0 var(--toy-deep),0 13px 0 -7px var(--toy-frame),0 22px 54px #20160f66;
+}
+dialog:not(#photoDialog)>h2{
+ line-height:1.2;color:var(--ink);text-shadow:0 1px 0 var(--toy-highlight);margin-bottom:13px;
+}
+dialog#detailSectionDialog{border-radius:24px;padding:0}
+dialog#gardenHelpDialog{
+ border-radius:28px 28px 28px 16px;
+ background:linear-gradient(150deg,var(--toy-glaze),var(--paper) 67%);
+}
+dialog::backdrop{background:#211b17a8;backdrop-filter:blur(1.5px)}
+body:has(dialog.modal-underneath) dialog.modal-foreground::backdrop{background:#211b1761;backdrop-filter:none}
+dialog[open].modal-underneath:not(#photoDialog){transform:translateY(-9px) scale(.975);filter:saturate(.88)}
+dialog[open]:not(.modal-underneath):not(#photoDialog){animation:toy-window-in .24s cubic-bezier(.18,.8,.25,1.15) both}
+@keyframes toy-window-in{
+ from{opacity:.45;transform:translateY(12px) scale(.96)}
+ to{opacity:1;transform:none}
+}
+dialog .close,dialog .section-popup-close{
+ background:linear-gradient(155deg,var(--toy-highlight),var(--toy-glaze));color:var(--ink)!important;
+ border:1px solid var(--toy-frame);box-shadow:inset 0 1px 0 var(--toy-highlight),0 3px 0 color-mix(in srgb,var(--toy-frame) 64%,transparent);
+ min-width:36px;min-height:36px;font-weight:850;line-height:1;
+}
+.section-popup-header{
+ background:linear-gradient(165deg,color-mix(in srgb,var(--section-tint) 25%,var(--paper)),var(--paper) 92%);
+ border-bottom:2px solid var(--toy-rim);box-shadow:0 4px 7px #30231b13;
+}
+.section-popup-icon{
+ border:1px solid var(--toy-frame);border-radius:16px 21px 16px 21px;
+ background:radial-gradient(ellipse at 30% 14%,var(--toy-highlight),color-mix(in srgb,var(--section-tint) 48%,var(--paper)) 72%);
+ box-shadow:inset 0 2px 0 var(--toy-highlight),0 3px 0 var(--toy-rim);
+}
+.section-info-card,.section-friendly,.section-mini-tip,.care-plan-row,.timeline-viewport{
+ border-color:var(--toy-rim);box-shadow:0 2px 0 color-mix(in srgb,var(--toy-rim) 65%,transparent);
+}
+.section-friendly>span,.section-info-icon,.pn-icon{box-shadow:inset 0 1px 0 var(--toy-highlight),0 2px 0 var(--toy-rim)}
+/* Actual speech bubbles: stronger rim and a continuous tail, no fake text. */
+#home .home-garden-hub .garden-speech,.garden-help-speech,#detail .voice-answer,.garden-node-speech{
+ background:var(--paper);border:2px solid var(--toy-frame);box-shadow:0 3px 0 var(--toy-rim),0 6px 12px #20140c18;
+}
+.garden-help-speech::before,.garden-speech::before{
+ background:var(--paper);border-color:var(--toy-frame);border-width:2px;
+}
+.garden-help-character{filter:drop-shadow(0 3px 2px #24180c24)}
+button.garden-help{
+ background:radial-gradient(circle at 30% 18%,var(--toy-highlight),var(--light) 70%);border:1px solid var(--toy-frame);
+ box-shadow:0 2px 0 var(--toy-frame);color:var(--green);
+}
+.garden-help-speech h2,.garden-speech strong{font-weight:850}
+#home .home-garden-hub{
+ border:1px solid var(--toy-frame);background-color:var(--toy-glaze);box-shadow:var(--toy-panel-shadow);
+}
+#home .home-garden-hub .garden-mascot-art{filter:drop-shadow(0 4px 2px #38271723)}
+#home .home-garden-hub #summary .summary-tile .summary-top{
+ border:1px solid var(--toy-frame);background-image:linear-gradient(145deg,#ffffff24,transparent 60%,#0000000c);
+ box-shadow:inset 0 2px 0 var(--toy-highlight),0 3px 0 var(--toy-rim),0 5px 8px #2b1d1517;
+}
+#home .home-actions button.home-tool{
+ border:1px solid var(--toy-rim);border-radius:13px;background:linear-gradient(160deg,var(--toy-highlight),var(--light));
+ box-shadow:0 2px 0 var(--toy-frame);
+}
+#home .home-actions .home-tool.home-add{
+ background:radial-gradient(ellipse at 25% 15%,var(--toy-highlight),color-mix(in srgb,var(--green) 20%,var(--paper)));
+ border-color:color-mix(in srgb,var(--green) 62%,var(--toy-frame));
+}
+#home .home-actions .home-tool[aria-expanded="true"],#home .home-actions .home-tool.search-active{box-shadow:inset 0 2px 3px #33231722}
+#home #plants.living-garden.greenhouse-filled::before{
+ border:3px solid var(--toy-frame);border-radius:8px 8px 15px 15px;
+ box-shadow:inset 3px 0 0 var(--toy-rim),inset -3px 0 0 var(--toy-rim),0 4px 0 var(--toy-deep),0 9px 18px #2d211b1b;
+}
+#home .garden-shelf::before{box-shadow:inset 0 1px 0 #fff6,0 4px 0 #35221740,0 7px 8px #32201425}
+#home .greenhouse-lamp{box-shadow:0 2px 5px #ffe0aa85,0 6px 14px #f4c77866}
+/* The user's full original photos are not filtered, recolored or cropped. */
+#home .garden-pot .garden-planter .plant-name{
+ border:1px solid var(--toy-rim);border-radius:11px;background:linear-gradient(165deg,var(--toy-highlight),var(--toy-glaze))!important;
+ box-shadow:0 2px 0 color-mix(in srgb,var(--toy-frame) 45%,transparent);
+}
+#home #plants.living-garden .garden-pot .care-status{box-shadow:inset 0 1px 0 #ffffff24,0 2px 0 color-mix(in srgb,var(--care-accent) 24%,transparent)}
+#home #plants.living-garden .garden-pot .garden-pot-actions button{
+ border:1px solid var(--toy-rim);border-radius:12px;background:linear-gradient(145deg,var(--toy-highlight),color-mix(in srgb,var(--branch-water) 28%,var(--paper)));
+ box-shadow:0 2px 0 var(--toy-rim);
+}
+#home #plants.living-garden .garden-pot .garden-pot-actions button.secondary{
+ border-radius:12px;background:linear-gradient(145deg,var(--toy-highlight),color-mix(in srgb,var(--branch-soil) 28%,var(--paper)));
+}
+/* Sculpted, colored leaves retain the botanical tree and real action labels. */
+.branch-art,.botanical-tree>button>.detail-tile-icon,.botanical-tree>button>.section-info-icon,.botanical-tree>button>.garden-node-art,
+.botanical-tree>button>.timeline-kind-icon,.botanical-rosette .garden-node-art,.botanical-settings .settings-icon,
+.garden-creation-tree.botanical-tree .garden-choice>span:first-child{
+ background-image:linear-gradient(150deg,#ffffff31 0%,transparent 44%,#00000015);
+ box-shadow:inset 0 2px 0 #ffffff3b,inset 0 -2px 0 #00000012,0 3px 0 var(--toy-rim),0 5px 9px #24170e1d;
+ border-color:var(--toy-frame);
+}
+#detail .plant-voice-topics button[aria-pressed="true"],.branch-control[aria-expanded="true"] .branch-art{box-shadow:inset 0 2px 5px #20180f1e,0 2px 0 var(--toy-rim)}
+.cute-icon svg,.home-tool-art{filter:drop-shadow(0 2px 1px #25201828)}
+@media(max-width:350px){
+ dialog:not(#detailSectionDialog):not(#photoDialog):not(#gardenHelpDialog){padding-inline:13px}
+ #home .home-actions button.home-tool{min-width:40px;padding-inline:3px}
+ .section-popup-header{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ dialog[open]{animation:none!important;transition:none!important}
+ dialog[open].modal-underneath:not(#photoDialog){transform:none}
+}
