@@ -1,5 +1,10 @@
 # Registro modifiche
 
+## 2026-12-28 — La serra giocosa (v242)
+- L’utente ha approvato la grafica dei quattro vasetti v241; estesa a tutta l’app la grammatica di tessere colorate, arrotondate, in rilievo e fumetti. Coltivazione e stagioni: griglia compatta, colori specifici, scelta evidenziata e pannelli coordinati. Terriccio: ricettario illustrato con grafico-vaso, ingredienti selezionabili e barre percentuali fedeli ai dati. Statistiche: sei contatori/tessere, calendario e navigazione originali con maggiore contrasto.
+- Schede pianta, riepiloghi Home, catalogo, impostazioni, editor, finestre e fumetti ridisegnati; foto originali, serra, accessibilità dei pulsanti, temi, funzioni e dati mantenuti. Corretto contrasto del testo delle tessere v241. Aggiornata cache PWA; test Node superati, resa su browser e dispositivo ancora da verificare.
+- Ripristino della grafica v241 approvata: `restore/v241-approved-2026-12-28`. Mantenuto il precedente ripristino v215.
+
 ## 2026-12-28 — Laboratorio delle cure (v241)
 - In seguito al feedback sul restyling v240: ridisegnata la schermata attività, con conferma rapida in una placca colorata, quattro vasetti selezionabili per l’umidità e scelta «Non rilevata», sei attività illustrate a richiesta, data/quantità/note/foto in pannelli colorati e pulsante di salvataggio evidente. Conservati valori, gestione foto, modifica di una registrazione esistente, salvataggio e promemoria. Nessuna quantità preselezionata.
 - Ricontrollo del terriccio con tessere data e intervallo suggerito, filtri statistici/catalogo come pulsanti, cornici colorate delle cure, delle azioni Home e schede. Nessun dato, algoritmo, schema o account modificato. Test automatici passati; verifica visiva sul POCO/Teclast ancora necessaria.

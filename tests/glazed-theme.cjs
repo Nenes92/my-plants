@@ -18,5 +18,5 @@ assert.match(css,/dialog\[open\]:not\(\.modal-underneath\):not\(#photoDialog\)/)
 assert.match(css,/@keyframes toy-window-in/);
 assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\s*dialog\[open\]\{animation:none!important/);
 const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
-assert.match(html,/data-myhome-build="241"/);assert.match(sw,/myplants-v241/);
+assert.match(html,/data-myhome-build="242"/);assert.match(sw,/myplants-v242/);
 console.log('OK: smalto su icone originali, gradienti univoci, finestre animate con movimento ridotto e versione PWA coerente');

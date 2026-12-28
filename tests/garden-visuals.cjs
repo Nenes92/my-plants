@@ -34,12 +34,17 @@ for(const item of result){
   assert.equal(item.parts.reduce((sum,p)=>sum+p.p,0),100,item.name);
   assert.equal([...item.html.matchAll(/data-pot-layer="/g)].length,item.parts.length);
   assert.equal([...item.html.matchAll(/data-pot-part="/g)].length,item.parts.length);
+  assert.deepEqual([...item.html.matchAll(/--part:(\d+)%/g)].map(m=>Number(m[1])),Array.from(item.parts,x=>x.p),'La barra riproduce le percentuali reali');
   assert.match(item.html,/non sono strati da creare nel vaso/);
  }else assert.doesNotMatch(item.html,/data-pot-layer=/);
  if(item.cultivation.includes('data-garden-explorer="seasons"')){
   withSeasons++;
   for(const label of ['Primavera','Estate','Autunno','Inverno'])assert.match(item.cultivation,new RegExp('>'+label+'<'));
   assert.equal([...item.cultivation.matchAll(/aria-current="true"/g)].length,1);
+  const tones=[...item.cultivation.matchAll(/class="garden-node" data-node-tone="([^"]+)"/g)].map(m=>m[1]);
+  const panels=[...item.cultivation.matchAll(/class="garden-node-speech" data-node-tone="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(tones,panels,'Ogni fumetto ha il colore della propria tessera');
+  assert.deepEqual(tones.slice(-4),['spring','sun','autumn','winter']);
  }
 }
 assert.ok(withMix>0&&withSeasons>0);
