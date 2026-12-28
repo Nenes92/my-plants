@@ -1,5 +1,10 @@
 # Registro modifiche
 
+## 2026-12-28 — La conifera del giardino (v244)
+- In seguito al feedback positivo v243, sostituita la chioma di latifoglie con una silhouette originale a palchi di conifera, aghi stilizzati in verde bosco e punte non tagliate. Mantenuti tronco, radici, rametti e foglie interattive colorate. Applicata ai menu ad albero esistenti.
+- Corretto il gruppo Acqua e terriccio: aperto di default quando si apre una scheda, ma aprendo qualsiasi altro ramo si chiudono tutti gli altri. Stato tutto chiuso conservato durante il refresh; i vecchi stati con due rami aperti sono normalizzati. Test automatici sui quattro rami, nove destinazioni e stato ARIA passati. Nessun altro comportamento, dato, foto o account modificato. Resa visiva sul dispositivo da verificare.
+- Ripristino v243 con chioma di latifoglie: `restore/v243-broadleaf-2026-12-28`. Mantenuti i precedenti punti di ripristino.
+
 ## 2026-12-28 — La quercia delle cure (v243)
 - Il feedback sulla v242 conferma la preferenza per i colori nuovi ma chiede di recuperare la forma ad albero. Ripristinati i menu ad albero in scheda pianta, coltivazione/stagioni, filtri statistici, editor e impostazioni con chioma di latifoglie, fusto spesso con radici, rametti in rilievo e foglie interattive colorate. I gruppi della scheda conservano apertura e chiusura preesistenti; le foglie aprono le stesse finestre.
 - Corretto il conflitto CSS della modalità scura che rendeva il testo delle foglie della scheda quasi illeggibile. Controllo contrasto delle quattro famiglie di foglie, funzionalità e regressioni in Node; verifica visiva reale ancora aperta. Lasciati invariati i quattro vasetti, ricettario terriccio, calendario, foto, dati, account, backup, promemoria e logica. Aggiornata cache PWA.

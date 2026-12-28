@@ -107,6 +107,8 @@ for(const palette of ['forest','earth'])for(const dark of [false,true]){
 const oak=css.slice(css.indexOf('/* v243 —'));
 assert.ok(oak.includes('--oak-silhouette:polygon('));
 assert.ok(oak.includes('--oak-crown:'));
+assert.match(css,/--fir-outline:polygon\(/);
+assert.match(css,/background:var\(--fir-needles\);clip-path:var\(--fir-outline\)/);
 assert.match(oak,/pointer-events:none;z-index:-2/);
 assert.match(oak,/\:root\[data-theme="dark"\] #detail \.detail-menu\.botanical-branches \.branch-leaves button\.detail-tile/);
 assert.match(oak,/color:var\(--branch-text\);background:radial-gradient/);
@@ -122,8 +124,8 @@ assert.match(profile,/palette:'forest'/);
 assert.match(profile,/value="ocean"/);assert.match(profile,/value="flower"/);
 console.log('OK: strutture botaniche, markup per tutte le specie, bilanciamento CSS e contrasto delle palette Bosco/Sottobosco (chiaro/scuro)');
 
-// v65: group assignment, independent essential branch, one secondary at a time,
-// and all nine real detail destinations remain available.
+// v244: the water branch is the default, but opening any branch closes
+// every other branch, including water. All nine destinations remain available.
 const detailCode=range('const plantBranches=','function openDetail(');
 vm.runInContext(detailCode,context);
 const keys=[...range('const sections=[',' const nextCare=').matchAll(/\{key:"([a-z]+)"/g)].map(m=>m[1]);
@@ -142,14 +144,27 @@ const branchButtons=groups.map(([k])=>Object.assign(attrs(),{dataset:{detailBran
 branchButtons[0].setAttribute('aria-expanded','true');
 const branchPanels=groups.map(([k],i)=>({dataset:{branchPanel:k},hidden:i!==0}));
 context.branchRoot={querySelectorAll:s=>s==='[data-detail-branch]'?branchButtons:branchPanels};
-vm.runInContext('setDetailBranch(branchRoot,"care",true)',context);
-assert.deepEqual(branchPanels.map(p=>p.hidden),[false,false,true,true]);
-vm.runInContext('setDetailBranch(branchRoot,"memories",true)',context);
-assert.deepEqual(branchPanels.map(p=>p.hidden),[false,true,false,true]);
+function assertOpenBranches(expected){
+ assert.deepEqual(branchPanels.filter(p=>!p.hidden).map(p=>p.dataset.branchPanel),expected);
+ assert.deepEqual(branchButtons.filter(b=>b.getAttribute('aria-expanded')==='true').map(b=>b.dataset.detailBranch),expected);
+}
+assertOpenBranches(['roots']);
+for(const key of ['care','memories','about','roots','care','roots']){
+ vm.runInContext('setDetailBranch(branchRoot,'+JSON.stringify(key)+',true)',context);
+ assertOpenBranches([key]);
+}
 vm.runInContext('setDetailBranch(branchRoot,"roots",false)',context);
-assert.deepEqual(branchPanels.map(p=>p.hidden),[true,true,false,true]);
-vm.runInContext('setDetailBranch(branchRoot,"roots",true)',context);
-assert.deepEqual(branchPanels.map(p=>p.hidden),[false,true,false,true]);
+assertOpenBranches([]);
+vm.runInContext('setDetailBranch(branchRoot,"about",true)',context);
+assertOpenBranches(['about']);
+vm.runInContext('setDetailBranch(branchRoot,"roots",false)',context);
+assertOpenBranches(['about']);
+// Refreshing an old v243 view with two open branches retains only the
+// last currently visible branch; a deliberately closed state stays closed.
+const restored=vm.runInContext('detailBranchMarkup(sectionFixtures,["roots","about"])',context);
+assert.equal([...restored.matchAll(/data-detail-branch="[^"]+" aria-expanded="true"/g)].length,1);
+assert.match(restored,/data-detail-branch="about" aria-expanded="true"/);
+assert.doesNotMatch(vm.runInContext('detailBranchMarkup(sectionFixtures,[])',context),/data-detail-branch="[^"]+" aria-expanded="true"/);
 assert.match(src,/<details class="plant-voice voice-disclosure"/);
 assert.match(src,/<details class="voice-more"/);
 assert.match(src,/class="quick-care-reminder"/);
@@ -161,7 +176,7 @@ for(const item of result){
 }
 assert.match(css,/--bark-silhouette/);
 assert.match(css,/@keyframes botanical-breathe/);
-console.log('OK: 4 rami, 9 funzioni accessibili, priorità indipendente, espansione selettiva e approfondimenti per tutte le specie');
+console.log('OK: 4 rami, 9 funzioni accessibili, acqua aperta di default, un solo ramo aperto e approfondimenti per tutte le specie');
 context.careSource=()=> 'https://example.test';
 vm.runInContext(range('const guideTopics=','function guideArt(')+'\n'+range('function botanicalTopicMenu(','function sectionCareSummary('),context);
 const topicMenus=vm.runInContext('catalog.map((c,i)=>[category(c),botanicalTopicMenu(c,i)])',context);

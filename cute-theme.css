@@ -1855,3 +1855,68 @@ nav button.active[data-tab="settings"]{background:linear-gradient(#f4e9ff,#cbb6e
 :root[data-theme="dark"] #detail .detail-menu.botanical-branches .branch-leaves button.detail-tile{
  background-image:linear-gradient(22deg,transparent 45%,#fff4 46%,#fff6 47%,transparent 49%),radial-gradient(ellipse at 18% 0%,#fff8,transparent 60%),linear-gradient(145deg,var(--branch-lid),var(--branch-ceramic));
 }
+
+/* v244 — A forest fir, with dark evergreen needles and a tiered silhouette.
+   A tapered, full crown replaces the clipped light-green circles of v243.
+   Only the tree artwork changes; the trunk and colorful interactive leaves
+   remain the navigation structure, with no extra touch targets. */
+:root{
+ --fir-outline:polygon(
+  49% 1%,53% 7%,55% 14%,60% 19%,56% 19%,
+  65% 28%,62% 28%,68% 34%,62% 32%,
+  74% 44%,69% 43%,78% 51%,70% 49%,
+  85% 63%,79% 61%,90% 73%,83% 70%,
+  97% 86%,91% 85%,98% 93%,88% 92%,
+  90% 97%,77% 94%,70% 98%,61% 95%,
+  52% 99%,44% 97%,36% 99%,27% 94%,
+  20% 97%,13% 93%,3% 95%,9% 85%,3% 86%,
+  16% 73%,10% 75%,26% 57%,18% 59%,
+  31% 46%,24% 48%,39% 31%,32% 34%,
+  43% 18%,39% 21%,46% 9%);
+ --fir-needles:
+ repeating-linear-gradient(127deg,transparent 0 5px,#9fc59118 6px 7px,transparent 8px 11px),
+ repeating-linear-gradient(53deg,transparent 0 6px,#0b2f2459 7px 8px,transparent 9px 13px),
+ linear-gradient(167deg,transparent 0 19%,#102f2466 20% 23%,transparent 25% 40%,#102f2470 42% 45%,transparent 47% 60%,#0d302477 63% 66%,transparent 68% 81%,#102f2466 83% 86%,transparent 88%),
+ radial-gradient(ellipse at 38% 13%,#a2bf7255,transparent 43%),
+ linear-gradient(104deg,#143c2d 0%,#28583c 23%,#44764b 40%,#315f40 50%,#234b35 68%,#153a2c 88%,#112f24 100%);
+}
+#detail .detail-menu.botanical-branches,
+.garden-explorer .garden-explorer-nodes.botanical-tree,
+.garden-explorer .garden-explorer-nodes.botanical-rosette,
+#stats .timeline-kinds.botanical-tree,
+.garden-creation-tree.botanical-tree,
+#settings .settings-folds.botanical-settings{
+ padding-top:90px;
+}
+#detail .detail-menu.botanical-branches::before,
+.garden-explorer .garden-explorer-nodes.botanical-tree::before,
+.garden-explorer .garden-explorer-nodes.botanical-rosette::before,
+#stats .timeline-kinds.botanical-tree::before,
+.garden-creation-tree.botanical-tree::before,
+#settings .settings-folds.botanical-settings::before{
+ top:72px;
+}
+#detail .detail-menu.botanical-branches::after,
+.garden-explorer .garden-explorer-nodes.botanical-tree::after,
+.garden-explorer .garden-explorer-nodes.botanical-rosette::after,
+#stats .timeline-kinds.botanical-tree::after,
+.garden-creation-tree.botanical-tree::after,
+#settings .settings-folds.botanical-settings::after{
+ top:0;bottom:auto;width:min(61%,166px);height:111px;
+ background:var(--fir-needles);clip-path:var(--fir-outline);
+ filter:drop-shadow(0 3px 1px #132b1c55);pointer-events:none;
+}
+@media(min-width:650px){
+ #detail .detail-menu.botanical-branches,
+ .garden-explorer .garden-explorer-nodes.botanical-tree,
+ .garden-explorer .garden-explorer-nodes.botanical-rosette,
+ #stats .timeline-kinds.botanical-tree,
+ .garden-creation-tree.botanical-tree,
+ #settings .settings-folds.botanical-settings{padding-top:105px}
+ #detail .detail-menu.botanical-branches::after,
+ .garden-explorer .garden-explorer-nodes.botanical-tree::after,
+ .garden-explorer .garden-explorer-nodes.botanical-rosette::after,
+ #stats .timeline-kinds.botanical-tree::after,
+ .garden-creation-tree.botanical-tree::after,
+ #settings .settings-folds.botanical-settings::after{width:181px;height:127px}
+}
