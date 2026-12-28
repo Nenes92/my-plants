@@ -1,5 +1,10 @@
 # Registro modifiche
 
+## 2026-12-28 — La quercia delle cure (v243)
+- Il feedback sulla v242 conferma la preferenza per i colori nuovi ma chiede di recuperare la forma ad albero. Ripristinati i menu ad albero in scheda pianta, coltivazione/stagioni, filtri statistici, editor e impostazioni con chioma di latifoglie, fusto spesso con radici, rametti in rilievo e foglie interattive colorate. I gruppi della scheda conservano apertura e chiusura preesistenti; le foglie aprono le stesse finestre.
+- Corretto il conflitto CSS della modalità scura che rendeva il testo delle foglie della scheda quasi illeggibile. Controllo contrasto delle quattro famiglie di foglie, funzionalità e regressioni in Node; verifica visiva reale ancora aperta. Lasciati invariati i quattro vasetti, ricettario terriccio, calendario, foto, dati, account, backup, promemoria e logica. Aggiornata cache PWA.
+- Punto di ripristino v242: `restore/v242-before-oak-2026-12-28`. Mantenuti v241 e v215.
+
 ## 2026-12-28 — La serra giocosa (v242)
 - L’utente ha approvato la grafica dei quattro vasetti v241; estesa a tutta l’app la grammatica di tessere colorate, arrotondate, in rilievo e fumetti. Coltivazione e stagioni: griglia compatta, colori specifici, scelta evidenziata e pannelli coordinati. Terriccio: ricettario illustrato con grafico-vaso, ingredienti selezionabili e barre percentuali fedeli ai dati. Statistiche: sei contatori/tessere, calendario e navigazione originali con maggiore contrasto.
 - Schede pianta, riepiloghi Home, catalogo, impostazioni, editor, finestre e fumetti ridisegnati; foto originali, serra, accessibilità dei pulsanti, temi, funzioni e dati mantenuti. Corretto contrasto del testo delle tessere v241. Aggiornata cache PWA; test Node superati, resa su browser e dispositivo ancora da verificare.

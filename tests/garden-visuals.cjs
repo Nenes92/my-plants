@@ -102,6 +102,20 @@ for(const palette of ['forest','earth'])for(const dark of [false,true]){
  const tokens=Object.fromEntries([...body.matchAll(/--([\w-]+):#([0-9a-f]{6}|[0-9a-f]{3})(?=;|$)/g)].map(x=>[x[1],x[2]]));
  for(const [f,b] of [['ink','paper'],['mut','bg'],['green','paper'],['buttonink','green']])assert.ok(contrast(tokens[f],tokens[b])>=4.5,[palette,dark,f,b].join(' '));
 }
+// v243: the broadleaf menus retain the true DOM controls while the
+// trunk and crown are purely non-clickable visual layers.
+const oak=css.slice(css.indexOf('/* v243 —'));
+assert.ok(oak.includes('--oak-silhouette:polygon('));
+assert.ok(oak.includes('--oak-crown:'));
+assert.match(oak,/pointer-events:none;z-index:-2/);
+assert.match(oak,/\:root\[data-theme="dark"\] #detail \.detail-menu\.botanical-branches \.branch-leaves button\.detail-tile/);
+assert.match(oak,/color:var\(--branch-text\);background:radial-gradient/);
+for(const branch of ['detail-branch','branch-roots','branch-care','branch-memories']){
+ const rule=css.match(new RegExp('#detail \\.'+branch+'\\{--branch-ceramic:#([a-f0-9]{6});--branch-lid:#([a-f0-9]{6});--branch-rim:#[a-f0-9]{6};--branch-text:#([a-f0-9]{6})'));
+ assert.ok(rule,branch);
+ assert.ok(contrast(rule[1],rule[3])>=4.5,branch+' ceramic contrast');
+ assert.ok(contrast(rule[2],rule[3])>=4.5,branch+' highlight contrast');
+}
 const profile=fs.readFileSync(path.join(__dirname,'../profiles-v21.js'),'utf8');
 assert.match(profile,/<option value="earth">Sottobosco/);
 assert.match(profile,/palette:'forest'/);

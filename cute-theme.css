@@ -1642,3 +1642,216 @@ nav button.active[data-tab="settings"]{background:linear-gradient(#f4e9ff,#cbb6e
  .garden-explorer .garden-node:active,.timeline-kind:active,.pot-legend button:active,#summary .summary-tile:active{translate:0 2px}
 }
 @media(prefers-reduced-motion:reduce){.garden-node-speech,.section-fold-body,.settings-fold-content,.garden-node-art,.timeline-kind-icon{animation:none!important;transition:none!important}}
+
+/* v243 — La quercia delle cure. A broad-leaved tree is a visual navigation
+   structure: a continuous bark trunk, a rounded leafy crown, and real leaf
+   buttons connected by wood branches. No decorative layer can catch a tap.
+   Forms, four soil pots, recipes, photos and the timeline table are unchanged. */
+:root{
+ --oak-gap:clamp(34px,12vw,64px);
+ --oak-branch:#a77643;
+ --oak-branch-light:#dfb478;
+ --oak-wood:repeating-linear-gradient(105deg,transparent 0 9px,#542f1d29 10px 12px,transparent 14px 23px),
+ radial-gradient(ellipse at 80% 34%,#754926 0 9%,transparent 13%),
+ repeating-linear-gradient(93deg,#734629 0%,#a56b3f 12%,#c18a51 22%,#edbb7b 34%,#b77a48 43%,#8d562f 53%,#bc8550 67%,#86512e 80%,#633b23 100%);
+ --oak-silhouette:polygon(40% 0,58% 0,60% 7%,54% 17%,59% 29%,69% 39%,68% 47%,61% 57%,64% 68%,75% 82%,82% 91%,99% 98%,79% 97%,68% 94%,63% 99%,51% 96%,42% 100%,34% 95%,20% 99%,0 99%,19% 91%,27% 82%,30% 71%,38% 58%,33% 48%,32% 38%,40% 27%,36% 17%,41% 7%);
+ --oak-crown:
+ radial-gradient(ellipse at 14% 66%,#b8d785 0 9%,#79a34c 10% 18%,#4c762f 19% 22%,transparent 23%),
+ radial-gradient(ellipse at 29% 27%,#c9e490 0 12%,#8fba58 13% 22%,#5f893a 23% 26%,transparent 27%),
+ radial-gradient(ellipse at 49% 31%,#c6e491 0 14%,#86b34f 15% 23%,#5b8637 25% 28%,transparent 29%),
+ radial-gradient(ellipse at 76% 34%,#b2d775 0 13%,#78a54a 14% 22%,#4f7934 23% 25%,transparent 26%),
+ radial-gradient(ellipse at 88% 73%,#9cca70 0 10%,#699744 11% 18%,#466c32 19% 21%,transparent 22%),
+ radial-gradient(ellipse at 37% 76%,#8fb759 0 20%,#567e36 21% 30%,transparent 31%),
+ radial-gradient(ellipse at 64% 76%,#98bf61 0 24%,#557d32 25% 32%,transparent 33%);
+}
+/* A natural, irregular trunk with exposed roots and a compact crown.
+   All five tree menus share the same structure; their functional leaves
+   may grow in height without breaking the continuous trunk. */
+#detail .detail-menu.botanical-branches,
+.garden-explorer .garden-explorer-nodes.botanical-tree,
+.garden-explorer .garden-explorer-nodes.botanical-rosette,
+#stats .timeline-kinds.botanical-tree,
+.garden-creation-tree.botanical-tree,
+#settings .settings-folds.botanical-settings{
+ position:relative;isolation:isolate;max-width:560px;margin-inline:auto;padding:43px 3px 30px;
+}
+#detail .detail-menu.botanical-branches::before,
+.garden-explorer .garden-explorer-nodes.botanical-tree::before,
+.garden-explorer .garden-explorer-nodes.botanical-rosette::before,
+#stats .timeline-kinds.botanical-tree::before,
+.garden-creation-tree.botanical-tree::before,
+#settings .settings-folds.botanical-settings::before{
+ content:"";display:block!important;position:absolute;pointer-events:none;z-index:-2;
+ left:50%;top:28px;bottom:2px;height:auto;width:clamp(88px,29%,126px);
+ transform:translateX(-50%);border:0;border-radius:0;background:var(--oak-wood);
+ -webkit-mask:none;mask:none;clip-path:var(--oak-silhouette);
+}
+#detail .detail-menu.botanical-branches::after,
+.garden-explorer .garden-explorer-nodes.botanical-tree::after,
+.garden-explorer .garden-explorer-nodes.botanical-rosette::after,
+#stats .timeline-kinds.botanical-tree::after,
+.garden-creation-tree.botanical-tree::after,
+#settings .settings-folds.botanical-settings::after{
+ content:"";display:block!important;position:absolute;pointer-events:none;z-index:-1;
+ left:50%;top:0;bottom:auto;width:min(78%,236px);height:65px;transform:translateX(-50%);
+ border:0;border-radius:0;background:var(--oak-crown);filter:drop-shadow(0 3px 0 #29452240);
+}
+/* Branch and leaf geometry of the paired menus. The central gutter is a
+   real visual route through the trunk, never an overlapping click region. */
+.garden-explorer .garden-explorer-nodes.botanical-tree,
+.garden-explorer .garden-explorer-nodes.botanical-rosette,
+[data-garden-explorer="conditions"] .garden-explorer-nodes.botanical-tree,
+#stats .timeline-kinds.botanical-tree,
+.garden-creation-tree.botanical-tree,
+#settings .settings-folds.botanical-settings{
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:13px var(--oak-gap);align-items:stretch;
+}
+.garden-explorer .garden-explorer-nodes .garden-node[data-node-tone],
+#stats .timeline-kinds.botanical-tree button.timeline-kind,
+.garden-creation-tree.botanical-tree .garden-choice,
+#settings .botanical-settings>.settings-fold:not([open]){
+ position:relative;isolation:isolate;width:100%;margin:0;min-width:0;overflow:visible;
+ border-radius:22px 48px 24px 44px / 18px 34px 20px 36px;
+}
+.garden-explorer .garden-explorer-nodes .garden-node:nth-child(even),
+#stats .timeline-kinds.botanical-tree button.timeline-kind:nth-child(even),
+.garden-creation-tree.botanical-tree .garden-choice:nth-child(even),
+#settings .botanical-settings>.settings-fold:not([open]):nth-of-type(even){
+ border-radius:48px 22px 44px 24px / 34px 18px 36px 20px;
+}
+.garden-explorer .garden-explorer-nodes .garden-node[data-node-tone]{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;padding:8px 6px;min-height:90px;
+}
+.garden-explorer .garden-explorer-nodes .garden-node[data-node-tone]>.garden-node-art{
+ width:45px;height:43px;border-radius:18px 28px 17px 26px;background:#fff9;
+}
+.garden-explorer .garden-explorer-nodes .garden-node>small{text-align:center}
+.garden-explorer .garden-explorer-nodes .garden-node>b{font-size:13px;overflow-wrap:anywhere}
+#stats .timeline-kinds.botanical-tree button.timeline-kind{min-height:98px}
+.garden-creation-tree.botanical-tree .garden-choice:last-child:nth-child(odd),
+.garden-explorer .garden-explorer-nodes .garden-node:last-child:nth-child(odd),
+#stats .timeline-kinds.botanical-tree button.timeline-kind:last-child:nth-child(odd){grid-column:auto;width:100%}
+/* Connect each leaf to the trunk with a curved, thick twig; the old thin
+   branch across the face of the leaf is removed. */
+.garden-explorer .garden-explorer-nodes>button::before,
+#stats .timeline-kinds.botanical-tree button.timeline-kind::before,
+.garden-creation-tree.botanical-tree .garden-choice::before{
+ content:"";display:block!important;position:absolute;pointer-events:none;z-index:-1;top:43%;bottom:auto;
+ left:auto;right:calc(-1 * var(--oak-gap) / 2 - 8px);width:calc(var(--oak-gap) / 2 + 17px);height:24px;
+ border:0;border-bottom:7px solid var(--oak-branch);border-right:4px solid var(--oak-branch-light);
+ border-radius:0 0 65% 0;transform:rotate(12deg);box-shadow:0 2px 0 #70472660;
+}
+.garden-explorer .garden-explorer-nodes>button:nth-child(even)::before,
+#stats .timeline-kinds.botanical-tree button.timeline-kind:nth-child(even)::before,
+.garden-creation-tree.botanical-tree .garden-choice:nth-child(even)::before{
+ right:auto;left:calc(-1 * var(--oak-gap) / 2 - 8px);border-right:0;border-left:4px solid var(--oak-branch-light);border-radius:0 0 0 65%;transform:rotate(-12deg);
+}
+/* Main plant's four branches alternate sides; expanding one grows two or
+   three smaller leaves beneath it. This keeps the original progressive
+   disclosure and gives the trunk uninterrupted space between the leaves. */
+#detail .detail-menu.botanical-branches{grid-template-columns:minmax(0,1fr);gap:10px}
+#detail .detail-menu.botanical-branches .detail-branch{
+ position:relative;width:100%;margin:0;justify-self:stretch;min-width:0;
+}
+#detail .detail-menu.botanical-branches .detail-branch::before{
+ content:"";position:absolute;pointer-events:none;z-index:-1;top:24px;height:29px;
+ left:calc(50% - var(--oak-gap) / 2 - 13px);width:calc(var(--oak-gap) / 2 + 18px);
+ border:0;border-bottom:8px solid var(--oak-branch);border-right:4px solid var(--oak-branch-light);border-radius:0 0 72% 0;transform:rotate(13deg);
+}
+#detail .detail-menu.botanical-branches .detail-branch:nth-child(even)::before{
+ left:calc(50% - 5px);border-right:0;border-left:4px solid var(--oak-branch-light);border-radius:0 0 0 72%;transform:rotate(-13deg);
+}
+#detail .detail-menu.botanical-branches .branch-control{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;
+ width:calc(50% - var(--oak-gap) / 2);min-height:86px;padding:8px 8px 9px;margin:0 auto 0 0;
+ position:relative;overflow:visible;isolation:isolate;
+ background:radial-gradient(ellipse at 30% 5%,#fff8,transparent 55%),linear-gradient(150deg,var(--branch-lid),var(--branch-ceramic));
+ color:var(--branch-text);border:1.5px solid var(--branch-rim);
+ border-radius:26px 52px 25px 48px / 22px 36px 20px 38px;box-shadow:inset 0 2px 0 #fff8,0 4px 0 var(--branch-rim);
+}
+#detail .detail-menu.botanical-branches .detail-branch:nth-child(even) .branch-control{
+ margin:0 0 0 auto;border-radius:52px 26px 48px 25px / 36px 22px 38px 20px;
+}
+#detail .detail-menu.botanical-branches .branch-control::before{display:none!important}
+#detail .detail-menu.botanical-branches .branch-control .branch-art{
+ flex:0 0 auto;width:46px;height:40px;border-radius:15px 26px 14px 23px;box-shadow:0 2px 0 #0002;
+}
+#detail .detail-menu.botanical-branches .branch-control .branch-art>.cute-icon{width:37px;height:37px}
+#detail .detail-menu.botanical-branches .branch-control .branch-name{display:block;width:100%;text-align:center;flex:none}
+#detail .detail-menu.botanical-branches .branch-control .branch-name b{display:block;font-size:13px;line-height:1.15;color:inherit;font-weight:850;overflow-wrap:anywhere}
+#detail .detail-menu.botanical-branches .branch-control .branch-name small{font-size:10px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+#detail .detail-menu.botanical-branches .branch-control .branch-chevron{
+ position:absolute;right:5px;top:4px;width:20px;height:20px;font-size:15px;color:var(--branch-text);background:#fff9;border:1px solid #fff9;
+}
+#detail .detail-menu.botanical-branches .detail-branch:nth-child(even) .branch-control .branch-chevron{right:auto;left:5px}
+#detail .detail-menu.botanical-branches .branch-control[aria-expanded="true"]{outline:2px solid var(--branch-rim);outline-offset:2px}
+#detail .detail-menu.botanical-branches .branch-leaves:not([hidden]){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px var(--oak-gap);align-items:stretch;
+ margin:9px 0 1px;padding:0;border:0;border-radius:0;box-shadow:none;background:none;isolation:auto;
+}
+#detail .detail-menu.botanical-branches .branch-leaves::before{display:none!important}
+/* Specific dark-mode selector fixes v242's old transparent dark tile rule.
+   The text has the same dark ink on the bright leaf in both themes. */
+#detail .detail-menu.botanical-branches .branch-leaves button.detail-tile,
+:root[data-theme="dark"] #detail .detail-menu.botanical-branches .branch-leaves button.detail-tile{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+ position:relative;min-width:0;width:100%;min-height:70px;margin:0;padding:7px 5px;
+ color:var(--branch-text);background:radial-gradient(ellipse at 20% 5%,#fff8,transparent 60%),linear-gradient(145deg,var(--branch-lid),var(--branch-ceramic));
+ border:1px solid var(--branch-rim);box-shadow:inset 0 2px 0 #fff8,0 3px 0 var(--branch-rim);
+ border-radius:18px 37px 20px 35px / 17px 29px 18px 29px;overflow:visible;isolation:isolate;
+}
+#detail .detail-menu.botanical-branches .branch-leaves button.detail-tile:nth-child(even){
+ border-radius:37px 18px 35px 20px / 29px 17px 29px 18px;
+}
+#detail .detail-menu.botanical-branches .branch-leaves button.detail-tile::before{
+ content:"";position:absolute;pointer-events:none;z-index:-1;top:42%;right:calc(-1 * var(--oak-gap) / 2 - 9px);width:calc(var(--oak-gap) / 2 + 16px);height:16px;
+ border:0;border-bottom:5px solid var(--oak-branch);border-right:3px solid var(--oak-branch-light);border-radius:0 0 65% 0;transform:rotate(10deg);
+}
+#detail .detail-menu.botanical-branches .branch-leaves button.detail-tile:nth-child(even)::before{
+ right:auto;left:calc(-1 * var(--oak-gap) / 2 - 9px);border-right:0;border-left:3px solid var(--oak-branch-light);border-radius:0 0 0 65%;transform:rotate(-10deg);
+}
+#detail .detail-menu.botanical-branches .branch-leaves button.detail-tile .detail-tile-icon{
+ width:37px;height:36px;border-radius:12px 21px 12px 20px;border:1px solid #fff9;background:#fff8;box-shadow:0 2px 0 #0002;transform:none;
+}
+#detail .detail-menu.botanical-branches .branch-leaves button.detail-tile .detail-tile-icon>.cute-icon{width:33px;height:33px}
+#detail .detail-menu.botanical-branches .branch-leaves button.detail-tile .detail-tile-title{
+ color:inherit;background:transparent;padding:0;font-size:12px;line-height:1.18;font-weight:800;text-align:center;overflow-wrap:anywhere;
+}
+#detail .detail-menu.botanical-branches .branch-leaves button.detail-tile.selected{outline:2px solid var(--branch-rim);outline-offset:2px}
+/* Native settings accordions: the closed headings are leaves; the expanded
+   real settings form is a normal full-width surface for usable controls. */
+#settings .botanical-settings>.settings-fold:not([open])>summary{
+ border-radius:inherit;min-height:109px;padding:9px 5px;overflow:visible;
+}
+#settings .botanical-settings>.settings-fold:not([open])>summary::before{
+ content:"";display:block!important;position:absolute;pointer-events:none;z-index:-1;top:46%;left:auto;right:calc(-1 * var(--oak-gap) / 2 - 9px);width:calc(var(--oak-gap) / 2 + 17px);height:23px;
+ border:0;border-bottom:7px solid var(--oak-branch);border-right:4px solid var(--oak-branch-light);border-radius:0 0 60% 0;transform:rotate(11deg);
+}
+#settings .botanical-settings>.settings-fold:not([open]):nth-of-type(even)>summary::before{
+ right:auto;left:calc(-1 * var(--oak-gap) / 2 - 9px);border-right:0;border-left:4px solid var(--oak-branch-light);border-radius:0 0 0 60%;transform:rotate(-11deg);
+}
+/* A closed settings accordion may be placed in either column if its
+   previous neighbor occupies the whole row. Explicit side columns keep
+   each visible branch anchored to the trunk. */
+#settings .botanical-settings>.settings-fold:not([open]){grid-column:1}
+#settings .botanical-settings>.settings-fold:not([open]):nth-of-type(even){grid-column:2}
+@media(max-width:350px){
+ :root{--oak-gap:34px}
+ #detail .detail-menu.botanical-branches .branch-control{padding:7px 4px 8px;min-height:82px}
+ #detail .detail-menu.botanical-branches .branch-control .branch-name b{font-size:12px}
+ #detail .detail-menu.botanical-branches .branch-leaves button.detail-tile .detail-tile-title{font-size:11px}
+ .garden-explorer .garden-explorer-nodes .garden-node[data-node-tone]{min-height:85px}
+}
+/* A faint midrib gives the colored ceramic leaves their botanical shape;
+   the light stripe is underneath the labels and does not encode a state. */
+.garden-explorer .garden-explorer-nodes .garden-node[data-node-tone],
+#stats .timeline-kinds.botanical-tree button.timeline-kind,
+.garden-creation-tree.botanical-tree .garden-choice,
+#settings .botanical-settings>.settings-fold:not([open])>summary{
+ background-image:linear-gradient(22deg,transparent 45%,#fff4 46%,#fff6 47%,transparent 49%),radial-gradient(ellipse at 18% 0%,#ffffffa6,transparent 58%),linear-gradient(145deg,var(--play-top),var(--play-bottom));
+}
+#detail .detail-menu.botanical-branches .branch-control,
+#detail .detail-menu.botanical-branches .branch-leaves button.detail-tile,
+:root[data-theme="dark"] #detail .detail-menu.botanical-branches .branch-leaves button.detail-tile{
+ background-image:linear-gradient(22deg,transparent 45%,#fff4 46%,#fff6 47%,transparent 49%),radial-gradient(ellipse at 18% 0%,#fff8,transparent 60%),linear-gradient(145deg,var(--branch-lid),var(--branch-ceramic));
+}
