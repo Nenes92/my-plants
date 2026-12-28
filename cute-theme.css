@@ -1175,3 +1175,226 @@ button.garden-help{
  dialog[open]{animation:none!important;transition:none!important}
  dialog[open].modal-underneath:not(#photoDialog){transform:none}
 }
+
+/* Care workshop: colorful ceramic choices, real data and disclosure cards.
+   Bright pigments retain legible dark ink even in the night garden. */
+:root{
+ --workshop-leaf:#a9d969;--workshop-blue:#75ccec;--workshop-amber:#f7cc71;
+ --workshop-clay:#eaa77b;--workshop-pink:#eaa9c9;--workshop-purple:#bfb0ec;
+ --workshop-panel:#fff8e9;--workshop-ink:#29352c;--workshop-edge:#d6bd91;
+ --workshop-sub:#655647;--workshop-deep:#456b3a;
+}
+:root[data-theme="dark"]{
+ --workshop-panel:#302e29;--workshop-ink:#fff5e0;--workshop-edge:#695e4c;--workshop-sub:#dcccb3;
+ --workshop-deep:#2c482b;
+}
+[data-care-tone="water"],[data-visual-tone="blue"]{--tone-light:#d3f6ff;--tone-main:#83d2ef;--tone-edge:#4794bc;--tone-depth:#286f99;--tone-ink:#183f57}
+[data-care-tone="fertilizer"],[data-visual-tone="mint"]{--tone-light:#e4ffbd;--tone-main:#afd977;--tone-edge:#7cad47;--tone-depth:#507c30;--tone-ink:#344b20}
+[data-care-tone="repot"],[data-visual-tone="clay"]{--tone-light:#ffe3bd;--tone-main:#eca978;--tone-edge:#c27d4b;--tone-depth:#935837;--tone-ink:#62351e}
+[data-care-tone="prune"],[data-visual-tone="pink"]{--tone-light:#ffe1ed;--tone-main:#eaa0bd;--tone-edge:#c676a1;--tone-depth:#a35784;--tone-ink:#65314d}
+[data-care-tone="check"],[data-visual-tone="ochre"]{--tone-light:#fff1b7;--tone-main:#f6cb70;--tone-edge:#c89a42;--tone-depth:#987329;--tone-ink:#654618}
+[data-care-tone="photo"],[data-visual-tone="purple"]{--tone-light:#eee3ff;--tone-main:#c6b3ef;--tone-edge:#9380cb;--tone-depth:#6851a1;--tone-ink:#49376f}
+[data-visual-tone="green"]{--tone-light:#e3f3c6;--tone-main:#a9d17a;--tone-edge:#7fa35c;--tone-depth:#567740;--tone-ink:#314b20}
+#logDialog,#waterRecheckDialog{
+ --workshop-max:520px;
+ width:min(calc(100vw - 20px),var(--workshop-max));padding:12px;
+ background:var(--workshop-panel);border:3px solid var(--toy-frame);border-radius:26px;
+ color:var(--workshop-ink);scrollbar-width:thin;
+}
+#waterRecheckDialog{--workshop-max:460px}
+#logDialog .care-workshop-head,#waterRecheckDialog .care-workshop-head{
+ display:flex;align-items:center;gap:8px;margin:0 0 11px;padding:2px 0 1px;
+}
+.care-workshop-head h2{flex:1;min-width:0;margin:0;font-size:clamp(17px,5vw,23px);line-height:1.15;letter-spacing:-.03em}
+.care-workshop-head .close{float:none;flex:none;width:37px;height:37px;padding:0}
+.care-workshop-head .garden-help{flex:none}
+.care-workshop{display:flex;flex-direction:column;gap:10px;margin:0}
+.care-workshop [hidden],#catalog label[hidden],#stats label[hidden]{display:none!important}
+.care-log-hero{
+ --tone-light:#d3f6ff;--tone-main:#83d2ef;--tone-edge:#4794bc;--tone-depth:#286f99;--tone-ink:#183f57;
+ display:flex;align-items:center;gap:12px;min-height:84px;padding:9px 13px;border:2px solid var(--tone-edge);
+ border-radius:21px 24px 23px 18px;background:radial-gradient(ellipse at 13% 0%,#fff9,transparent 58%),linear-gradient(145deg,var(--tone-light),var(--tone-main));
+ color:var(--tone-ink);box-shadow:inset 0 2px 0 #fff8,0 4px 0 var(--tone-depth),0 8px 14px #20160d29;
+}
+.care-log-hero[data-care-tone="water"]{--tone-light:#d3f6ff;--tone-main:#83d2ef;--tone-edge:#4794bc;--tone-depth:#286f99;--tone-ink:#183f57}
+.care-log-hero[data-care-tone="fertilizer"]{--tone-light:#e4ffbd;--tone-main:#afd977;--tone-edge:#7cad47;--tone-depth:#507c30;--tone-ink:#344b20}
+.care-log-hero[data-care-tone="repot"]{--tone-light:#ffe3bd;--tone-main:#eca978;--tone-edge:#c27d4b;--tone-depth:#935837;--tone-ink:#62351e}
+.care-log-hero[data-care-tone="prune"]{--tone-light:#ffe1ed;--tone-main:#eaa0bd;--tone-edge:#c676a1;--tone-depth:#a35784;--tone-ink:#65314d}
+.care-log-hero[data-care-tone="check"]{--tone-light:#fff1b7;--tone-main:#f6cb70;--tone-edge:#c89a42;--tone-depth:#987329;--tone-ink:#654618}
+.care-log-hero[data-care-tone="photo"]{--tone-light:#eee3ff;--tone-main:#c6b3ef;--tone-edge:#9380cb;--tone-depth:#6851a1;--tone-ink:#49376f}
+.care-log-hero .care-hero-art{
+ width:68px;height:68px;flex:0 0 68px;margin:0;display:grid;place-items:center;
+ background:radial-gradient(circle at 30% 20%,#fffdf2,#fff8);border:1px solid #fff9;border-radius:26px 20px 24px 19px;
+ box-shadow:inset 0 3px 4px #fff9,0 4px 0 #0002;transform:none;
+}
+.care-hero-art>.cute-icon{width:59px;height:59px;filter:drop-shadow(0 3px 2px #1a304c30)}
+.care-hero-copy{display:grid;gap:4px;min-width:0}
+.care-hero-copy>small{font-size:12px;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+.care-hero-copy>strong{font-size:clamp(18px,5vw,25px);font-weight:850;line-height:1.12;overflow-wrap:anywhere}
+.care-hero-status{
+ justify-self:start;display:inline-flex;align-items:center;min-height:23px;padding:3px 8px;border-radius:10px;
+ background:#fffce6;color:#345322;border:1px solid #b5c77a;font-size:11px;font-weight:800;line-height:1.2;
+}
+.care-saved-bubble{
+ position:relative;margin:0 2px 1px;padding:8px 11px;border:1px solid var(--workshop-edge);
+ border-radius:6px 17px 17px 17px;background:var(--paper);font-size:12px;line-height:1.35;
+ box-shadow:0 3px 0 #251e151b;color:var(--workshop-ink);
+}
+#waterRecheckDialog>.care-saved-bubble{margin:12px 0}
+.care-type-drawer{margin:0;border:1px solid var(--workshop-edge);border-radius:15px;background:var(--paper);overflow:hidden}
+.care-type-drawer>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;padding:9px 12px;min-height:38px;
+ font-weight:750;font-size:12px;color:var(--workshop-ink)
+}
+.care-type-drawer>summary::-webkit-details-marker,.care-drawer>summary::-webkit-details-marker{display:none}
+.care-type-drawer>summary i,.care-drawer>summary i{font-style:normal;font-size:22px;line-height:1;color:var(--mut);transition:transform .18s ease}
+.care-type-drawer[open]>summary i,.care-drawer[open]>summary i{transform:rotate(180deg)}
+.care-type-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:2px 8px 11px}
+.care-type-card,.soil-choice,.visual-select button{
+ position:relative;min-width:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+ gap:3px;padding:7px 4px;color:var(--tone-ink);background:linear-gradient(145deg,var(--tone-light),var(--tone-main));
+ border:1px solid var(--tone-edge);border-radius:15px 19px 16px 18px;
+ box-shadow:inset 0 2px 0 #fff7,0 3px 0 var(--tone-depth);font-weight:800;
+}
+.care-type-card b{font-size:11px;line-height:1.2;overflow-wrap:anywhere;text-align:center}
+.care-type-card .garden-node-art{
+ width:43px;height:43px;margin:0;background:#fff7;border:1px solid #fff6;box-shadow:none;border-radius:16px;transform:none;
+}
+.care-type-card .garden-node-art>.cute-icon{width:38px;height:38px}
+.care-choice-check{
+ display:none;position:absolute;right:5px;top:5px;width:21px;height:21px;border-radius:50%;
+ border:1px solid #fff;color:#fff;background:#285e3d;font-size:12px;font-weight:900;line-height:1;box-shadow:0 2px 2px #14261545;
+}
+.care-type-card[aria-pressed="true"],.soil-choice[aria-pressed="true"],.visual-select button[aria-pressed="true"]{
+ outline:2px solid var(--tone-depth);outline-offset:1px;box-shadow:inset 0 2px 0 #fff9,0 4px 0 var(--tone-depth);
+}
+.care-type-card[aria-pressed="true"] .care-choice-check,.soil-choice[aria-pressed="true"] .care-choice-check{display:grid;place-items:center}
+.care-soil-panel{
+ padding:10px;border:1px solid var(--workshop-edge);border-radius:20px;background:var(--paper);
+ box-shadow:0 3px 0 #241a1523;
+}
+.care-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 0 8px}
+.care-panel-heading h3{margin:0;font-size:16px;line-height:1.2}
+.care-option-label{font-size:10px;font-weight:650;color:var(--workshop-sub);white-space:nowrap}
+.care-soil-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px}
+.soil-choice{min-height:77px;gap:2px;padding:7px 5px 8px}
+.soil-choice b{font-size:12px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+[data-soil-tone="dry"]{--tone-light:#fff1c6;--tone-main:#eac48b;--tone-edge:#bd8b52;--tone-depth:#906036;--tone-ink:#67441f;--soil:#b7804e;--soil-light:#dca36b}
+[data-soil-tone="damp"]{--tone-light:#eef7c5;--tone-main:#b8d78c;--tone-edge:#85a057;--tone-depth:#5a7a3a;--tone-ink:#385126;--soil:#96734c;--soil-light:#b79663}
+[data-soil-tone="moist"]{--tone-light:#d3f6f0;--tone-main:#89d7ca;--tone-edge:#4b9e91;--tone-depth:#2e776e;--tone-ink:#214d46;--soil:#705645;--soil-light:#a0815c}
+[data-soil-tone="wet"]{--tone-light:#dcecff;--tone-main:#9dbee9;--tone-edge:#6f92c5;--tone-depth:#4f6da6;--tone-ink:#294772;--soil:#594b48;--soil-light:#7d6a64}
+/* Small cross-section pots are a visual description, not a sensor or water dose. */
+.soil-pot-art{display:block;position:relative;width:65px;height:43px;flex:none;filter:drop-shadow(0 3px 2px #4b362b27)}
+.soil-pot-body{
+ position:absolute;display:block;left:12px;top:19px;width:41px;height:22px;border-radius:3px 3px 13px 13px;
+ background:linear-gradient(100deg,#a75731,#e99964 29%,#f3bb84 48%,#c77b4e 85%);border:1px solid #92552b;box-shadow:inset 0 -3px 0 #a85a3436;
+ clip-path:polygon(0 0,100% 0,85% 100%,15% 100%)
+}
+.soil-pot-rim{position:absolute;left:8px;top:13px;width:49px;height:11px;border-radius:7px;background:linear-gradient(#ffdaa4,#e69d62);border:1px solid #975a31;z-index:2}
+.soil-pot-ground{position:absolute;left:11px;top:9px;width:43px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 20%,var(--soil-light),var(--soil));border:1px solid #795034;z-index:3}
+[data-soil-tone="dry"] .soil-pot-ground{background:repeating-linear-gradient(45deg,transparent 0 5px,#84532c9c 5px 6px,transparent 6px 11px),radial-gradient(ellipse,var(--soil-light),var(--soil))}
+.soil-pot-drops{position:absolute;top:0;left:17px;width:36px;height:18px;display:flex;align-items:flex-start;justify-content:center;gap:3px;z-index:4}
+.soil-pot-drops i{
+ width:10px;height:13px;background:linear-gradient(135deg,#d9faff 5%,#63c7e9 42%,#328db9);
+ border:1px solid #4385a9;border-radius:60% 14% 65% 58%;transform:rotate(42deg);box-shadow:inset 1px 1px 0 #fff9;
+}
+.soil-pot-drops i:nth-child(2){margin-top:3px}
+.soil-none{
+ display:flex;justify-content:center;align-items:center;gap:5px;margin:10px auto 0;padding:4px 8px;min-height:28px;
+ background:transparent!important;color:var(--workshop-sub);font-size:11px;font-weight:700;box-shadow:none;border:1px solid var(--workshop-edge);border-radius:999px;
+}
+.soil-none>span{display:none}.soil-none[aria-pressed="true"]{color:var(--workshop-ink);background:var(--light)!important;border-color:var(--green)}.soil-none[aria-pressed="true"]>span{display:inline}
+.care-log-drawers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
+.care-drawer{min-width:0;margin:0;--drawer-light:#d9ecf7;--drawer-main:#91c9e6;--drawer-edge:#629fbe;--drawer-ink:#294c62;border:1px solid var(--drawer-edge);border-radius:16px;background:var(--paper);box-shadow:0 3px 0 #1b171329;overflow:hidden}
+.care-drawer-date{--drawer-light:#fff0c4;--drawer-main:#eaca86;--drawer-edge:#be9660;--drawer-ink:#5c451f}
+.care-drawer-notes{--drawer-light:#e6f4ce;--drawer-main:#b3d783;--drawer-edge:#83a356;--drawer-ink:#3b5229}
+.care-drawer-photo{--drawer-light:#f2e7ff;--drawer-main:#c8b7ef;--drawer-edge:#9c85cd;--drawer-ink:#4e3a72}
+.care-drawer>summary{
+ display:flex;align-items:center;gap:6px;min-height:57px;padding:6px;cursor:pointer;list-style:none;
+ background:linear-gradient(145deg,var(--drawer-light),var(--drawer-main));color:var(--drawer-ink);
+}
+.care-drawer[open]{grid-column:1/-1}
+.care-drawer[open]>summary{padding:7px 10px}
+.care-drawer .care-drawer-icon{
+ display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border-radius:11px;transform:none;margin:0;background:#fff7;box-shadow:0 2px 0 #0001
+}
+.care-drawer-icon>.cute-icon{width:31px;height:31px}
+.care-drawer-label{flex:1;min-width:0;display:grid;gap:3px}
+.care-drawer-label b{font-size:13px;line-height:1.1}
+.care-drawer-label small{font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+.care-drawer>summary i{color:var(--drawer-ink);font-size:18px}
+.care-drawer-body{padding:10px 12px 13px}
+.care-drawer-body label{margin:6px 0 4px;color:var(--workshop-ink);font-size:12px;font-weight:700}
+.care-drawer-body input:not([type=file]),.care-drawer-body textarea{margin:0;color:var(--ink);border:1px solid var(--workshop-edge);border-radius:12px;min-width:0}
+.care-amount-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.care-amount-presets button,.care-photo-actions button{background:linear-gradient(#d5f3fd,#8ccce8)!important;color:#22465e;border:1px solid #5698b8;border-radius:12px;box-shadow:0 3px 0 #3f7798;font-size:12px}
+.care-amount-presets button[aria-pressed="true"]{outline:2px solid #2f769d;outline-offset:1px}
+.care-photo-actions button{background:linear-gradient(#f3e7ff,#c4b1ed)!important;border-color:#967fc7;color:#4e3d73;box-shadow:0 3px 0 #8872bd;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px}
+.care-photo-actions button .cute-icon{width:27px;height:27px}
+.care-log-footer{
+ display:grid;gap:5px;position:sticky;bottom:-12px;background:var(--workshop-panel);
+ padding:8px 0 6px;z-index:3;margin-top:1px;
+}
+.care-confirm,#logDialog button.care-confirm,#waterRecheckDialog button.care-confirm{
+ width:100%;min-height:45px;padding:9px 12px;border:1px solid #54883b;border-radius:15px;
+ background:linear-gradient(180deg,#c7f496 0%,#8dcb55 49%,#6ca43e 100%)!important;
+ color:#203c1a;font-size:16px;font-weight:850;box-shadow:inset 0 2px 0 #fff8,0 4px 0 #406e2a,0 6px 10px #22281a30;
+}
+.care-confirm span{display:inline-block;margin-right:6px;font-weight:950}
+#logDialog .care-dismiss{
+ background:transparent!important;color:var(--workshop-sub);font-size:12px;font-weight:650;padding:7px;min-height:34px;
+}
+.recheck-suggested{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;text-align:left;background:linear-gradient(135deg,#e9f9cb,#aed983)!important;border:1px solid #8aaf5b;color:#294622;border-radius:17px;box-shadow:0 4px 0 #5e893f}
+.recheck-suggested>span:nth-child(2){flex:1;min-width:0;display:grid;gap:3px}
+.recheck-suggested small{font-size:11px;line-height:1.25}
+.recheck-suggested b{font-size:17px;line-height:1.25}
+.recheck-suggested .garden-node-art,.recheck-day .garden-node-art{width:40px;height:40px;margin:0;border-radius:13px;background:#fff7;border:1px solid #fff7;box-shadow:none;transform:none}
+.recheck-suggested .garden-node-art>.cute-icon,.recheck-day .garden-node-art>.cute-icon{width:35px;height:35px}
+.recheck-other-title{margin:15px 0 7px;font-size:14px}
+.recheck-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.recheck-day{
+ display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;min-width:0;background:linear-gradient(145deg,#fff1ce,#eaca89)!important;
+ color:#5b431e;border:1px solid #c5a065;border-radius:14px;box-shadow:0 3px 0 #9c743c;font-size:12px;font-weight:750;
+}
+.recheck-day small{font-size:10px;font-weight:600;white-space:nowrap}
+.visual-select{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px;min-width:0}
+.visual-select button{flex:1 0 auto;padding:7px 9px;min-height:36px;border-radius:12px;font-size:11px;font-weight:750}
+#stats .timeline-options{align-items:flex-start;flex-wrap:wrap}
+#stats .timeline-options .visual-select{flex:1 1 100%;margin:1px 0 8px}
+#stats .timeline-kinds.botanical-tree button.timeline-kind>.timeline-kind-icon{
+ background:linear-gradient(150deg,var(--kind-tint),var(--kind));border:1px solid var(--kind);box-shadow:inset 0 2px 0 #fff6,0 3px 0 color-mix(in srgb,var(--kind) 70%,black)
+}
+/* Distinguish the rest of the care interface without removing the garden tree. */
+#carePlanDialog .care-plan-row{padding:0;overflow:hidden;border:1px solid var(--workshop-edge);background:var(--paper)}
+#carePlanDialog .care-plan-row>summary{padding:8px 10px;min-height:66px;background:linear-gradient(145deg,var(--tone-light,#efe5c8),var(--tone-main,#d3bc8c));color:var(--tone-ink,#4b3b24)}
+#carePlanDialog .care-plan-row>summary .garden-node-art{background:#fff8;width:45px;height:45px;border-radius:16px;margin:0;box-shadow:inset 0 1px 0 #fff,0 2px 0 #35251626}
+#carePlanDialog .care-plan-row>summary .care-state{display:table;padding:2px 6px;background:var(--care-tint);color:var(--care-accent);border-radius:8px;font-size:11px;margin-top:4px}
+#carePlanDialog .care-plan-fields{padding:10px}
+#detail .detail-branch{--branch-ceramic:#cce9a0;--branch-lid:#f0ffce;--branch-rim:#83a956;--branch-text:#345123}
+#detail .branch-roots{--branch-ceramic:#91d7ef;--branch-lid:#dff8ff;--branch-rim:#569bb8;--branch-text:#214b64}
+#detail .branch-care{--branch-ceramic:#f0c77c;--branch-lid:#fff0bd;--branch-rim:#c39955;--branch-text:#58421d}
+#detail .branch-memories{--branch-ceramic:#c9b2ef;--branch-lid:#f3eaff;--branch-rim:#9d83ca;--branch-text:#4e3a70}
+#detail .branch-name{background:linear-gradient(155deg,var(--branch-lid),var(--branch-ceramic));color:var(--branch-text);border:1px solid var(--branch-rim);box-shadow:0 3px 0 var(--branch-rim)}
+#detail .branch-name small{display:table;align-self:start;padding:2px 5px;background:var(--care-tint);border-radius:8px}
+#detail .branch-art{background:radial-gradient(circle at 30% 15%,var(--branch-lid),var(--branch-ceramic));border-color:var(--branch-rim);box-shadow:inset 0 2px 0 #fff8,0 4px 0 var(--branch-rim)}
+#detail .branch-leaves .detail-tile-icon{background:radial-gradient(circle at 20% 12%,var(--branch-lid),var(--branch-ceramic));border-color:var(--branch-rim);box-shadow:0 3px 0 var(--branch-rim)}
+#home #plants.living-garden .garden-pot .garden-pot-actions button{
+ background:linear-gradient(145deg,#d4f7ff,#93d1ef)!important;border-color:#579cbe;color:#204e65;box-shadow:0 3px 0 #4e8daf;
+}
+#home #plants.living-garden .garden-pot .garden-pot-actions button.secondary{
+ background:linear-gradient(145deg,#fff0cb,#e6bc84)!important;border-color:#bc8e52;color:#604322;box-shadow:0 3px 0 #ad7d48;
+}
+nav button.active[data-tab="home"]{background:linear-gradient(#e9f8c7,#b2db7b);color:#365324;border-color:#7da64e;box-shadow:0 3px 0 #628442}
+nav button.active[data-tab="stats"]{background:linear-gradient(#e1f7ff,#94d2ee);color:#28516a;border-color:#579cbe;box-shadow:0 3px 0 #3e779d}
+nav button.active[data-tab="catalog"]{background:linear-gradient(#fff0cc,#eac680);color:#62471c;border-color:#bd9857;box-shadow:0 3px 0 #9b7335}
+nav button.active[data-tab="settings"]{background:linear-gradient(#f4e9ff,#cbb6ed);color:#513b70;border-color:#9c82c6;box-shadow:0 3px 0 #7e66ad}
+@media(min-width:480px){.care-soil-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){#logDialog,#waterRecheckDialog{padding:9px}.care-workshop{gap:9px}.care-log-hero{gap:8px;padding:8px}.care-hero-art>.cute-icon{width:48px;height:48px}.care-log-hero .care-hero-art{width:55px;height:55px;flex-basis:55px}.care-soil-panel{padding:8px}.care-drawer-label small{font-size:9px}.care-drawer>summary{gap:4px;padding:5px}.care-drawer .care-drawer-icon{flex-basis:30px;width:30px;height:30px}.care-drawer-icon>.cute-icon{width:26px;height:26px}.care-type-grid{gap:6px;padding:2px 7px 9px}.recheck-choices{gap:5px}}
+@media(prefers-reduced-motion:no-preference){
+ .care-log-hero .care-hero-art>.cute-icon{animation:workshop-hello .42s cubic-bezier(.15,.85,.25,1.15) both}
+ .care-drawer[open] .care-drawer-body,.care-type-drawer[open] .care-type-grid{animation:workshop-reveal .18s ease-out both}
+ .soil-choice[aria-pressed="true"] .soil-pot-art{animation:workshop-hello .36s ease-out}
+ @keyframes workshop-hello{0%{scale:.82;transform:rotate(-5deg)}75%{scale:1.05;transform:rotate(2deg)}100%{scale:1;transform:none}}
+ @keyframes workshop-reveal{from{opacity:.5;translate:0 -4px}to{opacity:1;translate:0 0}}
+}
+@media(prefers-reduced-motion:reduce){.care-drawer>summary i,.care-type-drawer>summary i{transition:none!important}}

@@ -70,7 +70,7 @@ console.log('OK: '+result.length+' specie; '+withMix+' miscele, '+withSeasons+' 
 
 // v64: each view has a recognizable botanical structure rather than a trail.
 const css=fs.readFileSync(path.join(__dirname,'../cute-theme.css'),'utf8');
-for(const selector of ['detail-menu botanical-branches','botany-topic-grid botanical-clusters','section-care-grid botanical-tree','timeline-kinds botanical-tree','settings-folds botanical-settings','section-history-list botanical-vine','garden-creation-tree botanical-tree','garden-activity-picker botanical-tree']){
+for(const selector of ['detail-menu botanical-branches','botany-topic-grid botanical-clusters','section-care-grid botanical-tree','timeline-kinds botanical-tree','settings-folds botanical-settings','section-history-list botanical-vine','garden-creation-tree botanical-tree','care-type-grid']){
  assert.ok(src.includes(selector),selector);
 }
 for(const item of result){

@@ -1,5 +1,9 @@
 # Registro modifiche
 
+## 2026-12-28 — Laboratorio delle cure (v241)
+- In seguito al feedback sul restyling v240: ridisegnata la schermata attività, con conferma rapida in una placca colorata, quattro vasetti selezionabili per l’umidità e scelta «Non rilevata», sei attività illustrate a richiesta, data/quantità/note/foto in pannelli colorati e pulsante di salvataggio evidente. Conservati valori, gestione foto, modifica di una registrazione esistente, salvataggio e promemoria. Nessuna quantità preselezionata.
+- Ricontrollo del terriccio con tessere data e intervallo suggerito, filtri statistici/catalogo come pulsanti, cornici colorate delle cure, delle azioni Home e schede. Nessun dato, algoritmo, schema o account modificato. Test automatici passati; verifica visiva sul POCO/Teclast ancora necessaria.
+
 ## 2026-12-27 — Serra incantata (v240)
 - Restyling originale botanico: cornici in legno e ceramica, pulsanti in rilievo, icone illustrate con smalto sfumato, finestre sovrapposte e fumetti animati. Conservati struttura della serra, foto originali intere, palette, stato, navigazione nativa, dati e funzioni. Cache PWA aggiornata. Punto di ripristino: restore/pre-serra-illustrata-2026-12-27 (build 215).
 - Test automatici delle regressioni e sintassi superati. Verifica visiva e installazione PWA su telefono/tablet da confermare.

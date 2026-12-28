@@ -1,6 +1,7 @@
 # Attività e verifiche
 Nessuna nuova funzionalità autorizzata da questo documento. Le verifiche sono aperte, non bug accertati.
 ## Da verificare sul dispositivo
+- [ ] v241 — Feedback utente sulla v240: verificare su POCO e Teclast la nuova registrazione già salvata, scelta di tutti gli stati del terreno, cambio attività, data/quantità/note/foto, rinvio terriccio e filtri, apertura/chiusura dei pannelli, salvataggio, entrambi i temi e schermi 320 px/tablet. Test di markup, binding, regressioni e sintassi superati; browser locale non disponibile.
 - [ ] v240 — Serra incantata: verificare su POCO e Teclast cornici, fumetti, icone sfumate, dialoghi sovrapposti, chiusura X/tocco fuori/Indietro, scrolling interno, temi chiaro/scuro e movimento ridotto; verificare foto originali, date e azioni rapide, aggiornamento cache e offline. Test automatici superati, non ancora confermata la resa visiva.
 - [ ] Verificare su telefono e tablet il riepilogo aggiornato in My Home senza aprire l’app, anche al ritorno in primo piano e dopo perdita/ripristino della rete.
 - [ ] v75: verificare su tablet il recupero dei 74 record, stato finale e contenuti; se rimangono record in attesa, leggere conteggio e categoria prima di qualsiasi intervento sui dati.
